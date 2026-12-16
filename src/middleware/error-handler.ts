@@ -1,0 +1,69 @@
+import type { NextFunction, Request, Response } from 'express';
+import { HttpError } from '../lib/http-error.js';
+import { logger } from '../lib/logger.js';
+import { isProduction } from '../config/env.js';
+import { createTranslator, dirOf } from '../lib/i18n.js';
+import { formatEGP, formatEGPCompact } from '../lib/money.js';
+import { FREE_SHIPPING_THRESHOLD_PIASTRES } from '../config/constants.js';
+import { resolveLang } from './locals.js';
+
+/**
+ * A failure that happens before attachLocals has run (a CSRF rejection, for
+ * example) still has to render a real page, so the same view locals are filled in
+ * with safe defaults here.
+ */
+function ensureViewLocals(req: Request, res: Response): void {
+  if (typeof res.locals.t === 'function') return;
+  const lang = resolveLang(req);
+  const t = createTranslator(lang);
+  res.locals.lang = lang;
+  res.locals.dir = dirOf(lang);
+  res.locals.t = t;
+  res.locals.cartCount = 0;
+  res.locals.flash = [];
+  res.locals.searchQuery = '';
+  res.locals.otherLang = lang === 'ar' ? 'en' : 'ar';
+  res.locals.currentPath = req.path;
+  res.locals.adminUser = null;
+  res.locals.csrfToken = '';
+  res.locals.formatMoney = (piastres: number) => formatEGP(piastres, lang);
+  res.locals.formatMoneyShort = (piastres: number) => formatEGPCompact(piastres, lang);
+  res.locals.formatDate = (value: Date | string) => new Date(value).toISOString().slice(0, 10);
+  res.locals.freeShippingThreshold = formatEGPCompact(FREE_SHIPPING_THRESHOLD_PIASTRES, lang);
+}
+
+export function errorHandler(error: unknown, req: Request, res: Response, next: NextFunction): void {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+
+  const status = error instanceof HttpError ? error.status : 500;
+  const code = error instanceof HttpError ? error.code : 'internal_error';
+
+  if (status >= 500) {
+    logger.error(`${req.method} ${req.originalUrl} failed`, error);
+  }
+
+  ensureViewLocals(req, res);
+
+  const t = res.locals.t as ((key: string) => string) | undefined;
+  const translate = t ?? ((key: string) => key);
+
+  if (status === 403) {
+    res.status(403).render('errors/403', { title: translate('errors.403Title') });
+    return;
+  }
+
+  if (status === 404) {
+    res.status(404).render('errors/404', { title: translate('errors.404Title') });
+    return;
+  }
+
+  res.status(status >= 400 ? status : 500).render('errors/500', {
+    title: translate('errors.500Title'),
+    code,
+    // The stack is for the developer looking at the page locally, never for production.
+    detail: isProduction ? null : error instanceof Error ? error.message : String(error),
+  });
+}
