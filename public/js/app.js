@@ -238,9 +238,17 @@
       focusPanel.hidden = false;
       document.documentElement.classList.add('focus-open');
       place();
+      // The field and the panel come up at once; the product fades in when its
+      // file is decoded, so a slow connection never shows an empty close-up.
+      var reveal = function () { focusImage.setAttribute('data-open', 'true'); };
+      if (focusImage.complete && focusImage.naturalWidth) {
+        reveal();
+      } else {
+        focusImage.addEventListener('load', reveal, { once: true });
+        focusImage.addEventListener('error', reveal, { once: true });
+      }
       window.requestAnimationFrame(function () {
         veil.setAttribute('data-open', 'true');
-        focusImage.setAttribute('data-open', 'true');
         focusPanel.setAttribute('data-open', 'true');
       });
       focusPanel.focus();

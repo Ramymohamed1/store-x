@@ -1,4 +1,7 @@
-<%- include('../partials/head', { title: title }) %>
+<%
+  var cutPath = cutImages.has(product.slug) ? '/img/cut/' + product.slug + '.png' : null;
+%>
+<%- include('../partials/head', { title: title, preloadImage: cutPath }) %>
 
 <% var initial = variants.find(function (v) { return v.stockQty > 0; }) || variants[0]; %>
 <% var base = product.imagePath.replace(/\.jpg$/, ''); %>
@@ -9,7 +12,6 @@
 <article class="page pdp">
   <%# Without the script this link opens the photograph itself; with it, the
       script takes the click and opens the close-up. %>
-  <% var cutPath = cutImages.has(product.slug) ? '/img/cut/' + product.slug + '.png' : null; %>
   <a class="pdp__media" href="<%= base %>.jpg" data-focus-open data-focus-src="<%= cutPath || (base + '.jpg') %>" data-focus-cut="<%= cutPath ? 'true' : 'false' %>" aria-haspopup="dialog" aria-controls="focus-panel" aria-label="<%= t('product.closeUp') %>">
     <picture>
       <source srcset="<%= base %>.webp" type="image/webp">
