@@ -1,47 +1,52 @@
 <%- include('../partials/head', { title: title }) %>
 
-<section class="page section">
-  <div class="auth-col">
-    <div class="section__head">
-      <h1 class="display-2"><%= t('account.signupTitle') %></h1>
-      <p class="lede"><%= t('account.intro') %></p>
-    </div>
+<div class="page auth">
+  <section class="auth__panel">
+    <header class="auth__head">
+      <p class="auth__kicker"><%= t('brand.name') %></p>
+      <h1 class="display-2 auth__title"><%= t('account.signupTitle') %></h1>
+      <p class="lede auth__lede"><%= t('account.intro') %></p>
+    </header>
 
-    <form class="form-card" action="/account/signup" method="post">
+    <% if (errors._form) { %>
+      <div class="flash flash--error auth__flash" role="alert"><%= t(errors._form) %></div>
+    <% } %>
+
+    <form class="auth__form" action="/account/signup" method="post">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <% if (redirect) { %><input type="hidden" name="redirect" value="<%= redirect %>"><% } %>
 
-      <div class="field">
+      <div class="field<%= errors.name ? ' has-error' : '' %>">
         <label class="label" for="name"><%= t('account.name') %></label>
         <input class="input" id="name" name="name" value="<%= values.name %>" autocomplete="name"
-               required minlength="2" maxlength="60" <% if (errors.name) { %>aria-invalid="true"<% } %>>
-        <% if (errors.name) { %><p class="error"><%= t(errors.name) %></p><% } %>
+               required minlength="2" maxlength="60"<% if (errors.name) { %> aria-invalid="true" aria-describedby="name-error"<% } %>>
+        <% if (errors.name) { %><p class="field-error" id="name-error"><%= t(errors.name) %></p><% } %>
       </div>
 
-      <div class="field">
+      <div class="field<%= errors.phone ? ' has-error' : '' %>">
         <label class="label" for="phone"><%= t('account.phone') %></label>
         <input class="input" id="phone" name="phone" value="<%= values.phone %>" inputmode="tel"
-               autocomplete="tel" required maxlength="20" <% if (errors.phone) { %>aria-invalid="true"<% } %>>
-        <p class="hint"><%= t('account.phoneHint') %></p>
-        <% if (errors.phone) { %><p class="error"><%= t(errors.phone) %></p><% } %>
+               autocomplete="tel" required maxlength="20"<% if (errors.phone) { %> aria-invalid="true" aria-describedby="phone-error"<% } %>>
+        <p class="field-hint"><%= t('account.phoneHint') %></p>
+        <% if (errors.phone) { %><p class="field-error" id="phone-error"><%= t(errors.phone) %></p><% } %>
       </div>
 
-      <div class="field">
+      <div class="field<%= errors.password ? ' has-error' : '' %>">
         <label class="label" for="password"><%= t('account.password') %></label>
         <input class="input" id="password" name="password" type="password" autocomplete="new-password"
-               required minlength="8" maxlength="200" <% if (errors.password) { %>aria-invalid="true"<% } %>>
-        <p class="hint"><%= t('account.passwordHint') %></p>
-        <% if (errors.password) { %><p class="error"><%= t(errors.password) %></p><% } %>
+               required minlength="8" maxlength="200"<% if (errors.password) { %> aria-invalid="true" aria-describedby="password-error"<% } %>>
+        <p class="field-hint"><%= t('account.passwordHint') %></p>
+        <% if (errors.password) { %><p class="field-error" id="password-error"><%= t(errors.password) %></p><% } %>
       </div>
 
-      <button class="btn" type="submit"><%= t('account.signup') %></button>
+      <button class="btn auth__submit" type="submit"><%= t('account.signup') %></button>
     </form>
 
-    <p class="hint form-card__foot">
+    <p class="auth__foot">
       <%= t('account.haveAccount') %>
       <a href="/account/login<% if (redirect) { %>?redirect=<%= encodeURIComponent(redirect) %><% } %>"><%= t('account.signIn') %></a>
     </p>
-  </div>
-</section>
+  </section>
+</div>
 
 <%- include('../partials/foot') %>

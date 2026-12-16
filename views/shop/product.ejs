@@ -4,7 +4,7 @@
 <%- include('../partials/head', { title: title, preloadImage: cutPath }) %>
 
 <% var initial = variants.find(function (v) { return v.stockQty > 0; }) || variants[0]; %>
-<% var base = product.imagePath.replace(/\.jpg$/, ''); %>
+<% var img = imageSources(product.imagePath); %>
 <% var name = nameOf(product); %>
 <% var categoryName = categoryNameOf(product); %>
 <% var saved = wishlistIds.indexOf(product.id) !== -1; %>
@@ -12,10 +12,10 @@
 <article class="page pdp">
   <%# Without the script this link opens the photograph itself; with it, the
       script takes the click and opens the close-up. %>
-  <a class="pdp__media" href="<%= base %>.jpg" data-focus-open data-focus-src="<%= cutPath || (base + '.jpg') %>" data-focus-cut="<%= cutPath ? 'true' : 'false' %>" aria-haspopup="dialog" aria-controls="focus-panel" aria-label="<%= t('product.closeUp') %>">
+  <a class="pdp__media" href="<%= img.full.jpg %>" data-focus-open data-focus-src="<%= cutPath || img.full.jpg %>" data-focus-cut="<%= cutPath ? 'true' : 'false' %>" aria-haspopup="dialog" aria-controls="focus-panel" aria-label="<%= t('product.closeUp') %>">
     <picture>
-      <source srcset="<%= base %>.webp" type="image/webp">
-      <img src="<%= base %>.jpg" alt="<%= name %> — <%= categoryName %>" width="1200" height="900" fetchpriority="high" decoding="async">
+      <source srcset="<%= img.full.webp %>" type="image/webp">
+      <img src="<%= img.full.jpg %>" alt="<%= name %> — <%= categoryName %>" width="1200" height="900" fetchpriority="high" decoding="async">
       <%# A second photograph for this product goes here as another source and
           img. The close-up steps through whatever images it finds, so nothing
           else changes when the catalogue grows. %>

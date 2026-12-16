@@ -1035,68 +1035,6 @@ html.still .reveal {
   margin: 0;
 }
 
-/* ---------------------------------------------------------------- wish list */
-
-.wishlist {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-4);
-}
-
-.wishlist__row {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: 96px 1fr;
-  align-items: start;
-  padding-block-end: var(--space-4);
-  border-block-end: var(--border) solid var(--line);
-}
-
-.wishlist__media {
-  display: block;
-  overflow: hidden;
-  border-radius: var(--radius-1);
-  background: var(--surface-sunken);
-  aspect-ratio: 4 / 3;
-}
-
-.wishlist__media img {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  filter: var(--photo-treatment);
-}
-
-.wishlist__info {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.wishlist__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-  grid-column: 1 / -1;
-}
-
-.wishlist__actions form {
-  margin: 0;
-}
-
-@media (min-width: 760px) {
-  .wishlist__row {
-    grid-template-columns: 160px 1fr auto;
-    align-items: center;
-  }
-  .wishlist__actions {
-    grid-column: auto;
-    justify-content: flex-end;
-  }
-}
-
 /* ---------------------------------------------------------------- footer */
 
 .footer {
@@ -1537,72 +1475,6 @@ html.still .reveal {
 }
 
 /* ---------------------------------------------------------------- account */
-
-.auth-col {
-  inline-size: min(100%, 30rem);
-  margin-inline: auto;
-  display: grid;
-  gap: var(--space-5);
-}
-
-.form-card {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--surface-raised);
-  border: var(--border) solid var(--line);
-  border-radius: var(--radius-2);
-}
-
-.form-card__foot {
-  margin: 0;
-  text-align: center;
-}
-
-.form-card__foot a {
-  color: var(--accent);
-}
-
-.account-links {
-  display: grid;
-  gap: var(--space-3);
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  margin-block: var(--space-5);
-}
-
-.account-link {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  background: var(--surface-raised);
-  border: var(--border) solid var(--line);
-  border-radius: var(--radius-2);
-  color: inherit;
-}
-
-.account-link b {
-  font-size: var(--text-xl);
-}
-
-.account-orders {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.account-orders__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-block: var(--space-3);
-  border-block-end: var(--border) solid var(--line);
-}
-
-.account-orders__row p {
-  margin: 0;
-}
 
 /* The buyer's star control. The radios stay in the form and keep their keyboard
    behaviour; the labels are what the eye sees. Row-reverse so the sibling
@@ -2369,6 +2241,340 @@ html.still .reveal {
 
   [data-theme="market"] .cart__summary {
     position: static;
+  }
+}
+
+/* ---- the shopper's own pages: the door, the account, the wish list -------- */
+
+/* One panel, centred, with the shop's square corners and its own line. Nothing
+   else on the screen, because a form is not a place to decorate. */
+[data-theme="market"] .auth {
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-7);
+}
+
+[data-theme="market"] .auth__panel {
+  inline-size: min(100%, 27rem);
+  padding: var(--space-6);
+  background: var(--panel);
+  border: var(--border) solid var(--panel-line);
+}
+
+[data-theme="market"] .auth__head {
+  margin-block-end: var(--space-5);
+}
+
+[data-theme="market"] .auth__kicker {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+[data-theme="market"] .auth__title {
+  margin: 0;
+}
+
+[data-theme="market"] .auth__lede {
+  margin: var(--space-2) 0 0;
+}
+
+[data-theme="market"] .auth__flash {
+  margin-block-end: var(--space-4);
+}
+
+[data-theme="market"] .auth__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+[data-theme="market"] .auth__submit {
+  inline-size: 100%;
+  margin-block-start: var(--space-2);
+}
+
+[data-theme="market"] .auth__foot {
+  margin: var(--space-5) 0 0;
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border) solid var(--line);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+[data-theme="market"] .auth__foot a {
+  color: var(--action);
+  text-decoration: none;
+  border-block-end: var(--border) solid currentColor;
+}
+
+[data-theme="market"] .account {
+  padding-block: var(--space-6) var(--space-7);
+}
+
+[data-theme="market"] .account__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block-end: var(--space-4);
+  border-block-end: var(--border) solid var(--line);
+}
+
+[data-theme="market"] .account__title {
+  margin: 0;
+  /* Arabic descenders reach below the line box at display size, so the name gets
+     its own leading and the line under it starts clear of them. */
+  line-height: 1.12;
+}
+
+[data-theme="market"] .account__meta {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-theme="market"] .account__signout {
+  margin: 0;
+}
+
+[data-theme="market"] .account__links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4);
+  margin-block: var(--space-5);
+}
+
+[data-theme="market"] .account__link {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  background: var(--panel);
+  border: var(--border) solid var(--panel-line);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--dur-1) var(--ease);
+}
+
+[data-theme="market"] .account__link:hover {
+  border-color: var(--action);
+}
+
+[data-theme="market"] .account__link-label {
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+[data-theme="market"] .account__link-value {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+[data-theme="market"] .account__link-value--word {
+  font-size: var(--text-sm);
+  letter-spacing: 0.06em;
+}
+
+[data-theme="market"] .account__subtitle {
+  margin: var(--space-6) 0 var(--space-4);
+  font-size: var(--text-sm);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+[data-theme="market"] .account__orders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-theme="market"] .account__order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-block-end: var(--border) solid var(--line);
+}
+
+[data-theme="market"] .account__order-number {
+  font-weight: 800;
+  text-decoration: none;
+}
+
+[data-theme="market"] .account__order-number:hover {
+  color: var(--action);
+}
+
+[data-theme="market"] .account__order-meta {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-theme="market"] .account__order-total {
+  margin: 0;
+  font-weight: 800;
+  color: var(--price);
+  white-space: nowrap;
+}
+
+[data-theme="market"] .account__empty {
+  padding-block: var(--space-6);
+}
+
+[data-theme="market"] .account__empty-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+[data-theme="market"] .account__empty .lede {
+  margin-block: 0 var(--space-4);
+}
+
+[data-theme="market"] .account__note {
+  margin: var(--space-6) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+}
+
+[data-theme="market"] .wish {
+  padding-block: var(--space-6) var(--space-7);
+}
+
+[data-theme="market"] .wish__head {
+  margin-block-end: var(--space-5);
+}
+
+[data-theme="market"] .wish__title {
+  margin: 0;
+}
+
+[data-theme="market"] .wish__intro {
+  margin: var(--space-2) 0 0;
+}
+
+[data-theme="market"] .wish__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-theme="market"] .wish__row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-block-end: var(--border) solid var(--line);
+}
+
+[data-theme="market"] .wish__media {
+  display: block;
+  background: var(--panel);
+  border: var(--border) solid var(--panel-line);
+}
+
+[data-theme="market"] .wish__media img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+[data-theme="market"] .wish__kicker {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+[data-theme="market"] .wish__name {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+[data-theme="market"] .wish__name a {
+  text-decoration: none;
+}
+
+[data-theme="market"] .wish__name a:hover {
+  color: var(--action);
+}
+
+[data-theme="market"] .wish__meta {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-theme="market"] .wish__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-weight: 800;
+  color: var(--price);
+}
+
+[data-theme="market"] .wish__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+[data-theme="market"] .wish__actions form {
+  margin: 0;
+}
+
+[data-theme="market"] .wish__empty {
+  padding-block: var(--space-6);
+}
+
+[data-theme="market"] .wish__empty-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+[data-theme="market"] .wish__empty .lede {
+  margin-block: 0 var(--space-4);
+}
+
+/* Tracking breaks Arabic joins, so the small caps go and the letters close up. */
+[dir="rtl"] .auth__kicker,
+[dir="rtl"] .account__link-label,
+[dir="rtl"] .account__subtitle,
+[dir="rtl"] .wish__kicker {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (max-width: 640px) {
+  [data-theme="market"] .wish__row {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  [data-theme="market"] .wish__actions {
+    grid-column: 1 / -1;
+  }
+
+  [data-theme="market"] .account__order {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+  }
+
+  [data-theme="market"] .account__order-total {
+    justify-self: end;
   }
 }
 

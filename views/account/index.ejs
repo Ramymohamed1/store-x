@@ -1,52 +1,52 @@
 <%- include('../partials/head', { title: title }) %>
 
-<section class="page section">
-  <div class="section__head section__head--row">
-    <div>
-      <h1 class="display-2"><%= t('account.welcome', { name: account.name }) %></h1>
-      <p class="hint"><bdi dir="ltr"><%= phoneDisplay %></bdi> · <%= t('account.memberSince', { date: formatDate(memberSince) }) %></p>
+<div class="page account">
+  <header class="account__head">
+    <div class="account__intro">
+      <h1 class="display-2 account__title"><%= t('account.welcome', { name: account.name }) %></h1>
+      <p class="account__meta"><bdi dir="ltr"><%= phoneDisplay %></bdi> · <%= t('account.memberSince', { date: formatDate(memberSince) }) %></p>
     </div>
-    <form action="/account/logout" method="post">
+    <form class="account__signout" action="/account/logout" method="post">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-      <button class="btn-quiet" type="submit"><%= t('account.signOut') %></button>
+      <button class="btn-ghost" type="submit"><%= t('account.signOut') %></button>
     </form>
+  </header>
+
+  <div class="account__links">
+    <a class="account__link" href="/wishlist">
+      <span class="account__link-label"><%= t('account.wishlistLink') %></span>
+      <b class="account__link-value"><%= wishlistCount %></b>
+    </a>
+    <a class="account__link" href="/track">
+      <span class="account__link-label"><%= t('nav.track') %></span>
+      <b class="account__link-value account__link-value--word"><%= t('order.trackCta') %></b>
+    </a>
   </div>
 
-  <div class="account-links">
-    <a class="account-link" href="/wishlist">
-      <span class="eyebrow"><%= t('account.wishlistLink') %></span>
-      <b><%= wishlistCount %></b>
-    </a>
-    <a class="account-link" href="/track">
-      <span class="eyebrow"><%= t('nav.track') %></span>
-      <b><%= t('order.trackCta') %></b>
-    </a>
-  </div>
-
-  <h2 class="display-3"><%= t('account.orders') %></h2>
+  <h2 class="account__subtitle"><%= t('account.orders') %></h2>
 
   <% if (orders.length === 0) { %>
-    <div class="empty">
-      <h2><%= t('account.ordersEmpty') %></h2>
-      <p><%= t('account.ordersEmptyBody') %></p>
+    <div class="account__empty">
+      <p class="account__empty-title"><%= t('account.ordersEmpty') %></p>
+      <p class="lede"><%= t('account.ordersEmptyBody') %></p>
       <a class="btn" href="/"><%= t('common.continueShopping') %></a>
     </div>
   <% } else { %>
-    <ul class="account-orders">
+    <ul class="account__orders">
       <% orders.forEach(function (order) { %>
-        <li class="account-orders__row">
-          <div>
-            <a class="card__name" href="/orders/<%= order.orderNumber %>"><%= order.orderNumber %></a>
-            <p class="hint"><%= formatDate(order.placedAt) %> · <%= t('account.orderItems', { count: order.itemCount }) %></p>
+        <li class="account__order">
+          <div class="account__order-main">
+            <a class="account__order-number" href="/orders/<%= order.orderNumber %>"><%= order.orderNumber %></a>
+            <p class="account__order-meta"><%= formatDate(order.placedAt) %> · <%= t('account.orderItems', { count: order.itemCount }) %></p>
           </div>
           <span class="badge"><%= t('status.' + order.status) %></span>
-          <span class="price"><%= formatMoney(order.totalPiastres) %></span>
+          <span class="price account__order-total"><%= formatMoney(order.totalPiastres) %></span>
         </li>
       <% }) %>
     </ul>
   <% } %>
 
-  <p class="hint"><%= t('account.securityNote') %></p>
-</section>
+  <p class="account__note"><%= t('account.securityNote') %></p>
+</div>
 
 <%- include('../partials/foot') %>

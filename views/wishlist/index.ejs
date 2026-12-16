@@ -1,57 +1,52 @@
 <%- include('../partials/head', { title: title }) %>
 
-<section class="page section">
-  <div class="section__head">
-    <h1 class="display-2"><%= t('wishlist.title') %></h1>
-    <p class="lede"><%= t('wishlist.intro') %></p>
-  </div>
+<div class="page wish">
+  <header class="wish__head">
+    <h1 class="display-2 wish__title"><%= t('wishlist.title') %></h1>
+    <p class="lede wish__intro"><%= t('wishlist.intro') %></p>
+  </header>
 
   <% if (entries.length === 0) { %>
-    <div class="empty">
-      <h2><%= t('wishlist.empty') %></h2>
-      <p><%= t('wishlist.emptyBody') %></p>
+    <div class="wish__empty">
+      <p class="wish__empty-title"><%= t('wishlist.empty') %></p>
+      <p class="lede"><%= t('wishlist.emptyBody') %></p>
       <a class="btn" href="/"><%= t('common.continueShopping') %></a>
     </div>
   <% } else { %>
-    <ul class="wishlist">
-      <% entries.forEach(function (entry) { %>
-        <%
-          var base = entry.imagePath.replace(/\.jpg$/, '');
-          var name = lang === 'ar' ? entry.nameAr : entry.nameEn;
-          var categoryName = lang === 'ar' ? entry.categoryNameAr : entry.categoryNameEn;
-        %>
-        <li class="wishlist__row">
-          <a class="wishlist__media" href="/p/<%= entry.slug %>">
+    <ul class="wish__list">
+      <% entries.forEach(function (entry) { var img = imageSources(entry.imagePath); %>
+        <li class="wish__row">
+          <a class="wish__media" href="/p/<%= entry.slug %>">
             <picture>
-              <source srcset="<%= base %>-card.webp" type="image/webp">
-              <img src="<%= base %>-card.jpg" alt="<%= name %>" width="200" height="150" loading="lazy" decoding="async">
+              <source srcset="<%= img.card.webp %>" type="image/webp">
+              <img src="<%= img.card.jpg %>" alt="<%= nameOf(entry) %>" width="200" height="150" loading="lazy" decoding="async">
             </picture>
           </a>
 
-          <div class="wishlist__info">
-            <p class="eyebrow"><%= categoryName %></p>
-            <h2 class="card__name"><a href="/p/<%= entry.slug %>"><%= name %></a></h2>
-            <p class="card__meta"><%= lang === 'ar' ? entry.shortAr : entry.shortEn %></p>
-            <p class="price">
+          <div class="wish__info">
+            <p class="wish__kicker"><%= categoryNameOf(entry) %></p>
+            <h2 class="wish__name"><a href="/p/<%= entry.slug %>"><%= nameOf(entry) %></a></h2>
+            <p class="wish__meta"><%= shortOf(entry) %></p>
+            <p class="price wish__price">
               <%= formatMoneyShort(entry.minPrice) %>
               <% if (entry.totalStock === 0) { %><span class="badge badge--danger"><%= t('common.outOfStock') %></span><% } %>
             </p>
           </div>
 
-          <div class="wishlist__actions">
+          <div class="wish__actions">
             <form action="/wishlist/items/<%= entry.productId %>/move" method="post">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-              <button class="btn" type="submit" <%= entry.totalStock === 0 ? 'disabled' : '' %>><%= t('wishlist.moveToCart') %></button>
+              <button class="btn wish__move" type="submit" <%= entry.totalStock === 0 ? 'disabled' : '' %>><%= t('wishlist.moveToCart') %></button>
             </form>
             <form action="/wishlist/items/<%= entry.productId %>/remove" method="post">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-              <button class="btn-quiet" type="submit"><%= t('wishlist.remove') %></button>
+              <button class="link-danger" type="submit"><%= t('wishlist.remove') %></button>
             </form>
           </div>
         </li>
       <% }) %>
     </ul>
   <% } %>
-</section>
+</div>
 
 <%- include('../partials/foot') %>
