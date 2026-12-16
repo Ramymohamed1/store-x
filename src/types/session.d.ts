@@ -5,6 +5,13 @@ export interface FlashMessage {
   text: string;
 }
 
+export interface CustomerSession {
+  id: number;
+  name: string;
+  /** E.164, as stored on the account. */
+  phone: string;
+}
+
 export interface AdminSession {
   id: number;
   email: string;
@@ -18,6 +25,11 @@ declare module 'express-session' {
     csrfToken?: string;
     flash?: FlashMessage[];
     admin?: AdminSession;
+    /**
+     * The signed-in shopper. Written only at sign-in, from the customers row, so a
+     * session cannot claim an account it did not authenticate as.
+     */
+    customer?: CustomerSession;
     /** Order numbers this browser is allowed to view, so the confirmation page works without a phone in the URL. */
     orderAccess?: string[];
   }

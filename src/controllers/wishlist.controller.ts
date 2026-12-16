@@ -4,13 +4,24 @@ import {
   listWishlist,
   removeFromWishlist,
   toggleWishlist,
+  wishlistOwner,
+  type WishlistOwner,
 } from '../models/wishlist.model.js';
 import { addToCart } from '../services/cart.service.js';
 import { setFlash } from '../middleware/flash.js';
 import { safeRedirectPath } from '../lib/async-handler.js';
 
+/**
+ * The account owns the list when there is one, the browser session otherwise. The
+ * session id is still passed with a signed-in shopper because the rows they saved
+ * before signing in are merged under it.
+ */
+function ownerOf(req: Request): WishlistOwner {
+  return wishlistOwner(req.sessionID, req.session.customer?.id ?? null);
+}
+
 export async function showWishlist(req: Request, res: Response): Promise<void> {
-  const entries = await listWishlist(req.sessionID);
+  const entries = await listWishlist(ownerOf(req));
   res.render('wishlist/index', {
     title: res.locals.t('wishlist.title'),
     entries,
@@ -27,7 +38,7 @@ export async function toggleItem(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  const state = await toggleWishlist(req.sessionID, productId);
+  const state = await toggleWishlist(ownerOf(req), productId);
   if (state === 'unknown-product') {
     setFlash(req, { type: 'error', text: res.locals.t('product.notFound') });
   } else {
@@ -42,7 +53,7 @@ export async function toggleItem(req: Request, res: Response): Promise<void> {
 export async function removeItem(req: Request, res: Response): Promise<void> {
   const productId = Number(req.params.productId);
   if (Number.isFinite(productId)) {
-    const removed = await removeFromWishlist(req.sessionID, productId);
+    const removed = await removeFromWishlist(ownerOf(req), productId);
     setFlash(req, {
       type: removed ? 'success' : 'error',
       text: res.locals.t(removed ? 'flash.wishlistRemoved' : 'validation.required'),
@@ -73,7 +84,7 @@ export async function moveToCart(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  await removeFromWishlist(req.sessionID, productId);
+  await removeFromWishlist(ownerOf(req), productId);
   setFlash(req, { type: 'success', text: res.locals.t('flash.movedToCart') });
   res.redirect('/cart');
 }

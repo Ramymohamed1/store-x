@@ -11,6 +11,8 @@ import { computeTotals } from './pricing.service.js';
 
 export interface CheckoutInput {
   sessionId: string;
+  /** The signed-in account, when there is one. Guest checkout stays possible. */
+  customerId?: number | null;
   customerName: string;
   customerPhone: string;
   customerEmail: string | null;
@@ -210,6 +212,7 @@ async function placeOrderOnce(input: CheckoutInput): Promise<{ orderId: number; 
     const orderNumber = generateOrderNumber();
     const orderId = await orderModel.insertOrder(tx, {
       orderNumber,
+      customerId: input.customerId ?? null,
       customerName: input.customerName,
       customerPhone: normalizeEgyptianMobile(input.customerPhone) ?? input.customerPhone,
       customerEmail: input.customerEmail,

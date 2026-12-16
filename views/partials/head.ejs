@@ -27,6 +27,7 @@
         <label class="visually-hidden" for="q"><%= t('nav.search') %></label>
         <input class="input search__input" id="q" type="search" name="q" value="<%= searchQuery %>" placeholder="<%= t('nav.searchPlaceholder') %>">
       </form>
+      <a class="nav-count" href="<%= customer ? '/account' : '/account/login' %>"><%= customer ? customer.name : t('nav.account') %></a>
       <a class="nav-count" href="/wishlist"><%= t('nav.wishlist') %> <b><%= wishlistCount %></b></a>
       <a class="nav-count" href="/cart"><%= t('nav.cart') %> <b><%= cartCount %></b></a>
       <a class="lang" href="/lang/<%= otherLang %>" hreflang="<%= otherLang %>" aria-label="<%= t('nav.language') %>"><%= otherLang === 'en' ? 'EN' : 'ع' %></a>

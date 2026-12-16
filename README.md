@@ -2,7 +2,7 @@
 
 An online store and admin panel for a small Egyptian shop that sells clothing, footwear and electronics. Express 5 and TypeScript on the server, EJS templates rendered on the server, PostgreSQL for data. No client-side framework and no build step for the browser.
 
-Features: category browsing, search, product pages with variants, a database-backed cart, checkout with cash on delivery or an InstaPay transfer reference, order lookup by order number and phone, and an admin area for orders, stock and products.
+Features: category browsing, search, product pages with variants, a database-backed cart, checkout with cash on delivery or an InstaPay transfer reference, order lookup by order number and phone, customer accounts with a saved wish list and buyer-only ratings, and an admin area for orders, stock and products.
 
 ![Storefront](docs/screenshots/home.png)
 
@@ -11,6 +11,39 @@ Features: category browsing, search, product pages with variants, a database-bac
 ## State of the design
 
 The storefront and admin templates still use the original cream-and-navy stylesheet in `public/css/app.css`. A token layer with three themes is being built in `public/css/store.css`; it is not wired into the templates yet, so treat it as work in progress rather than part of the shop.
+
+## Customer accounts
+
+A shopper signs up with an Egyptian mobile number and a password, and the number is
+stored in E.164 (`+201012345678`) whatever form they typed. There is no email and no
+SMS step yet: a code needs a paid gateway and an approved sender ID, so the account
+row carries `phone_verified_at` and the whole sign-in flow goes through
+`authenticateCustomer()` and one function that writes the session, which is where a
+verification step slots in later.
+
+| Route | Does |
+| --- | --- |
+| `GET /account/signup`, `POST /account/signup` | create an account and sign in |
+| `GET /account/login`, `POST /account/login` | sign in (10 attempts per IP and number per 15 minutes) |
+| `POST /account/logout` | end the session |
+| `GET /account` | the customer's own orders, with their wish list |
+
+Decisions worth knowing:
+
+- **The wish list belongs to the account.** A visitor can still save a product
+  without registering, on the browser session, and those rows are re-owned by the
+  account at sign-in rather than copied, so the date they were saved survives. The
+  cart is moved to the new session id at sign-in for the same reason: regenerating
+  the session would otherwise empty the basket on the way in.
+- **Only a buyer can rate a product, once.** The check is `hasBoughtProduct()` in
+  `src/models/customer.model.ts`: an order in `pending`, `confirmed`, `shipped` or
+  `delivered` that contains the product, matched by account id or, for an order
+  placed as a guest, by the phone number on the order. The star control is hidden
+  from everyone else and the POST refuses them too. Ratings still go through the
+  existing moderation queue, and the public average is visible to everyone.
+- **The name on a review is the name on the account.** The form does not supply it.
+- Sign-in regenerates the session, as the admin login does, and a wrong password and
+  an unknown number get the same message.
 
 ## Requirements
 

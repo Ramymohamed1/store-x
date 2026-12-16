@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { createTranslator, dirOf, isLang, type Lang } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
 import { countItemsForSession } from '../models/cart.model.js';
-import { wishlistProductIds } from '../models/wishlist.model.js';
+import { wishlistOwner, wishlistProductIds } from '../models/wishlist.model.js';
 import { logger } from '../lib/logger.js';
 import { FREE_SHIPPING_THRESHOLD_PIASTRES } from '../config/constants.js';
 
@@ -51,6 +51,7 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   res.locals.formatDate = (date: Date | string) => dateFormatters[lang].format(new Date(date));
   res.locals.freeShippingThreshold = formatEGPCompact(FREE_SHIPPING_THRESHOLD_PIASTRES, lang);
   res.locals.adminUser = req.session.admin ?? null;
+  res.locals.customer = req.session.customer ?? null;
   res.locals.otherLang = lang === 'ar' ? 'en' : 'ar';
   res.locals.currentUrl = req.originalUrl;
 
@@ -60,7 +61,9 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   res.locals.theme = themeCookie === 'paper' || themeCookie === 'studio' || themeCookie === 'ink' ? themeCookie : 'ink';
 
   try {
-    res.locals.wishlistIds = await wishlistProductIds(req.sessionID);
+    res.locals.wishlistIds = await wishlistProductIds(
+      wishlistOwner(req.sessionID, req.session.customer?.id ?? null),
+    );
     res.locals.wishlistCount = res.locals.wishlistIds.length;
   } catch (error) {
     logger.warn('could not read the wish list', error);

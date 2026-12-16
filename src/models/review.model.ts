@@ -8,10 +8,14 @@ export interface Review {
   productSlug: string;
   productNameAr: string;
   productNameEn: string;
+  /** The account that wrote it, when it was written by one. */
+  customerId: number | null;
   authorName: string;
   rating: number;
   body: string;
   status: ReviewStatus;
+  /** True when the writer had an order containing this product. */
+  verifiedPurchase: boolean;
   createdAt: Date;
 }
 
@@ -26,10 +30,12 @@ interface ReviewRow {
   product_slug: string;
   product_name_ar: string;
   product_name_en: string;
+  customer_id: number | null;
   author_name: string;
   rating: number;
   body: string;
   status: ReviewStatus;
+  verified_purchase: boolean;
   created_at: Date;
 }
 
@@ -39,16 +45,19 @@ const mapReview = (row: ReviewRow): Review => ({
   productSlug: row.product_slug,
   productNameAr: row.product_name_ar,
   productNameEn: row.product_name_en,
+  customerId: row.customer_id,
   authorName: row.author_name,
   rating: row.rating,
   body: row.body,
   status: row.status,
+  verifiedPurchase: row.verified_purchase,
   createdAt: row.created_at,
 });
 
 const SELECT_REVIEW = `
   SELECT r.id, r.product_id, p.slug AS product_slug, p.name_ar AS product_name_ar,
-         p.name_en AS product_name_en, r.author_name, r.rating, r.body, r.status, r.created_at
+         p.name_en AS product_name_en, r.customer_id, r.author_name, r.rating, r.body,
+         r.status, r.verified_purchase, r.created_at
     FROM product_reviews r
     JOIN products p ON p.id = r.product_id`;
 
@@ -84,18 +93,34 @@ export async function ratingSummaries(productIds: number[]): Promise<Map<number,
   return new Map(rows.map((row) => [row.product_id, { average: Number(row.average), count: Number(row.count) }]));
 }
 
+/**
+ * Writes the row. The policy — only a buyer of this product, only once — lives in
+ * services/review.service.ts, because it needs the orders table; this stays a plain
+ * insert so the moderation tools and the tests can write a row directly.
+ */
 export async function createReview(input: {
   productId: number;
+  customerId?: number | null;
   authorName: string;
   rating: number;
   body: string;
+  verifiedPurchase?: boolean;
 }): Promise<number> {
   const { rows } = await pool.query<{ id: number }>(
-    `INSERT INTO product_reviews (product_id, author_name, rating, body)
-     VALUES ($1, $2, $3, $4) RETURNING id`,
-    [input.productId, input.authorName, input.rating, input.body],
+    `INSERT INTO product_reviews (product_id, customer_id, author_name, rating, body, verified_purchase)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [input.productId, input.customerId ?? null, input.authorName, input.rating, input.body, input.verifiedPurchase ?? false],
   );
   return rows[0]!.id;
+}
+
+/** Has this account already written a review for this product, in any state? */
+export async function hasReviewedProduct(customerId: number, productId: number): Promise<boolean> {
+  const { rows } = await pool.query(
+    `SELECT 1 FROM product_reviews WHERE customer_id = $1 AND product_id = $2 LIMIT 1`,
+    [customerId, productId],
+  );
+  return rows.length > 0;
 }
 
 export async function listReviewsByStatus(status: ReviewStatus | 'all'): Promise<Review[]> {

@@ -1,0 +1,52 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="page section">
+  <div class="section__head section__head--row">
+    <div>
+      <h1 class="display-2"><%= t('account.welcome', { name: account.name }) %></h1>
+      <p class="hint"><bdi dir="ltr"><%= phoneDisplay %></bdi> · <%= t('account.memberSince', { date: formatDate(memberSince) }) %></p>
+    </div>
+    <form action="/account/logout" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn-quiet" type="submit"><%= t('account.signOut') %></button>
+    </form>
+  </div>
+
+  <div class="account-links">
+    <a class="account-link" href="/wishlist">
+      <span class="eyebrow"><%= t('account.wishlistLink') %></span>
+      <b><%= wishlistCount %></b>
+    </a>
+    <a class="account-link" href="/track">
+      <span class="eyebrow"><%= t('nav.track') %></span>
+      <b><%= t('order.trackCta') %></b>
+    </a>
+  </div>
+
+  <h2 class="display-3"><%= t('account.orders') %></h2>
+
+  <% if (orders.length === 0) { %>
+    <div class="empty">
+      <h2><%= t('account.ordersEmpty') %></h2>
+      <p><%= t('account.ordersEmptyBody') %></p>
+      <a class="btn" href="/"><%= t('common.continueShopping') %></a>
+    </div>
+  <% } else { %>
+    <ul class="account-orders">
+      <% orders.forEach(function (order) { %>
+        <li class="account-orders__row">
+          <div>
+            <a class="card__name" href="/orders/<%= order.orderNumber %>"><%= order.orderNumber %></a>
+            <p class="hint"><%= formatDate(order.placedAt) %> · <%= t('account.orderItems', { count: order.itemCount }) %></p>
+          </div>
+          <span class="badge"><%= t('status.' + order.status) %></span>
+          <span class="price"><%= formatMoney(order.totalPiastres) %></span>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <p class="hint"><%= t('account.securityNote') %></p>
+</section>
+
+<%- include('../partials/foot') %>
