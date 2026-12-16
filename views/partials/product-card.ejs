@@ -1,24 +1,47 @@
+<%
+  var base = product.imagePath.replace(/\.jpg$/, '');
+  var name = lang === 'ar' ? product.nameAr : product.nameEn;
+  var short = lang === 'ar' ? product.shortAr : product.shortEn;
+  var categoryName = lang === 'ar' ? product.categoryNameAr : product.categoryNameEn;
+  // Alt text is written per language, not translated at render time: the Arabic
+  // alt describes the photograph the way an Arabic reader would, and the English
+  // one does the same in English.
+  var alt = lang === 'ar'
+    ? name + ' — ' + categoryName + '. ' + short
+    : name + ' — ' + categoryName + '. ' + short;
+%>
 <article class="card">
-  <a class="card-media" href="/p/<%= product.slug %>">
-    <img src="<%= product.imagePath %>" alt="<%= lang === 'ar' ? product.nameAr : product.nameEn %>" loading="lazy" width="480" height="360">
+  <div class="card__media">
+    <a href="/p/<%= product.slug %>" tabindex="-1" aria-hidden="true">
+      <picture>
+        <source srcset="<%= base %>-card.webp" type="image/webp">
+        <img src="<%= base %>-card.jpg" alt="" width="800" height="600" loading="lazy" decoding="async">
+      </picture>
+    </a>
     <% if (product.totalStock === 0) { %>
-      <span class="card-flag card-flag-out"><%= t('common.outOfStock') %></span>
+      <span class="badge badge--danger card__flag"><%= t('common.outOfStock') %></span>
     <% } else if (product.totalStock < 5) { %>
-      <span class="card-flag"><%= t('common.stockLeft', { count: product.totalStock }) %></span>
+      <span class="badge badge--warn card__flag"><%= t('common.stockLeft', { count: product.totalStock }) %></span>
     <% } %>
-  </a>
-  <div class="card-body">
-    <p class="card-category"><%= lang === 'ar' ? product.categoryNameAr : product.categoryNameEn %></p>
-    <h3 class="card-title"><a href="/p/<%= product.slug %>"><%= lang === 'ar' ? product.nameAr : product.nameEn %></a></h3>
-    <p class="card-short"><%= lang === 'ar' ? product.shortAr : product.shortEn %></p>
-    <div class="card-foot">
+    <form action="/wishlist/items" method="post" class="card__fav-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="productId" value="<%= product.id %>">
+      <input type="hidden" name="redirect" value="<%= currentUrl %>">
+      <button class="card__fav" type="submit" aria-pressed="<%= wishlistIds.indexOf(product.id) !== -1 ? 'true' : 'false' %>" aria-label="<%= t('nav.wishlist') %>">
+        <span aria-hidden="true"><%= wishlistIds.indexOf(product.id) !== -1 ? '★' : '☆' %></span>
+      </button>
+    </form>
+  </div>
+
+  <div class="card__body">
+    <p class="eyebrow"><%= categoryName %></p>
+    <h3 class="card__name"><a href="/p/<%= product.slug %>"><%= name %></a></h3>
+    <p class="card__meta"><%= short %></p>
+    <div class="card__foot">
       <span class="price">
-        <% if (product.minPrice !== product.maxPrice) { %>
-          <small><%= lang === 'ar' ? 'من' : 'from' %></small>
-        <% } %>
-        <%= formatMoneyShort(product.minPrice) %>
+        <% if (product.minPrice !== product.maxPrice) { %><%= lang === 'ar' ? 'من' : 'from' %> <% } %><%= formatMoneyShort(product.minPrice) %>
       </span>
-      <a class="btn btn-ghost" href="/p/<%= product.slug %>"><%= t('common.addToCart') %></a>
+      <a class="btn-quiet" href="/p/<%= product.slug %>"><%= t('common.viewProduct') %></a>
     </div>
   </div>
 </article>

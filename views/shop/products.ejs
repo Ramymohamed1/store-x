@@ -1,34 +1,38 @@
 <%- include('../partials/head', { title: title }) %>
 
-<div class="page-head">
-  <div>
-    <h1><%= category ? (lang === 'ar' ? category.nameAr : category.nameEn) : title %></h1>
-    <p class="muted"><%= t('common.results', { count: pagination.total }) %></p>
-  </div>
-  <form class="sort-form" action="<%= basePath %>" method="get">
-    <% if (searchQuery) { %><input type="hidden" name="q" value="<%= searchQuery %>"><% } %>
-    <label for="sort"><%= t('common.sortBy') %></label>
-    <select id="sort" name="sort">
-      <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>><%= t('common.sort.newest') %></option>
-      <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>><%= t('common.sort.priceAsc') %></option>
-      <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>><%= t('common.sort.priceDesc') %></option>
-    </select>
-    <button class="btn btn-ghost" type="submit"><%= t('common.apply') %></button>
-  </form>
-</div>
+<section class="page section">
+  <div class="section__head section__head--row">
+    <div>
+      <h1 class="display-2"><%= category ? (lang === 'ar' ? category.nameAr : category.nameEn) : title %></h1>
+      <p class="hint"><%= t('common.results', { count: pagination.total }) %></p>
+    </div>
 
-<% if (products.length === 0) { %>
-  <div class="empty-state">
-    <p><%= t('common.empty') %></p>
-    <a class="btn btn-primary" href="/"><%= t('errors.goHome') %></a>
+    <form class="sort" action="<%= basePath %>" method="get">
+      <% if (searchQuery) { %><input type="hidden" name="q" value="<%= searchQuery %>"><% } %>
+      <label class="label" for="sort"><%= t('common.sortBy') %></label>
+      <select class="select" id="sort" name="sort">
+        <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>><%= t('common.sort.newest') %></option>
+        <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>><%= t('common.sort.priceAsc') %></option>
+        <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>><%= t('common.sort.priceDesc') %></option>
+      </select>
+      <button class="btn-ghost btn" type="submit"><%= t('common.apply') %></button>
+    </form>
   </div>
-<% } else { %>
-  <div class="product-grid">
-    <% products.forEach(function (product) { %>
-      <%- include('../partials/product-card', { product: product }) %>
-    <% }) %>
-  </div>
-  <%- include('../partials/pagination', { pagination: pagination, basePath: basePath, sort: sort, searchQuery: searchQuery }) %>
-<% } %>
+
+  <% if (products.length === 0) { %>
+    <div class="empty">
+      <h2><%= t('common.empty') %></h2>
+      <p><%= t('wishlist.emptyBody') %></p>
+      <a class="btn" href="/"><%= t('errors.goHome') %></a>
+    </div>
+  <% } else { %>
+    <div class="grid">
+      <% products.forEach(function (product) { %>
+        <%- include('../partials/product-card', { product: product }) %>
+      <% }) %>
+    </div>
+    <%- include('../partials/pagination', { pagination: pagination, basePath: basePath, sort: sort, searchQuery: searchQuery }) %>
+  <% } %>
+</section>
 
 <%- include('../partials/foot') %>

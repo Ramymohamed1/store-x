@@ -1,46 +1,44 @@
 <!doctype html>
-<html lang="<%= lang %>" dir="<%= dir %>">
+<html lang="<%= lang %>" dir="<%= dir %>" data-theme="<%= theme %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title ? title + ' · ' + t('brand.name') : t('brand.name') + ' · ' + t('brand.tagline') %></title>
   <meta name="description" content="<%= t('brand.tagline') %>">
-  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/store.css">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">X</span>
-        <span class="brand-text">
-          <strong><%= t('brand.name') %></strong>
-          <small><%= t('brand.tagline') %></small>
-        </span>
-      </a>
+  <a class="skip-link" href="#main"><%= t('nav.shop') %></a>
 
+  <header class="nav">
+    <div class="nav-links">
+      <a href="/"><%= t('nav.home') %></a>
+      <a href="/c/clothing"><%= lang === 'ar' ? 'هدوم' : 'Clothing' %></a>
+      <a href="/c/footwear"><%= lang === 'ar' ? 'أحذية' : 'Footwear' %></a>
+      <a href="/c/electronics"><%= lang === 'ar' ? 'إلكترونيات' : 'Electronics' %></a>
+      <a href="/track"><%= t('nav.track') %></a>
+    </div>
+
+    <a class="nav-name" href="/"><%= t('brand.name') %></a>
+
+    <div class="nav-end">
       <form class="search" action="/search" method="get" role="search">
-        <input type="search" name="q" value="<%= searchQuery %>" placeholder="<%= t('nav.searchPlaceholder') %>" aria-label="<%= t('nav.search') %>">
-        <button type="submit"><%= t('nav.search') %></button>
+        <label class="visually-hidden" for="q"><%= t('nav.search') %></label>
+        <input class="input search__input" id="q" type="search" name="q" value="<%= searchQuery %>" placeholder="<%= t('nav.searchPlaceholder') %>">
       </form>
-
-      <nav class="header-nav" aria-label="<%= t('nav.home') %>">
-        <a href="/"><%= t('nav.home') %></a>
-        <a href="/track"><%= t('nav.track') %></a>
-        <a href="/cart" class="cart-link">
-          <%= t('nav.cart') %><% if (cartCount > 0) { %><span class="badge"><%= cartCount %></span><% } %>
-        </a>
-        <a href="/lang/<%= otherLang %>" class="lang-switch" hreflang="<%= otherLang %>"><%= t('nav.language') %></a>
-      </nav>
+      <a class="nav-count" href="/wishlist"><%= t('nav.wishlist') %> <b><%= wishlistCount %></b></a>
+      <a class="nav-count" href="/cart"><%= t('nav.cart') %> <b><%= cartCount %></b></a>
+      <a class="lang" href="/lang/<%= otherLang %>" hreflang="<%= otherLang %>" aria-label="<%= t('nav.language') %>"><%= otherLang === 'en' ? 'EN' : 'ع' %></a>
     </div>
   </header>
 
   <% if (flash && flash.length) { %>
-    <div class="container flash-wrap">
+    <div class="page section--tight">
       <% flash.forEach(function (message) { %>
-        <div class="flash flash-<%= message.type %>" role="status"><%= message.text %></div>
+        <div class="flash flash--<%= message.type %>" role="status"><%= message.text %></div>
       <% }) %>
     </div>
   <% } %>
 
-  <main class="container main">
+  <main id="main">

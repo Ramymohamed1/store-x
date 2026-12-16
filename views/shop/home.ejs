@@ -1,62 +1,72 @@
 <%- include('../partials/head', { title: null }) %>
 
 <section class="hero">
-  <div class="hero-copy">
-    <p class="eyebrow"><%= t('brand.tagline') %></p>
-    <h1><%= t('home.heroTitle') %></h1>
-    <p class="hero-sub"><%= t('home.heroSubtitle') %></p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="/c/cookware"><%= t('home.heroCta') %></a>
-      <span class="hero-note"><%= t('ship.freeOver', { amount: freeShippingThreshold }) %></span>
-    </div>
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="hero__media plate" data-parallax>
+    <picture>
+      <source srcset="/img/products/smartphone-66.webp" type="image/webp">
+      <img src="/img/products/smartphone-66.jpg" alt="<%= lang === 'ar' ? 'موبايل على خلفية سودا، بخط ضوء على حافته' : 'A phone on a black background with a band of light along its edge' %>" width="1200" height="900" fetchpriority="high" decoding="async">
+    </picture>
   </div>
-  <div class="hero-art" aria-hidden="true">
-    <img src="/img/products/denim-jacket.jpg" alt="" width="420" height="320">
+
+  <div class="hero__copy">
+    <p class="eyebrow"><%= t('brand.tagline') %></p>
+    <h1 class="display-1"><%= t('home.heroTitle') %></h1>
+    <p class="lede"><%= t('home.heroSubtitle') %></p>
+    <div class="hero__actions">
+      <a class="btn" href="/c/footwear"><%= t('home.heroCta') %></a>
+      <a class="btn-ghost" href="/track"><%= t('nav.track') %></a>
+    </div>
+    <p class="hint"><%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>
   </div>
 </section>
 
-<section class="section">
-  <div class="section-head">
-    <h2><%= t('home.categories') %></h2>
+<section class="page section">
+  <div class="section__head">
+    <h2 class="display-3"><%= t('home.categories') %></h2>
   </div>
-  <div class="category-grid">
+  <div class="cats">
     <% categories.forEach(function (category) { %>
-      <a class="category-tile" href="/c/<%= category.slug %>">
-        <span class="category-name"><%= lang === 'ar' ? category.nameAr : category.nameEn %></span>
-        <span class="category-count"><%= t('common.results', { count: category.productCount }) %></span>
+      <a class="cats__item" href="/c/<%= category.slug %>">
+        <span class="cats__name"><%= lang === 'ar' ? category.nameAr : category.nameEn %></span>
+        <span class="cats__count"><%= t('common.results', { count: category.productCount }) %></span>
       </a>
     <% }) %>
   </div>
 </section>
 
 <% if (featured.length) { %>
-<section class="section">
-  <div class="section-head">
-    <h2><%= t('home.featured') %></h2>
-    <a class="link-more" href="/c/cookware"><%= t('common.viewAll') %></a>
-  </div>
-  <div class="product-grid">
-    <% featured.forEach(function (product) { %>
-      <%- include('../partials/product-card', { product: product }) %>
-    <% }) %>
+<section class="band section">
+  <div class="page">
+    <div class="section__head section__head--row">
+      <h2 class="display-3"><%= t('home.featured') %></h2>
+      <a class="btn-quiet" href="/c/clothing"><%= t('common.viewAll') %></a>
+    </div>
+    <div class="grid">
+      <% featured.forEach(function (product) { %>
+        <%- include('../partials/product-card', { product: product }) %>
+      <% }) %>
+    </div>
   </div>
 </section>
 <% } %>
 
-<section class="section why">
-  <h2><%= t('home.whyTitle') %></h2>
-  <div class="why-grid">
-    <div class="why-card">
-      <h3><%= t('home.whyCodTitle') %></h3>
-      <p><%= t('home.whyCodBody') %></p>
+<section class="page section">
+  <div class="section__head">
+    <h2 class="display-3"><%= t('home.whyTitle') %></h2>
+  </div>
+  <div class="why">
+    <div class="why__item">
+      <h3 class="card__name"><%= t('home.whyCodTitle') %></h3>
+      <p class="lede"><%= t('home.whyCodBody') %></p>
     </div>
-    <div class="why-card">
-      <h3><%= t('home.whyShipTitle') %></h3>
-      <p><%= t('home.whyShipBody') %></p>
+    <div class="why__item">
+      <h3 class="card__name"><%= t('home.whyShipTitle') %></h3>
+      <p class="lede"><%= t('home.whyShipBody') %></p>
     </div>
-    <div class="why-card">
-      <h3><%= t('home.whyReturnTitle') %></h3>
-      <p><%= t('home.whyReturnBody') %></p>
+    <div class="why__item">
+      <h3 class="card__name"><%= t('home.whyReturnTitle') %></h3>
+      <p class="lede"><%= t('home.whyReturnBody') %></p>
     </div>
   </div>
 </section>
