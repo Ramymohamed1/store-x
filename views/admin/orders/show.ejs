@@ -1,0 +1,101 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="/admin/orders"><span class="mirror" aria-hidden="true">←</span> <%= t('admin.orders') %></a></p>
+    <h1 class="page-title mono"><%= order.orderNumber %></h1>
+    <p class="muted"><%= formatDate(order.placedAt) %></p>
+  </div>
+  <span class="pill pill-<%= order.status %>"><%= t('status.' + order.status) %></span>
+</div>
+
+<div class="admin-columns">
+  <section class="panel">
+    <h2><%= t('admin.items') %></h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('admin.items') %></th>
+          <th><%= t('common.price') %></th>
+          <th><%= t('common.qty') %></th>
+          <th><%= t('common.total') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% order.items.forEach(function (item) { %>
+          <tr>
+            <td>
+              <%= lang === 'ar' ? item.productNameAr : item.productNameEn %>
+              <div class="muted small"><%= lang === 'ar' ? item.variantLabelAr : item.variantLabelEn %></div>
+            </td>
+            <td><%= formatMoney(item.unitPricePiastres) %></td>
+            <td><%= item.qty %></td>
+            <td><%= formatMoney(item.lineTotalPiastres) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <dl class="totals">
+      <div><dt><%= t('common.subtotal') %></dt><dd><%= formatMoney(order.subtotalPiastres) %></dd></div>
+      <div><dt><%= t('common.shipping') %></dt><dd><%= formatMoney(order.shippingPiastres) %></dd></div>
+      <div class="total-row"><dt><%= t('common.total') %></dt><dd><%= formatMoney(order.totalPiastres) %></dd></div>
+    </dl>
+
+    <h2 class="mt"><%= t('admin.timeline') %></h2>
+    <ol class="timeline">
+      <% order.events.forEach(function (event) { %>
+        <li>
+          <strong><%= event.fromStatus ? t('status.' + event.fromStatus) + ' <span class="mirror" aria-hidden="true">→</span> ' : '' %><%= t('status.' + event.toStatus) %></strong>
+          <span class="muted small"><%= formatDate(event.createdAt) %> · <%= event.actor %></span>
+          <% if (event.note) { %><span class="muted small"><%= event.note %></span><% } %>
+        </li>
+      <% }) %>
+    </ol>
+  </section>
+
+  <div class="admin-stack">
+    <section class="panel">
+      <h2><%= t('admin.customerInfo') %></h2>
+      <ul class="detail-list">
+        <li><span><%= t('common.customer') %></span><strong><%= order.customerName %></strong></li>
+        <li><span><%= t('common.phone') %></span><strong dir="ltr"><%= order.customerPhone %></strong></li>
+        <li><span><%= t('checkout.governorate') %></span><strong><%= lang === 'ar' ? order.governorateNameAr : order.governorateNameEn %></strong></li>
+        <li><span><%= t('common.city') %></span><strong><%= order.city %></strong></li>
+        <li><span><%= t('common.address') %></span><strong><%= order.addressLine %></strong></li>
+        <% if (order.notes) { %><li><span><%= t('common.notes') %></span><strong><%= order.notes %></strong></li><% } %>
+        <li><span><%= t('order.paymentMethod') %></span><strong><%= order.paymentMethod === 'cod' ? t('checkout.cod') : t('checkout.instapay') %></strong></li>
+        <% if (order.paymentReference) { %>
+          <li><span><%= t('checkout.instapayRef') %></span><strong class="mono"><%= order.paymentReference %></strong></li>
+        <% } %>
+        <li><span><%= t('common.status') %></span><strong><%= t('payment.' + order.paymentStatus) %></strong></li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2><%= t('admin.changeStatus') %></h2>
+      <% if (allowed.length === 0) { %>
+        <p class="muted"><%= t('common.none') %></p>
+      <% } else { %>
+        <form action="/admin/orders/<%= order.id %>/status" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field">
+            <label for="status"><%= t('common.status') %></label>
+            <select id="status" name="status">
+              <% allowed.forEach(function (value) { %>
+                <option value="<%= value %>"><%= t('status.' + value) %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="note"><%= t('admin.statusNote') %></label>
+            <input id="note" name="note" maxlength="200">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit"><%= t('admin.updateStatus') %></button>
+        </form>
+      <% } %>
+    </section>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

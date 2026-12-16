@@ -1,0 +1,163 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="/admin/products"><span class="mirror" aria-hidden="true">←</span> <%= t('admin.products') %></a></p>
+    <h1 class="page-title"><%= mode === 'create' ? t('admin.newProduct') : t('admin.editProduct') %></h1>
+  </div>
+</div>
+
+<% var err = function (field) { return errors[field] ? t(errors[field]) : null; }; %>
+<% var verr = function (field) { return variantErrors[field] ? t(variantErrors[field]) : null; }; %>
+
+<div class="admin-columns">
+  <form class="panel" action="<%= mode === 'create' ? '/admin/products' : '/admin/products/' + product.id %>" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="field-grid">
+      <div class="field <%= errors.nameAr ? 'has-error' : '' %>">
+        <label for="nameAr"><%= t('admin.nameAr') %></label>
+        <input id="nameAr" name="nameAr" value="<%= values.nameAr %>" required maxlength="120">
+        <% if (err('nameAr')) { %><p class="field-error"><%= err('nameAr') %></p><% } %>
+      </div>
+      <div class="field <%= errors.nameEn ? 'has-error' : '' %>">
+        <label for="nameEn"><%= t('admin.nameEn') %></label>
+        <input id="nameEn" name="nameEn" value="<%= values.nameEn %>" required maxlength="120" dir="ltr">
+        <% if (err('nameEn')) { %><p class="field-error"><%= err('nameEn') %></p><% } %>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field <%= errors.slug ? 'has-error' : '' %>">
+        <label for="slug"><%= t('admin.slug') %></label>
+        <input id="slug" name="slug" value="<%= values.slug %>" required pattern="[a-z0-9-]+" dir="ltr" placeholder="white-sneakers">
+        <% if (err('slug')) { %><p class="field-error"><%= err('slug') %></p><% } %>
+      </div>
+      <div class="field <%= errors.categoryId ? 'has-error' : '' %>">
+        <label for="categoryId"><%= t('admin.category') %></label>
+        <select id="categoryId" name="categoryId" required>
+          <% categories.forEach(function (category) { %>
+            <option value="<%= category.id %>" <%= String(values.categoryId) === String(category.id) ? 'selected' : '' %>>
+              <%= lang === 'ar' ? category.nameAr : category.nameEn %>
+            </option>
+          <% }) %>
+        </select>
+        <% if (err('categoryId')) { %><p class="field-error"><%= err('categoryId') %></p><% } %>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="shortAr"><%= t('admin.shortAr') %></label>
+        <input id="shortAr" name="shortAr" value="<%= values.shortAr %>" maxlength="180">
+      </div>
+      <div class="field">
+        <label for="shortEn"><%= t('admin.shortEn') %></label>
+        <input id="shortEn" name="shortEn" value="<%= values.shortEn %>" maxlength="180" dir="ltr">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="descriptionAr"><%= t('admin.descAr') %></label>
+      <textarea id="descriptionAr" name="descriptionAr" rows="4" maxlength="4000"><%= values.descriptionAr %></textarea>
+    </div>
+
+    <div class="field">
+      <label for="descriptionEn"><%= t('admin.descEn') %></label>
+      <textarea id="descriptionEn" name="descriptionEn" rows="4" maxlength="4000" dir="ltr"><%= values.descriptionEn %></textarea>
+    </div>
+
+    <div class="field">
+      <label for="imagePath"><%= t('admin.imagePath') %></label>
+      <input id="imagePath" name="imagePath" value="<%= values.imagePath %>" dir="ltr" maxlength="200">
+    </div>
+
+    <div class="check-row">
+      <label class="check"><input type="checkbox" name="isActive" <%= values.isActive ? 'checked' : '' %>> <%= t('admin.active') %></label>
+      <label class="check"><input type="checkbox" name="isFeatured" <%= values.isFeatured ? 'checked' : '' %>> <%= t('admin.featured') %></label>
+    </div>
+
+    <button class="btn btn-primary" type="submit"><%= t('admin.saveProduct') %></button>
+  </form>
+
+  <% if (mode === 'edit') { %>
+    <div class="admin-stack">
+      <section class="panel">
+        <h2><%= t('admin.variants') %></h2>
+        <% if (product.variants.length === 0) { %>
+          <p class="flash flash-info"><%= t('admin.noVariants') %></p>
+        <% } %>
+
+        <% product.variants.forEach(function (variant) { %>
+          <form class="variant-row" action="/admin/products/<%= product.id %>/variants/<%= variant.id %>" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="variant-row-head">
+              <span class="mono small"><%= variant.sku %></span>
+              <label class="check small"><input type="checkbox" name="isActive" <%= variant.isActive ? 'checked' : '' %>> <%= t('admin.active') %></label>
+            </div>
+            <div class="variant-row-fields">
+              <div class="field">
+                <label><%= t('admin.variantLabelAr') %></label>
+                <input name="labelAr" value="<%= variant.labelAr %>" required maxlength="80">
+              </div>
+              <div class="field">
+                <label><%= t('admin.variantLabelEn') %></label>
+                <input name="labelEn" value="<%= variant.labelEn %>" required maxlength="80" dir="ltr">
+              </div>
+              <div class="field">
+                <label><%= t('admin.priceEgp') %></label>
+                <input name="priceEgp" value="<%= (variant.pricePiastres / 100).toFixed(2) %>" inputmode="decimal" required>
+              </div>
+              <div class="field">
+                <label><%= t('admin.stock') %></label>
+                <input name="stockQty" value="<%= variant.stockQty %>" inputmode="numeric" required>
+              </div>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="submit"><%= t('admin.saveVariant') %></button>
+          </form>
+        <% }) %>
+      </section>
+
+      <section class="panel">
+        <h2><%= t('admin.addVariant') %></h2>
+        <% if (verr('sku')) { %><p class="field-error"><%= verr('sku') %></p><% } %>
+        <form action="/admin/products/<%= product.id %>/variants" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field-grid">
+            <div class="field <%= variantErrors.labelAr ? 'has-error' : '' %>">
+              <label for="labelAr"><%= t('admin.variantLabelAr') %></label>
+              <input id="labelAr" name="labelAr" required maxlength="80">
+              <% if (verr('labelAr')) { %><p class="field-error"><%= verr('labelAr') %></p><% } %>
+            </div>
+            <div class="field <%= variantErrors.labelEn ? 'has-error' : '' %>">
+              <label for="labelEn"><%= t('admin.variantLabelEn') %></label>
+              <input id="labelEn" name="labelEn" required maxlength="80" dir="ltr">
+              <% if (verr('labelEn')) { %><p class="field-error"><%= verr('labelEn') %></p><% } %>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field <%= variantErrors.sku ? 'has-error' : '' %>">
+              <label for="sku"><%= t('product.sku') %></label>
+              <input id="sku" name="sku" required pattern="[A-Za-z0-9-]+" dir="ltr" placeholder="SX-POT-12">
+              <% if (verr('sku')) { %><p class="field-error"><%= verr('sku') %></p><% } %>
+            </div>
+            <div class="field <%= variantErrors.priceEgp ? 'has-error' : '' %>">
+              <label for="priceEgp"><%= t('admin.priceEgp') %></label>
+              <input id="priceEgp" name="priceEgp" inputmode="decimal" required placeholder="1299.00">
+              <p class="field-hint"><%= t('admin.priceHint') %></p>
+              <% if (verr('priceEgp')) { %><p class="field-error"><%= verr('priceEgp') %></p><% } %>
+            </div>
+            <div class="field <%= variantErrors.stockQty ? 'has-error' : '' %>">
+              <label for="stockQty"><%= t('admin.stock') %></label>
+              <input id="stockQty" name="stockQty" inputmode="numeric" required value="0">
+              <% if (verr('stockQty')) { %><p class="field-error"><%= verr('stockQty') %></p><% } %>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit"><%= t('admin.addVariant') %></button>
+        </form>
+      </section>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/foot') %>

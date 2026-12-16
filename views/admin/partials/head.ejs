@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title><%= title %> · <%= t('admin.brand') %></title>
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <a class="brand brand-sm" href="/admin">
+        <span class="brand-mark" aria-hidden="true">X</span>
+        <span class="brand-text"><strong><%= t('admin.brand') %></strong></span>
+      </a>
+
+      <nav class="admin-nav">
+        <a href="/admin" class="<%= currentPath === '/admin' ? 'is-active' : '' %>"><%= t('admin.dashboard') %></a>
+        <a href="/admin/orders" class="<%= currentPath.indexOf('/admin/orders') === 0 ? 'is-active' : '' %>"><%= t('admin.orders') %></a>
+        <a href="/admin/products" class="<%= currentPath.indexOf('/admin/products') === 0 ? 'is-active' : '' %>"><%= t('admin.products') %></a>
+      </nav>
+
+      <div class="admin-sidebar-foot">
+        <a href="/" target="_blank" rel="noopener"><%= t('admin.viewStore') %></a>
+        <a href="/lang/<%= otherLang %>"><%= t('nav.language') %></a>
+        <% if (adminUser) { %>
+          <p class="muted small"><%= adminUser.email %></p>
+          <form action="/admin/logout" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="link-danger" type="submit"><%= t('admin.logout') %></button>
+          </form>
+        <% } %>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <% if (flash && flash.length) { %>
+        <% flash.forEach(function (message) { %>
+          <div class="flash flash-<%= message.type %>" role="status"><%= message.text %></div>
+        <% }) %>
+      <% } %>
