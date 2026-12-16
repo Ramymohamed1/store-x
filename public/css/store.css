@@ -46,11 +46,6 @@
   --measure: 62ch;
   --page: 1180px;
   --border: 1px;
-  /* The band's ornament: an eight-point star lattice, drawn as a tile so it
-     costs no image request. It belongs to the masthead and the identity band
-     only; nothing else in the site wears it. */
-  --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1' stroke-opacity='0.16'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
-  --lattice-size: 72px;
   /* the sticky bar's height, measured in the browser so anything that has to
      sit under it or line up with it stays exact at every width */
   --nav-h: 56px;
@@ -979,6 +974,7 @@ html.still .reveal {
     animation: none;
     transition: none;
   }
+
 }
 
 /* ---------------------------------------------------------------- search */
@@ -1693,12 +1689,6 @@ html.still .reveal {
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 760px) {
-  :root {
-    --lattice-size: 56px;
-  }
-}
-
 @media (max-width: 899px) {
   .nav {
     grid-template-columns: auto auto 1fr;
@@ -1831,9 +1821,7 @@ html.still .reveal {
 
 /* ---- header: a quiet rule with letter-spaced small caps ------------------- */
 [data-theme="market"] .nav {
-  background-color: var(--masthead);
-  background-image: var(--lattice);
-  background-size: var(--lattice-size) var(--lattice-size);
+  background: var(--masthead);
   color: var(--on-masthead);
   border-block-end: 0;
   backdrop-filter: none;
@@ -2027,16 +2015,70 @@ html.still .reveal {
 
 /* ---- home: the identity band, the product crossing into the light ground -- */
 .mast {
-  background-color: var(--masthead);
-  /* The tile is anchored above the band by the height of the bar, so the
-     lattice runs on unbroken from the bar into the band instead of restarting
-     at the seam. */
-  background-image: var(--lattice);
-  background-size: var(--lattice-size) var(--lattice-size);
-  background-position: 0 calc(-1 * var(--nav-h));
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* The first screen is the shop, and the bar above it is part of that screen,
+     so the band takes what is left of the viewport rather than a fixed height. */
+  min-block-size: calc(100svh - var(--nav-h));
+  background: var(--masthead);
   color: var(--on-masthead);
   text-align: center;
-  padding-block: clamp(40px, 8vw, 104px) clamp(72px, 14vw, 190px);
+  padding-block: var(--space-7);
+}
+
+/* The rain. Three dot fields at three densities, all falling at the same speed,
+   so it reads as depth rather than as a grid. Transform only: the compositor
+   does the work and nothing on the page repaints while it falls. */
+.mast__rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mast__rain span {
+  position: absolute;
+  inset: -25% 0;
+  display: block;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--on-masthead) 55%, transparent) 1px, transparent 1.6px);
+  will-change: transform;
+}
+
+.mast__rain span:nth-child(1) {
+  background-size: 30px 30px;
+  opacity: 0.55;
+  animation: rain-a 450ms linear infinite;
+}
+
+.mast__rain span:nth-child(2) {
+  background-size: 46px 46px;
+  opacity: 0.35;
+  animation: rain-b 690ms linear infinite;
+}
+
+.mast__rain span:nth-child(3) {
+  background-size: 64px 64px;
+  opacity: 0.22;
+  animation: rain-c 960ms linear infinite;
+}
+
+/* Each field travels exactly one of its own tiles, so the loop is seamless;
+   the three durations keep the speed identical at every density. */
+@keyframes rain-a {
+  from { transform: translate3d(0, -30px, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rain-b {
+  from { transform: translate3d(0, -46px, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rain-c {
+  from { transform: translate3d(0, -64px, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 .mast__inner {
@@ -2087,16 +2129,6 @@ html.still .reveal {
   align-items: center;
   gap: var(--space-4);
   padding-block: var(--space-5) var(--space-7);
-}
-
-/* The photograph is the one thing allowed over the seam: it rises into the
-   band, so the band and the ground are joined by the product rather than by a
-   rule. The copy starts below it, clear of the edge. */
-[data-theme="market"] .drop__media {
-  position: relative;
-  z-index: 1;
-  align-self: start;
-  margin-block-start: calc(-1 * clamp(56px, 13vw, 210px));
 }
 
 [data-theme="market"] .drop__copy {
@@ -2165,6 +2197,44 @@ html.still .reveal {
   inline-size: min(720px, 104%);
   margin-block: -2% 0;
   block-size: auto;
+}
+
+/* A jump to the shop must not land under the sticky bar. */
+#shop,
+.cat {
+  scroll-margin-block-start: calc(var(--nav-h) + var(--space-4));
+}
+
+/* The shop arrives. Until the visitor asks for it the shelves are simply
+   there; once the screen opens, each product rises a beat after the one before
+   it. Nothing here is needed to read the page, so a browser without the script
+   or a visitor who asked for still motion gets the same content, still. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-stage="open"] .drop,
+  [data-stage="open"] .cat__head,
+  [data-stage="open"] .shelf > *,
+  [data-stage="open"] .facts {
+    animation: rise 520ms var(--ease) both;
+  }
+
+  [data-stage="open"] .shelf > *:nth-child(2) { animation-delay: 90ms; }
+  [data-stage="open"] .shelf > *:nth-child(3) { animation-delay: 180ms; }
+  [data-stage="open"] .shelf > *:nth-child(4) { animation-delay: 270ms; }
+  [data-stage="open"] .shelf > *:nth-child(5) { animation-delay: 360ms; }
+  [data-stage="open"] .shelf > *:nth-child(6) { animation-delay: 450ms; }
+  [data-stage="open"] .shelf > *:nth-child(7) { animation-delay: 540ms; }
+  [data-stage="open"] .shelf > *:nth-child(8) { animation-delay: 630ms; }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 [data-theme="market"] .cat {
@@ -2287,10 +2357,6 @@ html.still .reveal {
   [data-theme="market"] .drop {
     grid-template-columns: 1fr;
     padding-block: 0 var(--space-5);
-  }
-
-  [data-theme="market"] .drop__media {
-    margin-block-start: calc(-1 * clamp(40px, 10vw, 80px));
   }
 
   [data-theme="market"] .drop__copy {
@@ -2513,5 +2579,15 @@ html.still .reveal {
   .panel,
   [data-theme="market"] .pdp__media img {
     transition: none;
+  }
+}
+
+/* Still motion, last word in the file: the rain rules above name their layers,
+   so stopping them has to name the same ones or specificity keeps them moving. */
+@media (prefers-reduced-motion: reduce) {
+  .mast__rain span:nth-child(1),
+  .mast__rain span:nth-child(2),
+  .mast__rain span:nth-child(3) {
+    animation: none;
   }
 }

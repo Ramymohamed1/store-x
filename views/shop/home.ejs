@@ -1,18 +1,22 @@
 <%- include('../partials/head', { title: title }) %>
 
-<%# The first thing a visitor meets is the shop, not a product: the band says
-    who this is, and the featured product crosses its lower edge into the
-    light ground so the two halves are joined by the product itself. %>
+<%# The first screen is the shop itself: its colour, its name, one line about
+    what it sells and one way in. No product, nothing else. The rain behind it
+    is three dot fields moved by the compositor; the text and the button never
+    move and are there from the first frame. %>
 <section class="mast">
+  <div class="mast__rain" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
   <div class="mast__inner">
     <p class="mast__mark"><%= t('brand.name') %></p>
     <p class="mast__line"><%= t('brand.position') %></p>
-    <a class="mast__cta" href="#shop"><%= t('home.shopNow') %></a>
+    <a class="mast__cta" href="#shop" data-open-shop><%= t('home.shopNow') %></a>
   </div>
 </section>
 
 <% if (drop) { %>
-<section class="page drop">
+<section class="page drop" id="shop">
   <div class="drop__copy">
     <p class="eyebrow"><%= t('home.newIn') %></p>
     <h1 class="drop__title"><%= lang === 'ar' ? drop.nameAr : drop.nameEn %></h1>
@@ -40,7 +44,7 @@
 <% } %>
 
 <% sections.forEach(function (section, index) { %>
-<section class="page cat"<%= index === 0 ? ' id="shop"' : '' %>>
+<section class="page cat">
   <div class="cat__head">
     <span class="cat__idx" aria-hidden="true"><%= String(index + 1).padStart(2, '0') %></span>
     <div>

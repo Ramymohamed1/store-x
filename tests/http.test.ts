@@ -4,6 +4,7 @@
  */
 import { afterAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
+import { LEAD_PRODUCT_SLUG } from '../src/config/constants.js';
 import { createApp } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
 import { cache, catalogKey } from '../src/lib/cache.js';
@@ -18,6 +19,21 @@ describe.skipIf(!run)('the shop over HTTP', () => {
     expect(response.status).toBe(200);
     expect(response.text).toContain('dir="rtl"');
     expect(response.text).toContain('Store X');
+  });
+
+  it('opens on the shop itself, and leads with the product the constants name', async () => {
+    const response = await request(app).get('/');
+    expect(response.status).toBe(200);
+
+    // The first screen is the identity screen: a way in, and nothing else.
+    expect(response.text).toContain('class="mast"');
+    expect(response.text).toContain('data-open-shop');
+    expect(response.text).toContain('mast__rain');
+
+    // The lead product comes from LEAD_PRODUCT_SLUG, not from the template, so
+    // pointing the shop at another product is a one-line change in the config.
+    expect(response.text).toContain(`/p/${LEAD_PRODUCT_SLUG}`);
+    expect(response.text).toContain('id="shop"');
   });
 
   it('serves a product page with its size variants', async () => {
