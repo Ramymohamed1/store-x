@@ -1656,23 +1656,26 @@ html.still .reveal {
    components above read the semantic aliases and nothing else. */
 
 [data-theme="market"] {
-  --c-bg: #f4f1ec;
-  --c-bg-raised: #fbf9f5;
-  --c-bg-sunken: #ece7df;
-  --c-paper: #16150f;
-  --c-paper-ink: #f7f5f1;
-  --c-paper-surface: #1d1b14;
-  --c-paper-muted: #b8b2a5;
-  --c-text: #16150f;
-  --c-text-muted: #6f6a60;
-  --c-line: #dcd6ca;
-  --c-accent: #2f6fa8;
-  --c-on-accent: #f7f5f1;
-  --c-accent-soft: rgba(47, 111, 168, 0.14);
+  --c-bg: #08060d;
+  --c-bg-raised: #0f0a18;
+  --c-bg-sunken: #050408;
+  --c-paper: #120c1e;
+  --c-paper-ink: #f2eeff;
+  --c-paper-surface: #171024;
+  --c-paper-muted: #a79ec6;
+  --c-text: #f2eeff;
+  --c-text-muted: #a79ec6;
+  --c-line: rgba(167, 139, 250, 0.16);
+  --c-accent: #5b21b6;
+  --c-on-accent: #f6f2ff;
+  --c-accent-soft: rgba(139, 92, 246, 0.18);
+  /* The accent is dark, so anything that has to be *read* in the accent's own
+     colour uses its light end instead. */
+  --c-accent-ink: #c4b5fd;
   /* The identity band. One value, and every pressable thing wears it: swap this
      line and the bar, the buttons, the links and the close-up rule all move. */
-  --c-masthead: #2a5f96;
-  --c-on-masthead: #f7f5f1;
+  --c-masthead: #0c0714;
+  --c-on-masthead: #efe9ff;
   /* The identity screen's own ground: darker than the shop's wall, because the
      products are lit and the page behind them should not compete. */
   --hero-ground: radial-gradient(115% 75% at 50% 16%, #171024 0%, #09080f 58%, #050408 100%);
@@ -1685,20 +1688,22 @@ html.still .reveal {
   --hero-cta: #5b21b6;
   --hero-cta-ink: #f6f2ff;
   --hero-cta-glow: 0 10px 30px -8px rgba(109, 40, 217, 0.65);
-  --c-action: var(--c-masthead);
-  --c-action-hover: color-mix(in srgb, var(--c-masthead) 84%, #000);
-  /* the price brown: ink was losing the price against the headings */
-  --c-price: #8a5a2b;
-  --c-panel: #f0e9dd;
-  --c-panel-line: #ddd6c8;
-  --c-danger: #8c2f22;
-  --c-ok: #1e5c3a;
-  --c-warn: #8a5a06;
+  /* Every pressable thing wears the accent now, the bar included: the masthead
+     is the same violet, one shade off black, so the shop has one colour. */
+  --c-action: var(--c-accent);
+  --c-action-hover: color-mix(in srgb, var(--c-accent) 84%, #ffffff);
+  /* the price reads as the accent's light end: the old brown was ink on paper */
+  --c-price: var(--c-accent-ink);
+  --c-panel: #171024;
+  --c-panel-line: rgba(167, 139, 250, 0.16);
+  --c-danger: #ff8f80;
+  --c-ok: #6ee7a8;
+  --c-warn: #ffc46b;
   --shadow-1: none;
-  --shadow-2: 0 28px 70px -34px rgba(30, 22, 14, 0.55);
-  --radius-1: 0;
-  --radius-2: 0;
-  --radius-3: 0;
+  --shadow-2: 0 26px 66px -20px rgba(139, 92, 246, 0.55);
+  --radius-1: 14px;
+  --radius-2: 14px;
+  --radius-3: 20px;
   --font-body: Almarai, system-ui, sans-serif;
   --font-display: Almarai, system-ui, sans-serif;
   --font-weight-display: 800;
@@ -1718,8 +1723,8 @@ html.still .reveal {
   --panel-line: var(--c-panel-line, var(--c-line));
   --masthead: var(--c-masthead, var(--c-action, var(--c-accent)));
   --on-masthead: var(--c-on-masthead, var(--c-on-accent));
-  --scrim: rgba(244, 241, 236, 0.72);
-  --lift: 0 30px 80px rgba(30, 24, 12, 0.18);
+  --scrim: rgba(8, 6, 13, 0.78);
+  --lift: 0 30px 80px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="market"] body,
@@ -1795,7 +1800,7 @@ html.still .reveal {
   background: var(--action);
   color: var(--on-accent);
   border: var(--border) solid var(--action);
-  border-radius: 0;
+  border-radius: var(--radius-1);
   font-family: inherit;
   font-weight: 800;
   font-size: var(--text-xs);
@@ -1818,12 +1823,12 @@ html.still .reveal {
 
 [data-theme="market"] .btn-ghost,
 [data-theme="market"] .btn-quiet {
-  color: var(--action);
+  color: var(--c-accent-ink);
   background: transparent;
   border: 0;
   border-radius: 0;
   padding-inline: 0;
-  border-block-end: var(--border) solid color-mix(in srgb, var(--action) 35%, transparent);
+  border-block-end: var(--border) solid color-mix(in srgb, var(--c-accent-ink) 35%, transparent);
   font-weight: 800;
   letter-spacing: 0;
   transition: border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
@@ -1831,26 +1836,69 @@ html.still .reveal {
 
 [data-theme="market"] .btn-ghost:hover,
 [data-theme="market"] .btn-quiet:hover {
-  color: var(--action-hover);
-  border-block-end-color: var(--action-hover);
+  color: var(--text);
+  border-block-end-color: var(--text);
+}
+
+/* A ghost that is also a button is a button: the text-link treatment above is
+   for "sign out" and "view product", not for a control that submits. */
+[data-theme="market"] .btn-ghost.btn,
+[data-theme="market"] .btn-quiet.btn {
+  padding: 15px 30px;
+  border: var(--border) solid color-mix(in srgb, var(--c-accent-ink) 45%, transparent);
+  border-radius: var(--radius-1);
 }
 
 /* ---- product card: the object on the wall, its name and number beneath --- */
 [data-theme="market"] .card {
-  background: transparent;
+  background: var(--panel);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-3);
+  overflow: hidden;
   display: block;
+  /* the resting hairline: the card is a surface, not a floating rectangle */
+  box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.13);
+  transition: transform 380ms var(--ease), box-shadow 380ms var(--ease);
+}
+
+/* The light that comes up inside the card when it is under the pointer: a wash
+   from its own top edge, so the object looks lit rather than outlined. */
+[data-theme="market"] .card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(125% 78% at 50% 0%, rgba(139, 92, 246, 0.34), transparent 62%);
+  opacity: 0;
+  transition: opacity 380ms var(--ease);
+  pointer-events: none;
+}
+
+[data-theme="market"] .card:hover::after,
+[data-theme="market"] .card:focus-within::after {
+  opacity: 1;
+}
+
+[data-theme="market"] .card:hover,
+[data-theme="market"] .card:focus-within {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 0 1px rgba(167, 139, 250, 0.13),
+    0 0 0 1.5px #5b21b6,
+    0 26px 66px -20px rgba(139, 92, 246, 0.95);
 }
 
 [data-theme="market"] .card__media {
   /* One tile for every product, so a row reads as a system even where the
-     catalogue only has a photograph and no cut-out. */
-  background: var(--panel);
-  border: var(--border) solid var(--panel-line);
+     catalogue only has a photograph and no cut-out. The card carries the edge
+     and the corner now, so the media inside it stays flat. */
+  background: transparent;
+  border: 0;
   border-radius: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  position: relative;
+  z-index: 1;
 }
 
 [data-theme="market"] .card__img--cut {
@@ -1866,7 +1914,9 @@ html.still .reveal {
 }
 
 [data-theme="market"] .card__body {
-  padding: var(--space-2) 0 0;
+  position: relative;
+  z-index: 1;
+  padding: var(--space-3);
   display: block;
   gap: 0;
 }
@@ -1902,10 +1952,10 @@ html.still .reveal {
 }
 
 [data-theme="market"] .card__fav {
-  background: rgba(255, 255, 255, 0.74);
-  border: var(--border) solid rgba(0, 0, 0, 0.08);
+  background: rgba(8, 6, 13, 0.72);
+  border: var(--border) solid rgba(167, 139, 250, 0.3);
   border-radius: 50%;
-  color: #3c3a33;
+  color: #efe9ff;
   inline-size: 34px;
   block-size: 34px;
   opacity: 0;
@@ -1919,7 +1969,7 @@ html.still .reveal {
 }
 
 [data-theme="market"] .card__fav[aria-pressed="true"] {
-  color: #b3402f;
+  color: #a78bfa;
 }
 
 /* ---- checkout: a form on one side, the same summary as the cart ---------- */
@@ -1932,6 +1982,7 @@ html.still .reveal {
 [data-theme="market"] .checkout .panel {
   padding: var(--space-5);
   margin-block-end: var(--space-4);
+  border-radius: var(--radius-1);
   background: var(--panel);
   border: var(--border) solid var(--panel-line);
 }
@@ -2156,6 +2207,7 @@ html.still .reveal {
 }
 
 [data-theme="market"] .cart__summary {
+  border-radius: var(--radius-1);
   position: sticky;
   inset-block-start: calc(var(--nav-h) + var(--space-4));
   padding: var(--space-5);
@@ -2257,6 +2309,7 @@ html.still .reveal {
 [data-theme="market"] .auth__panel {
   inline-size: min(100%, 27rem);
   padding: var(--space-6);
+  border-radius: var(--radius-1);
   background: var(--panel);
   border: var(--border) solid var(--panel-line);
 }
@@ -2349,6 +2402,7 @@ html.still .reveal {
 }
 
 [data-theme="market"] .account__link {
+  border-radius: var(--radius-1);
   display: grid;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-5);
@@ -2476,6 +2530,8 @@ html.still .reveal {
 }
 
 [data-theme="market"] .wish__media {
+  border-radius: var(--radius-1);
+  overflow: hidden;
   display: block;
   background: var(--panel);
   border: var(--border) solid var(--panel-line);
@@ -3210,6 +3266,7 @@ html.still .reveal {
   inset-block-start: 50%;
   translate: 0 -50%;
   inline-size: min(420px, calc(100vw - 48px));
+  border-radius: var(--radius-1);
   background: var(--surface-raised);
   border: var(--border) solid var(--panel-line);
   padding: clamp(20px, 3vw, 34px);
