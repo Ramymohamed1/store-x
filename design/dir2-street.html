@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store X — اتجاه ٢: ستريت</title>
+<style>
+@font-face{font-family:Almarai;src:url(fonts/Almarai-ExtraBold.ttf) format("truetype");font-weight:800;font-display:swap}
+@font-face{font-family:Almarai;src:url(fonts/Almarai-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Cairo;src:url(fonts/Cairo-var.ttf) format("truetype");font-weight:200 900;font-display:swap}
+:root{--ink:#0a0a0a;--paper:#f4f2ec;--acid:#d6e022;--hot:#d6e022;--line:#262626;--dim:#9a9a94}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--paper)}
+body{font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
+.black{font-family:Almarai,sans-serif;font-weight:800;line-height:0.95;letter-spacing:0}
+
+.marquee{overflow:hidden;border-block:1px solid var(--acid);background:var(--ink);color:var(--acid)}
+.marquee div{display:flex;gap:0;white-space:nowrap;width:max-content;animation:slide 26s linear infinite}
+.marquee span{display:inline-block;padding:7px 16px;font-size:11px;font-weight:700;border-inline-end:1px solid rgba(214,224,34,.35)}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media (prefers-reduced-motion:reduce){.marquee div{animation:none}}
+
+.head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-block-end:2px solid var(--line)}
+.logo{font-family:Almarai;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.logo i{font-style:normal;background:var(--acid);color:#000;padding-inline:4px}
+.head .tools{display:flex;gap:12px;font-size:11px;color:var(--dim)}
+
+.hero{padding:18px 16px 0}
+.stacked{font-size:52px;margin:0;max-width:100%}
+.stacked span{display:block}
+.stacked .out{color:transparent;-webkit-text-stroke:2px var(--paper)}
+.stacked .fill{color:var(--acid)}
+.stacked .hot{color:var(--paper)}
+.sub{display:flex;justify-content:space-between;gap:12px;margin-block:14px 18px;font-size:11px;color:var(--dim)}
+.sub b{color:var(--paper);font-weight:600}
+
+.stage{position:relative;background:#141414;border:1px solid var(--line);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.stage img{width:92%;filter:contrast(1.05)}
+.tag{position:absolute;inset-block-start:0;inset-inline-end:0;background:var(--ink);color:var(--acid);font-size:11px;font-weight:700;padding:6px 10px;border-block-end:1px solid var(--acid);border-inline-start:1px solid var(--acid)}
+.tag2{position:absolute;inset-block-end:0;inset-inline-start:0;background:var(--ink);color:var(--acid);font-size:12px;font-weight:800;padding:7px 12px;border-block-start:1px solid var(--acid);border-inline-end:1px solid var(--acid)}
+
+.cta{display:flex;border:1px solid var(--paper);margin-block-start:14px}
+.cta a{flex:1;text-align:center;padding:13px 10px;font-size:13px;font-weight:700}
+.cta a:first-child{background:var(--paper);color:#000;border-inline-end:1px solid var(--paper)}
+.cta a:last-child{color:var(--paper)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-block-start:1px solid var(--line);margin-block-start:22px}
+.cell{border-block-end:1px solid var(--line);border-inline-end:1px solid var(--line);padding:12px}
+.cell:nth-child(2n){border-inline-end:0}
+.cell .ph{background:#151515;aspect-ratio:1;display:grid;place-items:center}
+.cell .ph img{width:84%}
+.cell .nm{font-size:12.5px;font-weight:600;margin-block:8px 2px}
+.cell .mt{font-size:10.5px;color:var(--dim)}
+.cell .pr{display:inline-block;color:var(--acid);font-size:11.5px;font-weight:800;padding-block-start:6px;margin-block-start:8px;border-block-start:1px solid var(--acid)}
+
+.band{margin-block:26px 0;border-block:2px solid var(--line);display:flex;justify-content:space-between;padding:12px 16px;font-size:11px;color:var(--dim)}
+.band{border-block:1px solid var(--line)}
+.foot{padding:20px 16px 34px;font-size:11px;color:var(--dim);display:flex;justify-content:space-between}
+
+@media (min-width:900px){
+  .hero{padding:26px 40px 0;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+  .hero>div{min-width:0}
+  .stacked{font-size:88px}
+  .stage{aspect-ratio:1;margin-block-end:0}
+  .cta{margin-block-start:18px}
+  .head{padding:18px 40px}
+  .grid{grid-template-columns:repeat(4,1fr);margin-inline:40px;border:2px solid var(--line);border-block-start:2px solid var(--line)}
+  .cell:nth-child(2n){border-inline-end:1px solid var(--line)}
+  .cell:nth-child(4n){border-inline-end:0}
+  .band{margin-inline:40px;padding-inline:0;border-inline:0}
+  .foot{padding-inline:40px}
+  .sub{max-width:52ch}
+}
+</style>
+</head>
+<body>
+  <div class="marquee"><div>
+    <span>توصيل لكل المحافظات</span><span>دفع عند الاستلام</span><span>استبدال المقاس ١٤ يوم</span><span>كميات محدودة</span>
+    <span>توصيل لكل المحافظات</span><span>دفع عند الاستلام</span><span>استبدال المقاس ١٤ يوم</span><span>كميات محدودة</span>
+  </div></div>
+
+  <header class="head">
+    <div class="logo">Store<i>X</i></div>
+    <div class="tools"><a href="#">هدوم</a><a href="#">شوز</a><a href="#">إلكترونيات</a><a href="#">السلة ٢</a></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1 class="stacked black"><span>شوز</span><span class="out">هدوم</span><span class="fill">إلكترونيات</span></h1>
+      <div class="sub"><span>مقاسات من ٣٩ لـ ٤٥ · <b>مخزون محدود</b></span><span>٢٦</span></div>
+      <div class="cta"><a href="#">اتفرج على الشوز</a><a href="#">الإلكترونيات</a></div>
+    </div>
+    <div class="stageWrap">
+      <div class="stage">
+        <img src="../public/img/products/sneaker-running.svg" alt="سنيكرز رانينج شبك">
+        <span class="tag">الأكثر مبيعًا</span>
+        <span class="tag2">١,٢٩٥ ج.م</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <article class="cell"><div class="ph"><img src="../public/img/products/tee.svg" alt=""></div><div class="nm">تيشيرت قطن رجالي</div><div class="mt">S — XXL</div><span class="pr">٣٢٠ ج.م</span></article>
+    <article class="cell"><div class="ph"><img src="../public/img/products/hoodie.svg" alt=""></div><div class="nm">هودي ميلتون ٤٠٠</div><div class="mt">M — XXL</div><span class="pr">٨٥٠ ج.م</span></article>
+    <article class="cell"><div class="ph"><img src="../public/img/products/earbuds.svg" alt=""></div><div class="nm">سماعة بلوتوث</div><div class="mt">أسود / أبيض</div><span class="pr">١,١٩٩ ج.م</span></article>
+    <article class="cell"><div class="ph"><img src="../public/img/products/sneaker-white.svg" alt=""></div><div class="nm">سنيكرز أبيض</div><div class="mt">٤٠ — ٤٥</div><span class="pr">١,٤٥٠ ج.م</span></article>
+  </section>
+
+  <div class="band"><span><b>كاش عند الباب</b></span><span>توصيل ٢–٤ أيام</span><span>استبدال مقاس</span></div>
+  <div class="foot"><span>Store X · ٢٦</span><span>المنصورة · القاهرة</span></div>
+</body>
+</html>

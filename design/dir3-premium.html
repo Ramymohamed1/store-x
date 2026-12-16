@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store X — اتجاه ٣: هادي</title>
+<style>
+@font-face{font-family:Amiri;src:url(fonts/Amiri-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Amiri;src:url(fonts/Amiri-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:Cairo;src:url(fonts/Cairo-var.ttf) format("truetype");font-weight:200 900;font-display:swap}
+:root{--paper:#faf8f5;--ink:#141414;--muted:#8a8a85;--hair:#e6e4df;--green:#0e5a46}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:Cairo,system-ui,sans-serif;font-size:14.5px;line-height:1.95;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.serif{font-family:Amiri,serif;font-weight:400;line-height:1.28;letter-spacing:0}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:24px}
+.label{font-size:10.5px;color:var(--muted);letter-spacing:0}
+
+.top{border-block-end:1px solid var(--hair)}
+.top .inner{display:flex;align-items:center;justify-content:space-between;padding-block:18px}
+.mark{font-family:Amiri,serif;font-size:19px}
+.top nav{display:none;gap:26px;font-size:12px;color:var(--muted)}
+.top .cart{font-size:12px;color:var(--muted)}
+
+.hero{padding-block:34px 10px;text-align:center}
+.hero .label{display:block;margin-block-end:14px}
+.hero h1{font-size:34px;margin:0 auto;max-width:20ch}
+.hero p{color:#4c4c48;max-width:34ch;margin:14px auto 0;font-size:13px;line-height:2}
+.price{display:block;margin-block-start:18px;font-size:13px;color:var(--green);font-variant-numeric:tabular-nums}
+.shot{margin-block:26px 0;background:#faf9f7}
+.shot img{width:100%;aspect-ratio:1;object-fit:cover}
+.quiet{display:inline-block;margin-block-start:22px;font-size:12.5px;color:var(--ink);border-block-end:1px solid var(--ink);padding-block-end:3px}
+
+.rule{height:1px;background:var(--hair);margin-block:40px}
+.secHead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-block-end:22px}
+.secHead h2{font-size:22px;margin:0}
+.secHead a{font-size:11.5px;color:var(--muted)}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:26px 18px}
+.card img{background:#faf9f7;aspect-ratio:3/4;object-fit:cover}
+.card .nm{font-size:13px;margin-block-start:10px}
+.card .mt{font-size:10.5px;color:var(--muted)}
+.card .pr{font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.note{margin-block-start:44px;display:grid;gap:18px}
+.note h3{font-size:20px;margin:0 0 8px}
+.note p{font-size:12.5px;color:#4c4c48;line-height:2;margin:0}
+
+.foot{border-block-start:1px solid var(--hair);margin-block-start:44px;padding-block:22px 40px;display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+
+@media (min-width:900px){
+  .top nav{display:flex}
+  .hero{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:center;text-align:start;padding-block:64px 30px}
+  .hero h1{font-size:52px;margin:0;max-width:24ch}
+  .hero p{margin-inline:0;max-width:38ch}
+  .hero .price{margin-block-start:26px}
+  .shot{margin-block:0}
+  .shot img{aspect-ratio:4/5}
+  .hero .label{margin-block-end:20px}
+  .cards{grid-template-columns:repeat(3,1fr);gap:34px}
+  .card img{aspect-ratio:4/5}
+  .note{grid-template-columns:1fr 1fr;gap:56px;margin-block-start:64px}
+  .rule{margin-block:56px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .card img,.shot img{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .card:hover img{opacity:.92;transform:translateY(-2px)}
+  .hero>*{animation:fade .7s ease both}
+  .hero>*:nth-child(2){animation-delay:.08s}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+  <header class="top"><div class="wrap inner">
+    <div class="mark">Store X</div>
+    <nav><a href="#">هدوم</a><a href="#">أحذية</a><a href="#">إلكترونيات</a><a href="#">الأحدث</a></nav>
+    <div class="cart">السلة (٢)</div>
+  </div></header>
+
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <span class="label">أحذية · الأكثر طلبًا</span>
+        <h1 class="serif">سنيكرز أبيض،<br>جلد صناعي ونعل مطاطي</h1>
+        <p>مقاسات ٤٠ إلى ٤٥، بطانة قماش بتتنفس. بيتنضف بفوطة مبلولة، وبيتبعت في علبة.</p>
+        <span class="price">١,٤٥٠ ج.م</span>
+        <br><a class="quiet" href="#">أضف للسلة</a>
+      </div>
+      <div class="shot"><img src="../public/img/products/sneaker-white.svg" alt="سنيكرز أبيض"></div>
+    </section>
+
+    <div class="rule"></div>
+
+    <section>
+      <div class="secHead"><h2 class="serif">وصل حديثًا</h2><a href="#">كل المنتجات</a></div>
+      <div class="cards">
+        <article class="card"><img src="../public/img/products/tee.svg" alt="تيشيرت قطن رجالي"><div class="nm">تيشيرت قطن رجالي</div><div class="mt">S — XXL</div><div class="pr">٣٢٠ ج.م</div></article>
+        <article class="card"><img src="../public/img/products/headphones.svg" alt="سماعة رأس بلوتوث"><div class="nm">سماعة رأس بلوتوث</div><div class="mt">أسود / أزرق</div><div class="pr">٢,١٥٠ ج.م</div></article>
+        <article class="card"><img src="../public/img/products/jacket.svg" alt="جاكيت جينز"><div class="nm">جاكيت جينز</div><div class="mt">S — XL</div><div class="pr">١,٢٥٠ ج.م</div></article>
+      </div>
+    </section>
+
+    <section class="note">
+      <div>
+        <h3 class="serif">الدفع عند الاستلام</h3>
+        <p>تدفع للطيار لما الطلب يوصلك، وتتفرج على القطعة قبل ما تدفع. من غير كارت ولا تحويل مقدم.</p>
+      </div>
+      <div>
+        <h3 class="serif">استبدال المقاس</h3>
+        <p>لو المقاس مش مظبوط، كلّمنا على نفس الرقم خلال ١٤ يوم ونستبدله، بشرط إن القطعة ما اتستخدمتش.</p>
+      </div>
+    </section>
+
+    <div class="foot"><span>Store X</span><span>توصيل لكل المحافظات · ٢–٤ أيام</span></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store X — اتجاه الملصق</title>
+<style>
+@font-face{font-family:Cairo;src:url(fonts/Cairo-var.ttf) format("truetype");font-weight:200 900;font-display:swap}
+@font-face{font-family:Almarai;src:url(fonts/Almarai-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Almarai;src:url(fonts/Almarai-ExtraBold.ttf) format("truetype");font-weight:800;font-display:swap}
+:root{
+  --paper:#efe6d3; --ink:#14110f; --red:#a8281c; --mustard:#c98a17; --teal:#0d4f4a; --bone:#f2e9d6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:Almarai,system-ui,sans-serif;font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* printed paper: a fixed grain over everything, no gradients anywhere else */
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E")}
+
+.rule{border-block-start:1px solid var(--ink)}
+.rule-d{border-block-start:1px solid var(--ink);border-block-end:1px solid var(--ink);height:5px;margin-block-end:2px}
+
+/* masthead */
+.masthead{padding:14px 16px 0}
+.mast-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-block:8px}
+.wordmark{font-family:Cairo;font-weight:900;font-size:26px;line-height:.9;margin:0;transform:scaleX(.96);transform-origin:inline-start}
+.mast-side{font-size:9.5px;letter-spacing:0;line-height:1.5;max-width:78px}
+.mast-side.end{text-align:end}
+.mast-nav{display:flex;gap:14px;font-size:10.5px;padding-block:7px;overflow:hidden;white-space:nowrap}
+
+/* hero: two flat fields, type laid over the photograph */
+.hero{display:grid;grid-template-columns:1fr;margin-block-start:2px}
+.hero-art{position:relative;background:var(--teal);overflow:hidden}
+.hero-art{min-height:300px}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:grab}
+.scene.grabbing{cursor:grabbing}
+.hero-art.live .scene{display:block}
+.hero-art.live #hero-fallback{opacity:0}
+.hero-art.live .scene-hint,.hero-art.live .scene-note{display:block}
+.scene-hint{display:none;position:absolute;inset-block-end:10px;inset-inline-start:12px;margin:0;font-size:9.5px;font-weight:800;color:var(--bone);border:1px solid var(--bone);padding:2px 7px;z-index:3;pointer-events:none}
+.scene-note{display:none;position:absolute;inset-block-start:10px;inset-inline-end:12px;margin:0;max-width:22ch;font-size:9px;line-height:1.55;color:var(--bone);text-align:end;z-index:3;pointer-events:none}
+.duo{position:relative;mix-blend-mode:normal}
+.duo img{width:100%;height:100%;object-fit:cover;object-position:58% 42%;filter:grayscale(1) contrast(1.05)}
+.duo::before{content:"";position:absolute;inset:0;background:var(--teal);mix-blend-mode:multiply;opacity:.62;z-index:1}
+.duo::after{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(circle at center, rgba(20,17,15,.55) .8px, transparent 1.1px);
+  background-size:3px 3px;mix-blend-mode:multiply;opacity:.32}
+.hero-type{position:relative;background:var(--paper);padding:16px 16px 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.display{font-family:Cairo;font-weight:900;font-size:44px;line-height:.94;margin:0;position:relative;transform:scaleX(.97);transform-origin:inline-start}
+.display::before{content:attr(data-text);position:absolute;inset-inline-start:3px;inset-block-start:4px;color:var(--red);z-index:-1}
+.eyebrow{font-size:10px;margin:0 0 8px;color:var(--red);font-weight:800}
+.dek{margin:10px 0 14px;font-size:12.5px;max-width:32ch}
+.price-row{display:flex;align-items:flex-end;gap:8px;border-block-start:2px solid var(--ink);padding-block-start:8px}
+.num{font-family:Cairo;font-weight:900;font-size:46px;line-height:.85;letter-spacing:-.01em}
+.cur{font-size:12px;padding-block-end:4px}
+.cta{display:block;margin-block-start:14px;background:var(--ink);color:var(--bone);text-align:center;padding:12px;font-size:12.5px;font-weight:800}
+
+/* marquee band, flat */
+.band{background:var(--mustard);color:var(--ink);border-block:2px solid var(--ink);overflow:hidden}
+.band div{display:flex;white-space:nowrap;width:max-content;animation:slide 30s linear infinite}
+.band span{padding:7px 14px;font-size:10.5px;font-weight:800;border-inline-end:1px solid rgba(20,17,15,.35)}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media (prefers-reduced-motion:reduce){.band div{animation:none}}
+
+/* newspaper columns */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 16px 6px;border-block-end:2px solid var(--ink)}
+.section-head h2{font-family:Cairo;font-weight:900;font-size:19px;margin:0;line-height:1}
+.section-head a{font-size:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.item{border-block-end:1px solid var(--ink);border-inline-end:1px solid var(--ink);padding:10px 10px 12px}
+.item:nth-child(2n){border-inline-end:0}
+.item .field{--field:var(--red);background:var(--field);position:relative;overflow:hidden}
+.item:nth-child(2) .field{--field:var(--mustard)}
+.item:nth-child(3) .field{--field:var(--teal)}
+.item:last-child .field{--field:var(--bone);background:var(--bone)}
+.item:last-child .field::before{display:none}
+/* a photo shot on white prints straight onto the paper: multiply drops the white */
+.item:last-child .field img{mix-blend-mode:multiply;filter:grayscale(1) contrast(1.45) brightness(.96)}
+.item .field img{width:100%;aspect-ratio:1;object-fit:cover;filter:grayscale(1) contrast(1.04)}
+.item .field::before{content:"";position:absolute;inset:0;background:var(--field);mix-blend-mode:multiply;opacity:.62;z-index:1}
+.item .field::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at center, rgba(0,0,0,.5) .7px, transparent 1px);background-size:3px 3px;mix-blend-mode:multiply;opacity:.3}
+.item h3{font-size:12.5px;margin:8px 0 2px;line-height:1.35;font-weight:800}
+.item .meta{font-size:9.5px;color:#5a5348}
+.item .p{display:flex;align-items:baseline;gap:5px;margin-block-start:6px;border-block-start:1px solid var(--ink);padding-block-start:5px}
+.item .p b{font-family:Cairo;font-weight:900;font-size:22px;line-height:.9}
+.item .p span{font-size:9.5px}
+
+/* billing block */
+.billing{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0 16px 22px}
+.billing div{padding:12px 10px 12px 0;border-block-start:1px solid var(--ink);font-size:10px;line-height:1.6}
+.billing div:nth-child(2n){padding-inline-start:10px;border-inline-start:1px solid var(--ink)}
+.billing b{display:block;font-size:10.5px;margin-block-end:2px}
+
+@media (min-width:900px){
+  .masthead{padding:18px 34px 0}
+  .wordmark{font-size:34px}
+  .mast-side{font-size:10.5px;max-width:200px}
+  .mast-nav{gap:26px;font-size:11.5px;padding-block:9px}
+  .hero{grid-template-columns:1.02fr .98fr;min-height:520px}
+  .hero-art{order:2}
+  .hero-type{order:1;padding:34px 34px 30px;display:flex;flex-direction:column;justify-content:center;border-inline-end:2px solid var(--ink)}
+  .display{font-size:74px}
+  .dek{font-size:14px;max-width:34ch}
+  .num{font-size:64px}
+  .cta{max-width:260px}
+  .section-head{padding:20px 34px 8px}
+  .section-head h2{font-size:24px}
+  .cols{grid-template-columns:repeat(4,1fr)}
+  .item{border-inline-end:1px solid var(--ink);padding:14px}
+  .item:nth-child(2n){border-inline-end:1px solid var(--ink)}
+  .item:last-child{border-inline-end:0}
+  .item h3{font-size:14px}
+  .billing{grid-template-columns:repeat(3,1fr);padding:0 34px 30px}
+  .billing div:nth-child(2n){border-inline-start:0;padding-inline-start:0}
+  .billing div{border-inline-start:1px solid var(--ink);padding:14px 16px}
+  .billing div:first-child{border-inline-start:0;padding-inline-start:0}
+}
+
+/* opening: the poster composes itself once and stops. any interaction ends it. */
+@keyframes rv-drop{from{opacity:0;transform:translateY(-10px)}}
+@keyframes rv-wipe{from{clip-path:inset(0 0 100% 0);transform:scale(1.05)}to{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes rv-type{from{clip-path:inset(0 0 0 100%)}}
+@keyframes rv-rise{from{opacity:0;transform:perspective(700px) translateZ(-70px) translateY(8px)}}
+@keyframes rv-band{from{clip-path:inset(0 100% 0 0)}}
+body.reveal .masthead{animation:rv-drop .45s cubic-bezier(.2,.9,.2,1) both}
+body.reveal .hero-art{animation:rv-wipe .7s cubic-bezier(.2,.9,.2,1) .05s both}
+body.reveal .display{animation:rv-type .65s cubic-bezier(.2,.9,.2,1) .26s both}
+body.reveal .eyebrow,body.reveal .dek,body.reveal .cta{animation:rv-rise .5s ease-out .34s both}
+body.reveal .band{animation:rv-band .5s ease-out .42s both}
+body.reveal .section-head{animation:rv-rise .45s ease-out .46s both}
+body.reveal .item{animation:rv-rise .5s ease-out both}
+body.reveal .item:nth-child(1){animation-delay:.5s}
+body.reveal .item:nth-child(2){animation-delay:.56s}
+body.reveal .item:nth-child(3){animation-delay:.62s}
+body.reveal .item:nth-child(4){animation-delay:.68s}
+body.reveal .billing{animation:rv-rise .45s ease-out .72s both}
+body.instant *{animation:none!important}
+@media (prefers-reduced-motion:reduce){body.reveal *{animation:none!important}}
+.index-strip{display:flex;justify-content:space-between;gap:6px;margin-block-start:18px;padding-block-start:12px;border-block-start:1px solid var(--ink);font-size:9.5px;font-weight:800}
+@media (max-width:520px){.display{font-size:33px;line-height:.98}}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="masthead">
+  <div class="rule-d"></div>
+  <div class="mast-row">
+    <div class="mast-side">هدوم · أحذية<br>إلكترونيات</div>
+    <h1 class="wordmark">Store X</h1>
+    <div class="mast-side end">السلة (٢)<br>المنصورة</div>
+  </div>
+  <div class="rule-d"></div>
+  <nav class="mast-nav"><a href="#">هدوم</a><a href="#">أحذية</a><a href="#">إلكترونيات</a><a href="#">الأحدث</a><a href="#">تتبع الطلب</a></nav>
+  <div class="rule"></div>
+</header>
+
+<section class="hero">
+  <div class="hero-art" id="hero-art">
+    <div class="duo" id="hero-fallback"><img src="../public/img/products/heavyweight-hoodie.jpg" alt="هودي قطن ثقيل بلون أوف وايت على علاقة"></div>
+    <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+    <p class="scene-hint">اسحب للتدوير</p>
+    <p class="scene-note">نماذج توضيحية ثلاثية الأبعاد، مش صورة منتج معيّن.</p>
+  </div>
+  <div class="hero-type">
+    <p class="eyebrow">الكتالوج · ٢٦</p>
+    <h2 class="display" data-text="من الجزم للسماعة">من الجزم للسماعة</h2>
+    <p class="dek">هدوم وأحذية وإلكترونيات في كتالوج واحد. الدفع عند الاستلام، والاستبدال ١٤ يوم.</p>
+    <a class="cta" href="#">اتفرج على التشكيلة</a>
+    <div class="index-strip"><span>هدوم</span><span>أحذية</span><span>إلكترونيات</span><span>٢٧ محافظة</span></div>
+  </div>
+</section>
+
+<div class="band"><div>
+  <span>الدفع عند الاستلام</span><span>توصيل ٢–٤ أيام</span><span>استبدال مقاس ١٤ يوم</span><span>٢٧ محافظة</span>
+  <span>الدفع عند الاستلام</span><span>توصيل ٢–٤ أيام</span><span>استبدال مقاس ١٤ يوم</span><span>٢٧ محافظة</span>
+</div></div>
+
+<div class="section-head"><h2>وصل حديثًا</h2><a href="#">كل المنتجات</a></div>
+<section class="cols">
+  <article class="item">
+    <div class="field"><img src="../public/img/products/mens-cotton-tee.jpg" alt="تيشيرت قطن رجالي أبيض"></div>
+    <h3>تيشيرت قطن رجالي</h3>
+    <div class="meta">S — XXL · قطن ١٠٠٪</div>
+    <div class="p"><b>٣٢٠</b><span>ج.م</span></div>
+  </article>
+  <article class="item">
+    <div class="field"><img src="../public/img/products/leather-casual-shoes.jpg" alt="حذاء جلد كلاسيك بني"></div>
+    <h3>حذاء جلد كلاسيك</h3>
+    <div class="meta">٤١ — ٤٥ · جلد طبيعي</div>
+    <div class="p"><b>١,٦٥٠</b><span>ج.م</span></div>
+  </article>
+  <article class="item">
+    <div class="field"><img src="../public/img/products/chino-trousers.jpg" alt="بنطلون شينو رجالي بلون بيج"></div>
+    <h3>بنطلون شينو</h3>
+    <div class="meta">٣٠ — ٣٨ · قطن مخلوط</div>
+    <div class="p"><b>٦٩٠</b><span>ج.م</span></div>
+  </article>
+  <article class="item">
+    <div class="field"><img src="../public/img/products/over-ear-headphones.jpg" alt="سماعة رأس بلوتوث بلون كريمي"></div>
+    <h3>سماعة رأس بلوتوث</h3>
+    <div class="meta">كريمي / رمادي · ٣٠ ساعة</div>
+    <div class="p"><b>٢,١٥٠</b><span>ج.م</span></div>
+  </article>
+</section>
+
+<footer class="billing">
+  <div><b>الدفع</b>كاش عند الاستلام. تستلم، تتفرج على القطعة، وبعدين تدفع للطيار.</div>
+  <div><b>الشحن</b>توصيل لكل المحافظات، والشحن بيظهر بالظبط قبل ما تأكد الطلب.</div>
+  <div><b>الاستبدال</b>لو المقاس مش مظبوط، كلّمنا على نفس الرقم خلال ١٤ يوم.</div>
+</footer>
+
+<script>
+(function () {
+  var body = document.body;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced) {
+    body.classList.add('reveal');
+    var events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    var finish = function () {
+      body.classList.add('instant');
+      events.forEach(function (t) { window.removeEventListener(t, finish); });
+    };
+    events.forEach(function (t) { window.addEventListener(t, finish, { passive: true }); });
+    setTimeout(finish, 1700);
+  }
+
+  var q = location.search;
+  if (reduced || /[?&]no3d/.test(q)) return;
+  var conn = navigator.connection || {};
+  var weak = conn.saveData || /2g/.test(conn.effectiveType || '') || (navigator.hardwareConcurrency || 8) < 4;
+  if (weak && !/[?&]force3d/.test(q)) return;
+
+  var start = function () {
+    import('./poster3d.js').then(function (m) {
+      if (!m.supported()) return;
+      m.mount(document.getElementById('scene'));
+      document.getElementById('hero-art').classList.add('live');
+    }).catch(function () { /* the photographic hero stays */ });
+  };
+  var idle = function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1400 });
+    else setTimeout(start, 300);
+  };
+  if (document.readyState === 'complete') idle();
+  else window.addEventListener('load', idle);
+})();
+</script>
+</body>
+</html>
