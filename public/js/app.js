@@ -4,6 +4,16 @@
 (function () {
   'use strict';
 
+  /* ---------- the bar's own height, published for anything that hangs off it ---------- */
+  var bar = document.querySelector('.nav');
+  if (bar) {
+    var publishBarHeight = function () {
+      document.documentElement.style.setProperty('--nav-h', Math.round(bar.getBoundingClientRect().height) + 'px');
+    };
+    publishBarHeight();
+    window.addEventListener('resize', publishBarHeight);
+  }
+
   /* ---------- quantity steppers ---------- */
   document.querySelectorAll('[data-qty-stepper]').forEach(function (stepper) {
     var input = stepper.querySelector('[data-qty-input]');
