@@ -2101,6 +2101,22 @@ html.still .reveal {
   color: var(--action);
 }
 
+/* Arabic joins its letters, so tracking written for small Latin capitals tears
+   the script apart. Anything Arabic keeps normal spacing; the wordmark, which
+   is always Latin, keeps its own. */
+[dir="rtl"] .nav,
+[dir="rtl"] .lang,
+[dir="rtl"] .eyebrow,
+[dir="rtl"] .btn,
+[dir="rtl"] .drop__price span,
+[dir="rtl"] .drop__note,
+[dir="rtl"] .facts,
+[dir="rtl"] .cat__note,
+[dir="rtl"] .footer__grid {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 @media (max-width: 820px) {
   [data-theme="market"] .drop {
     grid-template-columns: 1fr;
