@@ -13,6 +13,10 @@ type Entry = { ar: string; en: string };
 const dict: Record<string, Entry> = {
   'brand.name': { ar: 'Store X', en: 'Store X' },
   'brand.tagline': { ar: 'ملابس · أحذية · إلكترونيات', en: 'Clothing, footwear and electronics' },
+  'brand.position': {
+    ar: 'ملابس وأحذية وإلكترونيات مختارة بكميات محدودة، بأسعار السوق، وتوصيل لكل محافظات مصر.',
+    en: 'Clothing, footwear and electronics in limited quantities, at market prices, delivered across Egypt.',
+  },
 
   'nav.home': { ar: 'الرئيسية', en: 'Home' },
   'nav.shop': { ar: 'المنتجات', en: 'Shop' },
@@ -129,6 +133,7 @@ const dict: Record<string, Entry> = {
   'home.categories': { ar: 'أقسام Store X', en: 'Shop by category' },
   'home.bestSellers': { ar: 'الأكثر مبيعًا', en: 'Best sellers' },
   'home.newIn': { ar: 'وصل حديثًا', en: 'New in' },
+  'home.shopNow': { ar: 'تسوّق الآن', en: 'Shop now' },
   'home.goToSection': { ar: 'اذهب للقسم', en: 'Go to section' },
   'home.whyTitle': { ar: 'لماذا تشتري من Store X', en: 'Why buy from Store X' },
   'home.whyCodTitle': { ar: 'الدفع عند الاستلام', en: 'Cash on delivery' },

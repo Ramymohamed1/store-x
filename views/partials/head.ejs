@@ -56,10 +56,16 @@
     </div>
   </header>
 
+  <%# What just happened is said once, at the top of the screen, and takes
+      itself away. An error stays until it is dismissed, because a failure the
+      shopper never saw is a failure they will hit again. %>
   <% if (flash && flash.length) { %>
-    <div class="page section--tight">
+    <div class="toasts" data-toasts aria-live="polite" aria-atomic="false">
       <% flash.forEach(function (message) { %>
-        <div class="flash flash--<%= message.type %>" role="status"><%= message.text %></div>
+        <div class="toast toast--<%= message.type %>" data-toast data-hold="2400"<%= message.type === 'error' ? ' data-sticky="true"' : '' %> role="<%= message.type === 'error' ? 'alert' : 'status' %>">
+          <span class="toast__text"><%= message.text %></span>
+          <button class="toast__close" type="button" data-toast-close aria-label="<%= t('common.close') %>">×</button>
+        </div>
       <% }) %>
     </div>
   <% } %>

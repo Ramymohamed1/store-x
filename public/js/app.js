@@ -299,4 +299,58 @@
     });
   }
 
+
+  /* ---------- confirmations: the toast says its piece and goes ---------- */
+  var toastStack = document.querySelector('[data-toasts]');
+  if (toastStack) {
+    var prefersStill = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    var removeToast = function (toast) {
+      if (toast.getAttribute('data-leaving') === 'true') return;
+      toast.setAttribute('data-leaving', 'true');
+      var drop = function () {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      };
+      if (prefersStill.matches) {
+        drop();
+        return;
+      }
+      toast.addEventListener('transitionend', drop, { once: true });
+      window.setTimeout(drop, 600);
+    };
+
+    toastStack.querySelectorAll('[data-toast]').forEach(function (toast) {
+      var close = toast.querySelector('[data-toast-close]');
+      if (close) {
+        close.addEventListener('click', function () {
+          removeToast(toast);
+        });
+      }
+
+      /* An error waits for the shopper; a confirmation does not. */
+      if (toast.getAttribute('data-sticky') === 'true') return;
+
+      var remaining = Number(toast.getAttribute('data-hold')) || 2400;
+      var started = Date.now();
+      var timer = window.setTimeout(function () {
+        removeToast(toast);
+      }, remaining);
+
+      /* Hovering or tabbing to it holds it still rather than racing the clock. */
+      toast.addEventListener('mouseenter', function () {
+        window.clearTimeout(timer);
+        remaining = Math.max(600, remaining - (Date.now() - started));
+      });
+      toast.addEventListener('focusin', function () {
+        window.clearTimeout(timer);
+        remaining = Math.max(600, remaining - (Date.now() - started));
+      });
+      toast.addEventListener('mouseleave', function () {
+        started = Date.now();
+        timer = window.setTimeout(function () {
+          removeToast(toast);
+        }, remaining);
+      });
+    });
+  }
 })();

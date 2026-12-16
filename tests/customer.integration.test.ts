@@ -165,6 +165,30 @@ describe.skipIf(!run)('customer accounts over HTTP', () => {
     expect(owned.rowCount).toBe(1);
   });
 
+  it('confirms a saved item with a toast at the top, once', async () => {
+    const agent = request.agent(app);
+    const product = await pool.query<{ id: number }>(
+      `SELECT id FROM products WHERE slug = 'leather-loafers'`,
+    );
+    const productId = product.rows[0]!.id;
+
+    const page = await agent.get('/p/leather-loafers');
+    const saved = await agent.post('/wishlist/items').type('form').send({
+      _csrf: csrfToken(page.text), productId: String(productId), redirect: '/wishlist',
+    });
+    expect(saved.status).toBe(302);
+
+    const list = await agent.get('/wishlist');
+    expect(list.text).toContain('data-toasts');
+    expect(list.text).toContain('toast__text');
+    expect(list.text).toContain('تم الحفظ في المفضلة');
+    expect(list.text).toContain('data-toast-close');
+
+    // Said once: the next page has nothing left to announce.
+    const again = await agent.get('/wishlist');
+    expect(again.text).not.toContain('data-toasts');
+  });
+
   it('gives the star control to a buyer of that product only', async () => {
     const buyer = request.agent(app);
     const buyerAccount = await signUp(buyer, 'مشتري');
