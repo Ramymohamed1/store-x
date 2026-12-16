@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + ' · ' + t('brand.name') : t('brand.name') + ' · ' + t('brand.tagline') %></title>
+  <meta name="description" content="<%= t('brand.tagline') %>">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">X</span>
+        <span class="brand-text">
+          <strong><%= t('brand.name') %></strong>
+          <small><%= t('brand.tagline') %></small>
+        </span>
+      </a>
+
+      <form class="search" action="/search" method="get" role="search">
+        <input type="search" name="q" value="<%= searchQuery %>" placeholder="<%= t('nav.searchPlaceholder') %>" aria-label="<%= t('nav.search') %>">
+        <button type="submit"><%= t('nav.search') %></button>
+      </form>
+
+      <nav class="header-nav" aria-label="<%= t('nav.home') %>">
+        <a href="/"><%= t('nav.home') %></a>
+        <a href="/track"><%= t('nav.track') %></a>
+        <a href="/cart" class="cart-link">
+          <%= t('nav.cart') %><% if (cartCount > 0) { %><span class="badge"><%= cartCount %></span><% } %>
+        </a>
+        <a href="/lang/<%= otherLang %>" class="lang-switch" hreflang="<%= otherLang %>"><%= t('nav.language') %></a>
+      </nav>
+    </div>
+  </header>
+
+  <% if (flash && flash.length) { %>
+    <div class="container flash-wrap">
+      <% flash.forEach(function (message) { %>
+        <div class="flash flash-<%= message.type %>" role="status"><%= message.text %></div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <main class="container main">

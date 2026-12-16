@@ -1,0 +1,22 @@
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-col">
+        <strong><%= t('brand.name') %></strong>
+        <p><%= t('brand.tagline') %> · <%= t('ship.estimated') %></p>
+      </div>
+      <div class="footer-col">
+        <p><%= t('home.whyCodTitle') %> · <%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>
+        <p class="muted"><%= t('checkout.phoneHint') %></p>
+      </div>
+      <div class="footer-col footer-links">
+        <a href="/track"><%= t('nav.track') %></a>
+        <a href="/admin"><%= t('nav.admin') %></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>

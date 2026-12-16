@@ -1,0 +1,24 @@
+<article class="card">
+  <a class="card-media" href="/p/<%= product.slug %>">
+    <img src="<%= product.imagePath %>" alt="<%= lang === 'ar' ? product.nameAr : product.nameEn %>" loading="lazy" width="480" height="360">
+    <% if (product.totalStock === 0) { %>
+      <span class="card-flag card-flag-out"><%= t('common.outOfStock') %></span>
+    <% } else if (product.totalStock < 5) { %>
+      <span class="card-flag"><%= t('common.stockLeft', { count: product.totalStock }) %></span>
+    <% } %>
+  </a>
+  <div class="card-body">
+    <p class="card-category"><%= lang === 'ar' ? product.categoryNameAr : product.categoryNameEn %></p>
+    <h3 class="card-title"><a href="/p/<%= product.slug %>"><%= lang === 'ar' ? product.nameAr : product.nameEn %></a></h3>
+    <p class="card-short"><%= lang === 'ar' ? product.shortAr : product.shortEn %></p>
+    <div class="card-foot">
+      <span class="price">
+        <% if (product.minPrice !== product.maxPrice) { %>
+          <small><%= lang === 'ar' ? 'من' : 'from' %></small>
+        <% } %>
+        <%= formatMoneyShort(product.minPrice) %>
+      </span>
+      <a class="btn btn-ghost" href="/p/<%= product.slug %>"><%= t('common.addToCart') %></a>
+    </div>
+  </div>
+</article>
