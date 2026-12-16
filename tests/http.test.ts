@@ -5,6 +5,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { LEAD_PRODUCT_SLUG } from '../src/config/constants.js';
+import { assetVersion } from '../src/lib/assets.js';
 import { createApp } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
 import { cache, catalogKey } from '../src/lib/cache.js';
@@ -19,6 +20,29 @@ describe.skipIf(!run)('the shop over HTTP', () => {
     expect(response.status).toBe(200);
     expect(response.text).toContain('dir="rtl"');
     expect(response.text).toContain('Store X');
+  });
+
+  it('versions the stylesheet, so a deploy cannot serve the last build\'s CSS', async () => {
+    const page = await request(app).get('/');
+    expect(page.status).toBe(200);
+
+    // The page itself always revalidates: it is what points at the new URLs.
+    expect(page.headers['cache-control']).toBe('no-cache');
+
+    const versioned = page.text.match(/\/css\/store\.css\?v=([a-f0-9]{10})/);
+    expect(versioned).toBeTruthy();
+    const version = versioned![1]!;
+    expect(version).toBe(assetVersion('/css/store.css'));
+
+    // That exact URL is immutable, because its bytes can never change again.
+    const css = await request(app).get(`/css/store.css?v=${version}`);
+    expect(css.status).toBe(200);
+    expect(css.headers['cache-control']).toBe('public, max-age=31536000, immutable');
+
+    // A page cached before versioning asks for the bare path; it revalidates.
+    const bare = await request(app).get('/css/store.css');
+    expect(bare.status).toBe(200);
+    expect(bare.headers['cache-control']).toBe('no-cache');
   });
 
   it('opens on the shop itself, and leads with the product the constants name', async () => {
