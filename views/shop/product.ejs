@@ -24,9 +24,10 @@
     <h1 class="display-2"><%= name %></h1>
     <p class="lede"><%= lang === 'ar' ? product.shortAr : product.shortEn %></p>
 
+    <%# The formatter already appends the currency, and the variant script writes
+        its own label into this node, so the template must not add a second one. %>
     <p class="pdp__price price" data-price-display>
       <%= initial ? formatMoneyShort(initial.pricePiastres) : formatMoneyShort(product.minPrice) %>
-      <em><%= lang === 'ar' ? 'ج.م' : 'EGP' %></em>
     </p>
 
     <% if (variants.length === 0) { %>
