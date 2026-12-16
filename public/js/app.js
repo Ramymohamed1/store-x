@@ -22,7 +22,7 @@
   });
 
   /* ---------- product page: variant drives price, stock and the qty ceiling ---------- */
-  var buyForm = document.querySelector('.buy-form');
+  var buyForm = document.querySelector('.pdp__form, .buy-form');
   if (buyForm) {
     var priceDisplay = document.querySelector('[data-price-display]');
     var stockLine = document.querySelector('[data-stock-line]');
@@ -112,5 +112,47 @@
       radio.addEventListener('change', syncPaymentFields);
     });
     syncPaymentFields();
+  }
+  /* ---------- product photograph parallax ----------
+     One slow transform on the photograph as it moves through the viewport.
+     Skipped entirely when the reader asked for less motion. */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var plates = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+
+  if (plates.length && !reduce.matches) {
+    var ticking = false;
+
+    var update = function () {
+      ticking = false;
+      plates.forEach(function (plate) {
+        var rect = plate.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+        var progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+        var offset = (progress - 0.5) * 36;
+        var img = plate.querySelector('img');
+        if (img) img.style.transform = 'translate3d(0,' + offset.toFixed(2) + 'px,0) scale(1.04)';
+      });
+    };
+
+    var onScroll = function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+
+    if (reduce.addEventListener) {
+      reduce.addEventListener('change', function (event) {
+        if (event.matches) {
+          plates.forEach(function (plate) {
+            var img = plate.querySelector('img');
+            if (img) img.style.transform = '';
+          });
+        }
+      });
+    }
   }
 })();

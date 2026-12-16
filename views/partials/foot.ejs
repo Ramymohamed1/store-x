@@ -1,19 +1,27 @@
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-col">
-        <strong><%= t('brand.name') %></strong>
-        <p><%= t('brand.tagline') %> · <%= t('ship.estimated') %></p>
+  <footer class="footer">
+    <div class="page footer__grid">
+      <div>
+        <p class="footer__brand"><%= t('brand.name') %></p>
+        <p><%= t('brand.tagline') %></p>
       </div>
-      <div class="footer-col">
-        <p><%= t('home.whyCodTitle') %> · <%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>
-        <p class="muted"><%= t('checkout.phoneHint') %></p>
+      <div>
+        <b><%= t('home.whyCodTitle') %></b>
+        <p><%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>
       </div>
-      <div class="footer-col footer-links">
-        <a href="/track"><%= t('nav.track') %></a>
-        <a href="/admin"><%= t('nav.admin') %></a>
+      <div>
+        <b><%= t('nav.track') %></b>
+        <p><a href="/track"><%= t('order.trackCta') %></a></p>
       </div>
+      <div>
+        <b><%= t('nav.admin') %></b>
+        <p><a href="/admin"><%= t('admin.signIn') %></a></p>
+      </div>
+    </div>
+    <div class="page footer__note">
+      <span><%= t('ship.estimated') %></span>
+      <span><%= t('checkout.phoneHint') %></span>
     </div>
   </footer>
 
