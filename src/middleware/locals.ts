@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { NextFunction, Request, Response } from 'express';
 import { createTranslator, dirOf, isLang, type Lang } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
+import { asset } from '../lib/assets.js';
 import { countItemsForSession } from '../models/cart.model.js';
 import { wishlistOwner, wishlistProductIds } from '../models/wishlist.model.js';
 import { logger } from '../lib/logger.js';
@@ -63,6 +64,7 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   res.locals.t = t;
   res.locals.currentPath = req.path;
   res.locals.searchQuery = typeof req.query.q === 'string' ? req.query.q : '';
+  res.locals.asset = asset;
   res.locals.formatMoney = (piastres: number) => formatEGP(piastres, lang);
   res.locals.formatMoneyShort = (piastres: number) => formatEGPCompact(piastres, lang);
   // One place that decides which language a row's text comes from, so no

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title ? title + ' · ' + t('brand.name') : t('brand.name') + ' · ' + t('brand.tagline') %></title>
   <meta name="description" content="<%= t('brand.tagline') %>">
-  <link rel="stylesheet" href="/css/store.css">
+  <link rel="stylesheet" href="<%= asset('/css/store.css') %>">
   <% if (typeof preloadImage !== 'undefined' && preloadImage) { %><link rel="preload" as="image" href="<%= preloadImage %>"><% } %>
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="<%= asset('/img/favicon.svg') %>" type="image/svg+xml">
 </head>
 <body>
   <a class="skip-link" href="#main"><%= t('nav.shop') %></a>
