@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Store X</title>
+<style>
+:root{--wall:#f3efe7;--ink:#171614;--mute:#8b857a;--line:#d8d2c6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:Almarai,system-ui,sans-serif;min-height:100vh}
+@font-face{font-family:Almarai;src:url("../../public/fonts/Almarai-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:Almarai;src:url("../../public/fonts/Almarai-ExtraBold.ttf") format("truetype");font-weight:800}
+.top{display:flex;align-items:center;justify-content:space-between;padding:26px 40px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.top .mark{font-weight:800;font-size:15px;letter-spacing:.34em;color:var(--ink)}
+.top nav{display:flex;gap:26px}
+.stage{position:relative;width:min(100% - 120px,900px);margin:12vh auto 0}
+.lead{position:absolute;inset-block-start:-52px;inset-inline-start:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:0}
+.rail{position:relative;height:2px;background:var(--line);width:100%}
+.rail::before,.rail::after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:var(--line)}
+.rail::before{right:-1px}.rail::after{left:-1px}
+.hang{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:6px;overflow:hidden}
+.item{flex:0 1 110px;min-width:0;display:flex;flex-direction:column;align-items:center}
+.hook{width:1px;height:24px;background:var(--line)}
+.hanger{width:32px;height:13px;border-top:1.5px solid #b9b2a4;border-radius:50% 50% 0 0/100% 100% 0 0;margin-bottom:-6px}
+.thumb{width:100%;max-width:110px;aspect-ratio:3/4;object-fit:cover;border-radius:2px 2px 0 0;
+  box-shadow:0 18px 26px -14px rgba(23,22,20,.45),0 2px 4px rgba(23,22,20,.08);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.item:hover .thumb{transform:translateY(-6px) scale(1.04)}
+.cap{margin:10px 0 0;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center;line-height:1.6;max-width:100%;overflow-wrap:anywhere;direction:rtl}
+.cap b{display:block;color:var(--ink);font-weight:400}
+.shelf{margin-top:54px}
+.shelf__line{height:1px;background:var(--line)}
+.shelf__items{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-end;gap:8px;padding-top:16px;overflow:hidden}
+.shelf__items .item{flex:0 1 96px}
+.shelf__items .thumb{max-width:96px;aspect-ratio:1;border-radius:2px}
+.foot{margin:34px 40px 26px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);text-align:end}
+@media (max-width:640px){
+  .top{padding:18px 20px;font-size:9px;letter-spacing:.12em}
+  .top nav{gap:14px}
+  .stage{width:calc(100% - 28px);margin-top:8vh}
+  .hang{flex-wrap:wrap;justify-content:center;gap:16px 8px}
+  .item{flex:0 0 29%}
+  .thumb{max-width:100%}
+  .shelf__items{flex-wrap:wrap;justify-content:center;gap:12px}
+  .shelf__items .thumb{max-width:28%}
+  .foot{margin:26px 20px 22px;text-align:center}
+}
+</style></head>
+<body>
+  <div class="top">
+    <nav><span>عن المتجر</span></nav>
+    <span class="mark">Store X</span>
+    <nav><span>السلة ٠</span><span>المفضلة ٠</span></nav>
+  </div>
+
+  <div class="stage">
+    <p class="lead">١٣ قطعة · كاش عند الاستلام</p>
+    <div class="rail"></div>
+    <div class="hang">
+      <div class="item"><div class="hook"></div><div class="hanger"></div><img class="thumb" src="../../public/img/products/denim-jacket-card.jpg" alt="جاكيت جينز"><p class="cap"><b>جاكيت جينز</b>١٬٢٥٠ ج.م</p></div>
+      <div class="item"><div class="hook"></div><div class="hanger"></div><img class="thumb" src="../../public/img/products/heavyweight-hoodie-card.jpg" alt="هودي"><p class="cap"><b>هودي قطن</b>٨٥٠ ج.م</p></div>
+      <div class="item"><div class="hook"></div><div class="hanger"></div><img class="thumb" src="../../public/img/products/mens-cotton-tee-card.jpg" alt="تيشيرت"><p class="cap"><b>تيشيرت قطن</b>٣٢٠ ج.م</p></div>
+      <div class="item"><div class="hook"></div><div class="hanger"></div><img class="thumb" src="../../public/img/products/chino-trousers-card.jpg" alt="شينو"><p class="cap"><b>بنطلون شينو</b>٦٩٠ ج.م</p></div>
+      <div class="item"><div class="hook"></div><div class="hanger"></div><img class="thumb" src="../../public/img/products/leather-loafers-card.jpg" alt="لوفر"><p class="cap"><b>لوفر جلد</b>١٬٢٩٠ ج.م</p></div>
+      <div class="item"><div class="hook"></div><div class="hanger"></div><img class="thumb" src="../../public/img/products/leather-ankle-boots-card.jpg" alt="بوت"><p class="cap"><b>بوت جلد</b>١٬٧٥٠ ج.م</p></div>
+      <div class="item"><div class="hook"></div><div class="hanger"></div><img class="thumb" src="../../public/img/products/leather-derby-card.jpg" alt="دربي"><p class="cap"><b>دربي جلد</b>١٬٤٩٠ ج.م</p></div>
+      <div class="item"><div class="hook"></div><div class="hanger"></div><img class="thumb" src="../../public/img/products/leather-sandals-card.jpg" alt="صندل"><p class="cap"><b>صندل جلد</b>٣٨٥ ج.م</p></div>
+    </div>
+
+    <div class="shelf">
+      <div class="shelf__line"></div>
+      <div class="shelf__items">
+        <div class="item"><img class="thumb" src="../../public/img/products/over-ear-headphones-card.jpg" alt="سماعة رأس"><p class="cap"><b>سماعة رأس</b>٢٬١٥٠ ج.م</p></div>
+        <div class="item"><img class="thumb" src="../../public/img/products/wireless-earbuds-card.jpg" alt="سماعات لاسلكية"><p class="cap"><b>سماعات لاسلكية</b>١٬١٩٩ ج.م</p></div>
+        <div class="item"><img class="thumb" src="../../public/img/products/portable-speaker-card.jpg" alt="سبيكر"><p class="cap"><b>سبيكر بلوتوث</b>١٬٤٥٠ ج.م</p></div>
+        <div class="item"><img class="thumb" src="../../public/img/products/smartphone-66-card.jpg" alt="موبايل"><p class="cap"><b>موبايل ٦.٦</b>٨٬٩٩٩ ج.م</p></div>
+        <div class="item"><img class="thumb" src="../../public/img/products/leather-casual-shoes-card.jpg" alt="جزمة جلد"><p class="cap"><b>جزمة كاجوال</b>١٬٦٥٠ ج.م</p></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">استبدال ١٤ يوم · توصيل ٢–٤ أيام</p>
+</body></html>
