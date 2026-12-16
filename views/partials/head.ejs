@@ -12,6 +12,25 @@
   <a class="skip-link" href="#main"><%= t('nav.shop') %></a>
 
   <header class="nav">
+    <%# Below 900px the categories and order tracking live behind this button, so
+        the row that stays is logo, search, account and cart with room to breathe.
+        <details> gives the toggle, the keyboard behaviour and the dismissal for
+        free, with no script. %>
+    <details class="nav-menu">
+      <summary class="nav-menu__toggle" aria-label="<%= t('nav.menu') %>">
+        <span aria-hidden="true">☰</span>
+      </summary>
+      <nav class="nav-menu__panel" aria-label="<%= t('nav.menu') %>">
+        <a href="/"><%= t('nav.home') %></a>
+        <a href="/c/clothing"><%= lang === 'ar' ? 'ملابس' : 'Clothing' %></a>
+        <a href="/c/footwear"><%= lang === 'ar' ? 'أحذية' : 'Footwear' %></a>
+        <a href="/c/electronics"><%= lang === 'ar' ? 'إلكترونيات' : 'Electronics' %></a>
+        <a href="/track"><%= t('nav.track') %></a>
+        <a href="/wishlist"><%= t('nav.wishlist') %> <b><%= wishlistCount %></b></a>
+        <a href="/lang/<%= otherLang %>" hreflang="<%= otherLang %>"><%= otherLang === 'en' ? 'English' : 'العربية' %></a>
+      </nav>
+    </details>
+
     <div class="nav-links">
       <a href="/"><%= t('nav.home') %></a>
       <a href="/c/clothing"><%= lang === 'ar' ? 'ملابس' : 'Clothing' %></a>
@@ -27,10 +46,12 @@
         <label class="visually-hidden" for="q"><%= t('nav.search') %></label>
         <input class="input search__input" id="q" type="search" name="q" value="<%= searchQuery %>" placeholder="<%= t('nav.searchPlaceholder') %>">
       </form>
-      <a class="nav-count" href="<%= customer ? '/account' : '/account/login' %>"><%= customer ? customer.name : t('nav.account') %></a>
-      <a class="nav-count" href="/wishlist"><%= t('nav.wishlist') %> <b><%= wishlistCount %></b></a>
+      <a class="nav-count nav-account" href="<%= customer ? '/account' : '/account/login' %>">
+        <span class="nav-account__name"><%= customer ? customer.name : t('nav.account') %></span>
+      </a>
+      <a class="nav-count nav-wishlist" href="/wishlist"><%= t('nav.wishlist') %> <b><%= wishlistCount %></b></a>
       <a class="nav-count" href="/cart"><%= t('nav.cart') %> <b><%= cartCount %></b></a>
-      <a class="lang" href="/lang/<%= otherLang %>" hreflang="<%= otherLang %>" aria-label="<%= t('nav.language') %>"><%= otherLang === 'en' ? 'EN' : 'ع' %></a>
+      <a class="lang nav-lang" href="/lang/<%= otherLang %>" hreflang="<%= otherLang %>" aria-label="<%= t('nav.language') %>"><%= otherLang === 'en' ? 'EN' : 'ع' %></a>
     </div>
   </header>
 
