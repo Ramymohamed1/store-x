@@ -29,6 +29,7 @@
     "@types/pg": "^8.23.1",
     "bcryptjs": "^3.0.3",
     "connect-pg-simple": "^9.0.1",
+    "connect-redis": "^7.1.1",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
@@ -40,7 +41,6 @@
   },
   "devDependencies": {
     "@types/supertest": "^6.0.2",
-    "connect-redis": "^7.1.1",
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",
     "vitest": "^2.1.8"

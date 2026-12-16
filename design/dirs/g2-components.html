@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Store X components</title>
+<style>
+@font-face{font-family:Almarai;src:url("../../public/fonts/Almarai-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:Almarai;src:url("../../public/fonts/Almarai-ExtraBold.ttf") format("truetype");font-weight:800}
+:root{--wall:#f4f1ec;--ink:#16150f;--mute:#6f6a60;--line:#dcd6ca;--accent:#8a5a2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:Almarai,system-ui,sans-serif;font-size:15px}
+.wrap{width:min(100% - 80px,1160px);margin:40px auto 60px}
+h1{font-weight:800;font-size:26px;margin:0 0 6px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 34px}
+.group{margin-block-end:38px;border-top:1px solid var(--line);padding-block-start:20px}
+.group h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:400;margin:0 0 18px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;align-items:start}
+.cell{display:flex;flex-direction:column;gap:10px}
+.state{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.hex{font-size:10.5px;color:var(--mute);line-height:1.5;font-family:ui-monospace,monospace;direction:ltr;text-align:right}
+.btn{display:inline-block;padding:15px 26px;background:var(--ink);color:var(--wall);font-weight:800;font-size:13px;letter-spacing:.12em;border:0;text-align:center;font-family:inherit;cursor:pointer}
+.btn--hover{background:var(--accent)}
+.btn--focus{outline:2px solid var(--accent);outline-offset:3px}
+.btn--active{background:#0b0a07}
+.btn--disabled{background:#c9c3b7;color:#f7f5f1;cursor:not-allowed}
+.ghost{display:inline-block;padding:13px 22px;border:1px solid var(--ink);color:var(--ink);font-weight:800;font-size:12px;letter-spacing:.12em;background:transparent;font-family:inherit}
+.ghost--hover{background:var(--ink);color:var(--wall)}
+.ghost--focus{outline:2px solid var(--accent);outline-offset:3px}
+.ghost--disabled{border-color:#c9c3b7;color:#b3aca0}
+.quiet{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);text-decoration:none}
+.quiet--hover{color:var(--ink);border-bottom:1px solid var(--ink);padding-block-end:2px}
+.quiet--focus{outline:2px solid var(--accent);outline-offset:3px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:9px 12px;border:1px solid var(--line);font-size:13px;background:transparent;font-family:inherit;color:var(--ink)}
+.chip--hover{border-color:var(--ink)}
+.chip--sel{background:var(--ink);color:var(--wall);border-color:var(--ink)}
+.chip--focus{outline:2px solid var(--accent);outline-offset:2px}
+.chip--disabled{border-color:#e6e1d6;color:#c2bbae}
+.field{width:100%;padding:13px 14px;border:1px solid var(--line);background:#fbf9f5;font-family:inherit;font-size:14px;color:var(--ink)}
+.field--focus{border-color:var(--ink);outline:2px solid var(--accent);outline-offset:2px}
+.field--error{border-color:#a8352a}
+.field--disabled{background:#efece4;color:#b3aca0}
+.panel{background:#fbf9f5;border:1px solid var(--line);padding:18px;font-size:13px}
+</style></head>
+<body>
+<div class="wrap">
+  <h1>مكونات الصفحة</h1>
+  <p class="sub">كل زر وحالة، بالألوان الفعلية. نفس الأرضية ونفس الخط.</p>
+
+  <div class="group"><h2>الزر الأساسي · شراء</h2>
+    <div class="row">
+      <div class="cell"><span class="state">default</span><button class="btn">ضيفه للسلة</button><span class="hex">bg #16150f · text #f4f1ec</span></div>
+      <div class="cell"><span class="state">hover</span><button class="btn btn--hover">ضيفه للسلة</button><span class="hex">bg #8a5a2b · text #f4f1ec</span></div>
+      <div class="cell"><span class="state">focus</span><button class="btn btn--focus">ضيفه للسلة</button><span class="hex">ring #8a5a2b 2px · offset 3px</span></div>
+      <div class="cell"><span class="state">active</span><button class="btn btn--active">ضيفه للسلة</button><span class="hex">bg #0b0a07</span></div>
+      <div class="cell"><span class="state">disabled</span><button class="btn btn--disabled" disabled>خلص من المخزن</button><span class="hex">bg #c9c3b7 · text #f7f5f1</span></div>
+    </div>
+  </div>
+
+  <div class="group"><h2>الزر الثانوي · محدد</h2>
+    <div class="row">
+      <div class="cell"><span class="state">default</span><button class="ghost">شوف القسم</button><span class="hex">border #16150f · text #16150f</span></div>
+      <div class="cell"><span class="state">hover</span><button class="ghost ghost--hover">شوف القسم</button><span class="hex">bg #16150f · text #f4f1ec</span></div>
+      <div class="cell"><span class="state">focus</span><button class="ghost ghost--focus">شوف القسم</button><span class="hex">ring #8a5a2b</span></div>
+      <div class="cell"><span class="state">active</span><button class="ghost ghost--hover">شوف القسم</button><span class="hex">bg #0b0a07</span></div>
+      <div class="cell"><span class="state">disabled</span><button class="ghost ghost--disabled" disabled>شوف القسم</button><span class="hex">border #c9c3b7 · text #b3aca0</span></div>
+    </div>
+  </div>
+
+  <div class="group"><h2>رابط هادي</h2>
+    <div class="row">
+      <div class="cell"><span class="state">default</span><a class="quiet" href="#">شوف كل المنتجات</a><span class="hex">text #6f6a60</span></div>
+      <div class="cell"><span class="state">hover</span><a class="quiet quiet--hover" href="#">شوف كل المنتجات</a><span class="hex">text #16150f + underline</span></div>
+      <div class="cell"><span class="state">focus</span><a class="quiet quiet--focus" href="#">شوف كل المنتجات</a><span class="hex">ring #8a5a2b</span></div>
+    </div>
+  </div>
+
+  <div class="group"><h2>المقاسات · اختيار</h2>
+    <div class="row">
+      <div class="cell"><span class="state">default</span><button class="chip">٤٢</button><span class="hex">border #dcd6ca</span></div>
+      <div class="cell"><span class="state">hover</span><button class="chip chip--hover">٤٢</button><span class="hex">border #16150f</span></div>
+      <div class="cell"><span class="state">selected</span><button class="chip chip--sel">٤٢</button><span class="hex">bg #16150f · text #f4f1ec</span></div>
+      <div class="cell"><span class="state">focus</span><button class="chip chip--focus">٤٢</button><span class="hex">ring #8a5a2b</span></div>
+      <div class="cell"><span class="state">sold out</span><button class="chip chip--disabled" disabled>٤٥</button><span class="hex">border #e6e1d6 · text #c2bbae</span></div>
+    </div>
+  </div>
+
+  <div class="group"><h2>حقل إدخال ولوحة</h2>
+    <div class="row">
+      <div class="cell"><span class="state">default</span><input class="field" placeholder="رقم الموبايل"><span class="hex">border #dcd6ca · bg #fbf9f5</span></div>
+      <div class="cell"><span class="state">focus</span><input class="field field--focus" value="01000000000"><span class="hex">border #16150f · ring #8a5a2b</span></div>
+      <div class="cell"><span class="state">error</span><input class="field field--error" value="0100"><span class="hex">border #a8352a</span></div>
+      <div class="cell"><span class="state">disabled</span><input class="field field--disabled" value="القاهرة" disabled><span class="hex">bg #efece4 · text #b3aca0</span></div>
+      <div class="cell"><span class="state">panel</span><div class="panel">لوحة التفاصيل · bg #fbf9f5 · border #dcd6ca</div></div>
+    </div>
+  </div>
+</div>
+</body></html>

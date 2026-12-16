@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Store X</title>
+<style>
+@font-face{font-family:Almarai;src:url("../../public/fonts/Almarai-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:Almarai;src:url("../../public/fonts/Almarai-ExtraBold.ttf") format("truetype");font-weight:800}
+:root{
+  /* 60-30-10: the wall is the 60, the shelf and the ink the 30, the accent is the 10 */
+  --wall:#0a0a0b; --wall-2:#121214; --ink:#eae5dc; --mute:#8b8781;
+  --line:#232326; --accent:#ff8a1e;
+  --cone:rgba(255,255,255,.10);
+
+  /* palette: 1 · bottle green ground, brass light */
+  --wall:#0b1d16; --wall-2:#0f251c; --ink:#ece6d9; --mute:#8a9389;
+  --line:#1c332a; --accent:#c9a227; --accent-rgb:201,162,39;
+  --cone:rgba(236,226,200,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:Almarai,system-ui,sans-serif;font-size:14px}
+a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 36px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.top .mark{font-weight:800;font-size:14px;letter-spacing:.34em;color:var(--ink)}
+.wrap{width:min(100% - 72px,1160px);margin-inline:auto}
+
+/* opening drop: one cone of light finds one product */
+.drop{position:relative;min-height:78vh;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.drop::before{content:"";position:absolute;inset-block-start:-20%;inline-size:min(760px,80vw);block-size:120%;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.14),rgba(255,255,255,.04) 42%,transparent 68%);
+  clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);filter:blur(6px)}
+.drop__mark{position:absolute;inset-block-start:16%;font-weight:800;font-size:clamp(64px,13vw,190px);letter-spacing:-.02em;color:#14312a;user-select:none}
+.drop__item{position:relative;z-index:2;text-align:center;padding-block-end:26px}
+.drop__item img{width:min(420px,64vw);aspect-ratio:4/5;object-fit:cover;
+  box-shadow:0 40px 70px -30px rgba(0,0,0,.9),0 2px 0 rgba(255,255,255,.05)}
+.drop__name{margin:22px 0 4px;font-weight:800;font-size:20px;letter-spacing:.02em}
+.drop__price{margin:0;font-size:13px;color:var(--accent);font-weight:800;letter-spacing:.06em}
+.drop__note{margin:10px 0 0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.drop__plinth{position:absolute;inset-block-end:14%;inline-size:min(460px,70vw);block-size:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.9;box-shadow:0 0 24px 4px rgba(var(--accent-rgb),.35)}
+
+/* a row is a lit shelf */
+.row{padding-block:64px;border-bottom:1px solid var(--line)}
+.row__head{display:flex;align-items:baseline;justify-content:space-between;margin-block-end:26px}
+.row__head h2{margin:0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);font-weight:400}
+.row__head a{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.lit{position:relative;padding:0 0 16px;--mx:50%;--my:0%}
+.lit__cone{position:absolute;inset-block-start:-28px;inset-inline:12%;block-size:180%;
+  background:radial-gradient(ellipse at 50% 0%,var(--cone),transparent 62%);
+  clip-path:polygon(40% 0,60% 0,96% 100%,4% 100%);opacity:.5;transition:opacity .35s ease;pointer-events:none}
+.lit__img{position:relative;z-index:2;width:100%;aspect-ratio:4/5;object-fit:cover;filter:brightness(.86) contrast(1.04);
+  transition:transform .4s cubic-bezier(.2,.7,.2,1),filter .4s ease}
+.lit__glow{position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  transition:opacity .3s ease;
+  background:radial-gradient(140px 140px at var(--mx) var(--my),rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.12) 45%,transparent 70%);
+  -webkit-mask-image:linear-gradient(to top,#000 0%,#000 72%,transparent 100%);
+  mask-image:linear-gradient(to top,#000 0%,#000 72%,transparent 100%)}
+.lit:hover .lit__glow{opacity:1}
+.lit:hover .lit__cone{opacity:.9}
+.lit:hover .lit__img{transform:translateY(-4px);filter:brightness(.98) contrast(1.05)}
+.lit__bar{position:absolute;inset-block-end:8px;inset-inline:6%;block-size:1px;background:#2c2c30;transition:background .3s ease,box-shadow .3s ease}
+.lit:hover .lit__bar{background:var(--accent);box-shadow:0 0 18px 2px rgba(var(--accent-rgb),.45)}
+.lit__cap{margin:12px 0 0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);opacity:.55;transition:opacity .3s ease;line-height:1.6}
+.lit:hover .lit__cap{opacity:1}
+.lit__price{display:block;color:var(--accent);font-weight:800;margin-block-start:3px}
+
+.facts{display:flex;justify-content:space-between;gap:18px;padding-block:30px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+footer{padding:22px 0 54px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
+
+/* the shelves light up a row at a time, once, and stay lit */
+.row{opacity:.35;transition:opacity .7s ease}
+.row.lit-up{opacity:1}
+@media (prefers-reduced-motion:reduce){.row{opacity:1;transition:none}.lit__img,.lit__cone,.lit__glow,.lit__bar,.lit__cap{transition:none}}
+
+@media (max-width:820px){
+  .top{padding:16px 20px;font-size:9px}
+  .wrap{width:calc(100% - 32px)}
+  .drop{min-height:66vh}
+  .shelf{grid-template-columns:repeat(2,1fr);gap:14px}
+  .shelf .lit:last-child:nth-child(odd){grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+  .shelf .lit:last-child:nth-child(odd) .lit__img{aspect-ratio:1}
+  .shelf .lit:last-child:nth-child(odd) .lit__cap{margin:0}
+  .row{padding-block:44px}
+  .facts{flex-wrap:wrap;gap:10px}
+}
+</style></head>
+<body>
+  <div class="top">
+    <span>عن المتجر</span>
+    <span class="mark">STORE X</span>
+    <span>السلة ٠ · المفضلة ٠</span>
+  </div>
+
+  <section class="drop">
+    <div class="drop__mark" aria-hidden="true">STORE X</div>
+    <div class="drop__item">
+      <img src="../../public/img/products/smartphone-66.jpg" alt="موبايل ٦.٦ بوصة">
+      <p class="drop__name">موبايل ٦.٦ بوصة</p>
+      <p class="drop__price">٨٬٩٩٩ ج.م</p>
+      <p class="drop__note">١٣ قطعة · كاش عند الاستلام · استبدال ١٤ يوم</p>
+    </div>
+    <div class="drop__plinth" aria-hidden="true"></div>
+  </section>
+
+  <div class="wrap">
+    <section class="row">
+      <div class="row__head"><h2>الأكثر طلبًا</h2><a href="#">شوف كل المنتجات</a></div>
+      <div class="shelf">
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/over-ear-headphones-card.jpg" alt="سماعة رأس"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">سماعة رأس بلوتوث<span class="lit__price">٢٬١٥٠ ج.م</span></p></a>
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/wireless-earbuds-card.jpg" alt="سماعات لاسلكية"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">سماعات لاسلكية<span class="lit__price">١٬١٩٩ ج.م</span></p></a>
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/portable-speaker-card.jpg" alt="سبيكر"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">سبيكر بلوتوث<span class="lit__price">١٬٤٥٠ ج.م</span></p></a>
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/leather-loafers-card.jpg" alt="لوفر"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">لوفر جلد<span class="lit__price">١٬٢٩٠ ج.م</span></p></a>
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/heavyweight-hoodie-card.jpg" alt="هودي"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">هودي قطن ثقيل<span class="lit__price">٨٥٠ ج.م</span></p></a>
+      </div>
+    </section>
+
+    <section class="row">
+      <div class="row__head"><h2>وصل حديثًا</h2><a href="#">شوف كل المنتجات</a></div>
+      <div class="shelf">
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/leather-derby-card.jpg" alt="دربي"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">دربي جلد<span class="lit__price">١٬٤٩٠ ج.م</span></p></a>
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/leather-ankle-boots-card.jpg" alt="بوت"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">بوت جلد قصير<span class="lit__price">١٬٧٥٠ ج.م</span></p></a>
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/denim-jacket-card.jpg" alt="جاكيت"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">جاكيت جينز<span class="lit__price">١٬٢٥٠ ج.م</span></p></a>
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/chino-trousers-card.jpg" alt="شينو"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">بنطلون شينو<span class="lit__price">٦٩٠ ج.م</span></p></a>
+        <a class="lit" href="#"><span class="lit__cone"></span><img class="lit__img" src="../../public/img/products/leather-sandals-card.jpg" alt="صندل"><span class="lit__glow"></span><span class="lit__bar"></span><p class="lit__cap">صندل جلد<span class="lit__price">٣٨٥ ج.م</span></p></a>
+      </div>
+    </section>
+
+    <div class="facts"><span>الدفع عند الاستلام</span><span>استبدال ١٤ يوم</span><span>٢ لـ ٤ أيام توصيل</span><span>٢٧ محافظة</span></div>
+    <footer><span>Store X · كتالوج ٢٦</span><span>القاهرة · المنصورة</span></footer>
+  </div>
+
+<script>
+  // the glow follows the pointer: one custom property, no library
+  document.querySelectorAll('.lit').forEach(function (card) {
+    card.addEventListener('pointermove', function (event) {
+      var rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((event.clientX - rect.left) / rect.width * 100).toFixed(1) + '%');
+      card.style.setProperty('--my', ((event.clientY - rect.top) / rect.height * 100).toFixed(1) + '%');
+    });
+  });
+
+  // shelves light up a row at a time as they come into view, once
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || location.search.indexOf('still=1') !== -1;
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.row'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    rows.forEach(function (row) { row.classList.add('lit-up'); });
+  } else {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('lit-up');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.25 });
+    rows.forEach(function (row) { observer.observe(row); });
+  }
+</script>
+</body></html>
