@@ -15,10 +15,10 @@ describe('money', () => {
   });
 
   it('formats in Egyptian pounds for both languages', () => {
-    expect(formatEGP(129950, 'ar')).toBe('1,299.50 ج.م');
+    expect(formatEGP(129950, 'ar')).toBe('\u2067ج.م 1,299.50\u2069');
     expect(formatEGP(129950, 'en')).toBe('EGP 1,299.50');
-    expect(formatEGPCompact(129900, 'ar')).toBe('1,299 ج.م');
-    expect(formatEGPCompact(129950, 'ar')).toBe('1,299.50 ج.م');
+    expect(formatEGPCompact(129900, 'ar')).toBe('\u2067ج.م 1,299\u2069');
+    expect(formatEGPCompact(129950, 'ar')).toBe('\u2067ج.م 1,299.50\u2069');
   });
 
   it('round-trips through the admin form shape', () => {

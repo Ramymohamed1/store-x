@@ -1891,10 +1891,25 @@ html.still .reveal {
 }
 
 [data-theme="market"] .card__media {
-  background: transparent;
+  /* One tile for every product, so a row reads as a system even where the
+     catalogue only has a photograph and no cut-out. */
+  background: var(--panel);
+  border: var(--border) solid var(--panel-line);
   border-radius: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
+}
+
+[data-theme="market"] .card__img--cut {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  padding: 7%;
+  transition: transform var(--dur-2) var(--ease);
+}
+
+[data-theme="market"] .card:hover .card__img--cut {
+  transform: scale(1.03);
 }
 
 [data-theme="market"] .card__body {
@@ -2008,6 +2023,12 @@ html.still .reveal {
   inline-size: min(880px, 118%);
   margin-block: -4% 0;
   display: block;
+}
+
+[data-theme="market"] .drop__img--cut {
+  inline-size: min(720px, 104%);
+  margin-block: -2% 0;
+  block-size: auto;
 }
 
 [data-theme="market"] .cat {

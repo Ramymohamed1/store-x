@@ -14,11 +14,16 @@
     <p class="drop__note"><%= t('home.whyCodTitle') %> · <%= t('home.whyReturnTitle') %></p>
   </div>
 
+  <% var dropCut = typeof cutImages !== 'undefined' && cutImages.has(drop.slug) ? '/img/cut/' + drop.slug + '.png' : null; %>
   <a class="drop__media" href="/p/<%= drop.slug %>">
-    <picture>
-      <source srcset="<%= drop.imagePath.replace(/\.jpg$/, '') %>.webp" type="image/webp">
-      <img src="<%= drop.imagePath %>" alt="<%= lang === 'ar' ? drop.nameAr : drop.nameEn %>" width="1200" height="900" fetchpriority="high" decoding="async">
-    </picture>
+    <% if (dropCut) { %>
+      <img class="drop__img drop__img--cut" src="<%= dropCut %>" alt="<%= lang === 'ar' ? drop.nameAr : drop.nameEn %>" width="1200" height="1500" fetchpriority="high" decoding="async">
+    <% } else { %>
+      <picture>
+        <source srcset="<%= drop.imagePath.replace(/\.jpg$/, '') %>.webp" type="image/webp">
+        <img class="drop__img" src="<%= drop.imagePath %>" alt="<%= lang === 'ar' ? drop.nameAr : drop.nameEn %>" width="1200" height="900" fetchpriority="high" decoding="async">
+      </picture>
+    <% } %>
   </a>
 </section>
 <% } %>

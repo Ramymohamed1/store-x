@@ -17,10 +17,22 @@ const groupedWhole = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,
 });
 
+/**
+ * Arabic puts the currency first and the number second, so that reading right
+ * to left the number comes first with the currency at its far end, the way the
+ * design sets a price. The isolate pins that order wherever the price lands: a
+ * right-to-left page, a left-to-right one, or a table cell.
+ */
+const ISOLATE_START = '\u2067';
+const ISOLATE_END = '\u2069';
+
+function price(amount: string, lang: Lang): string {
+  return lang === 'ar' ? `${ISOLATE_START}ج.م ${amount}${ISOLATE_END}` : `EGP ${amount}`;
+}
+
 /** 129900 -> "1,299.00 ج.م" */
 export function formatEGP(piastres: number, lang: Lang = 'ar'): string {
-  const amount = grouped.format(piastres / PIASTRES_PER_EGP);
-  return lang === 'ar' ? `${amount} ج.م` : `EGP ${amount}`;
+  return price(grouped.format(piastres / PIASTRES_PER_EGP), lang);
 }
 
 /** 129900 -> "1,299 ج.م" (drops ".00" for price tags, keeps it when it matters) */
@@ -29,7 +41,7 @@ export function formatEGPCompact(piastres: number, lang: Lang = 'ar'): string {
   const amount = whole
     ? groupedWhole.format(piastres / PIASTRES_PER_EGP)
     : grouped.format(piastres / PIASTRES_PER_EGP);
-  return lang === 'ar' ? `${amount} ج.م` : `EGP ${amount}`;
+  return price(amount, lang);
 }
 
 /** 1299.5 EGP (from a form or a spreadsheet) -> 129950 piastres */
