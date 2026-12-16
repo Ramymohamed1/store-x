@@ -1,0 +1,74 @@
+<%- include('../partials/head', { title: t('cart.title') }) %>
+
+<h1 class="page-title"><%= t('cart.title') %></h1>
+
+<% if (problems && problems.length) { %>
+  <div class="flash flash-error">
+    <p><strong><%= t('flash.stockIssue') %></strong></p>
+    <ul class="problem-list">
+      <% problems.forEach(function (problem) { %>
+        <li>
+          <%= lang === 'ar' ? problem.nameAr : problem.nameEn %> —
+          <% if (problem.reason === 'unavailable') { %>
+            <%= t('common.outOfStock') %>
+          <% } else { %>
+            <%= t('common.stockLeft', { count: problem.available }) %>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<% if (cart.items.length === 0) { %>
+  <div class="empty-state">
+    <h2><%= t('cart.empty') %></h2>
+    <p><%= t('cart.emptyBody') %></p>
+    <a class="btn btn-primary" href="/"><%= t('common.continueShopping') %></a>
+  </div>
+<% } else { %>
+  <div class="cart-layout">
+    <div class="cart-lines">
+      <% cart.items.forEach(function (item) { %>
+        <div class="cart-line">
+          <img src="<%= item.imagePath %>" alt="" width="120" height="90" loading="lazy">
+          <div class="cart-line-body">
+            <a class="cart-line-name" href="/p/<%= item.productSlug %>"><%= lang === 'ar' ? item.productNameAr : item.productNameEn %></a>
+            <p class="muted"><%= lang === 'ar' ? item.variantLabelAr : item.variantLabelEn %></p>
+            <p class="muted"><%= formatMoneyShort(item.unitPricePiastres) %></p>
+            <% if (!item.isPurchasable) { %>
+              <p class="text-danger"><%= t('common.outOfStock') %></p>
+            <% } %>
+          </div>
+
+          <form class="cart-qty" action="/cart/items/<%= item.id %>/qty" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="sr-only" for="qty-<%= item.id %>"><%= t('common.qty') %></label>
+            <input id="qty-<%= item.id %>" type="number" name="qty" value="<%= item.qty %>" min="1" max="<%= Math.min(item.stockQty || 1, 10) %>">
+            <button class="btn btn-ghost btn-sm" type="submit"><%= t('common.update') %></button>
+          </form>
+
+          <div class="cart-line-total"><%= formatMoneyShort(item.lineTotalPiastres) %></div>
+
+          <form action="/cart/items/<%= item.id %>/remove" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="link-danger" type="submit"><%= t('cart.remove') %></button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+
+    <aside class="cart-summary">
+      <h2><%= t('cart.summary') %></h2>
+      <dl>
+        <div><dt><%= t('common.subtotal') %></dt><dd><%= formatMoney(cart.totals.subtotalPiastres) %></dd></div>
+        <div><dt><%= t('common.shipping') %></dt><dd class="muted"><%= t('product.shipNote') %></dd></div>
+      </dl>
+      <p class="hint"><%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>
+      <a class="btn btn-primary btn-block" href="/checkout"><%= t('cart.checkout') %></a>
+      <a class="btn btn-ghost btn-block" href="/"><%= t('common.continueShopping') %></a>
+    </aside>
+  </div>
+<% } %>
+
+<%- include('../partials/foot') %>
