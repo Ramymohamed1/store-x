@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store X — variant B</title>
+<style>
+@font-face{font-family:Almarai;src:url(fonts/Almarai-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Almarai;src:url(fonts/Almarai-ExtraBold.ttf) format("truetype");font-weight:800;font-display:swap}
+:root{
+  --ink:#070707; --ink-2:#0d0d0d; --bone:#f4efe6; --mute:#8d8a84;
+  --accent:#ff6a1a;            /* the only hue on the page */
+  --glow:rgba(255,106,26,.38);
+  --display:Almarai,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--bone)}
+body{font-family:Almarai,system-ui,sans-serif;font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* nav grammar: links at the start, product name tiny in the centre, accent action at the end */
+.nav{position:fixed;inset-block-start:0;inset-inline:0;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:12px;padding:16px 20px;font-size:11px;letter-spacing:.02em;
+  background:linear-gradient(to bottom,rgba(7,7,7,.9),rgba(7,7,7,0))}
+.nav-links{display:flex;gap:18px;color:var(--mute)}
+.nav-links a:hover{color:var(--bone)}
+.nav-name{color:var(--mute);font-size:10px;white-space:nowrap}
+.nav-end{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.lang{border:1px solid #2a2a2a;background:none;color:var(--bone);font:inherit;font-size:10px;padding:5px 9px;cursor:pointer}
+.btn{background:var(--accent);color:#120a04;font-weight:800;font-size:11px;padding:8px 14px;border:0;cursor:pointer;display:inline-block}
+.btn-ghost{background:none;color:var(--bone);border:1px solid #2e2e2e;font-weight:800;font-size:11px;padding:8px 14px}
+
+/* hero: the photograph is the depth. wordmark sits behind it and is cropped by the frame */
+.hero{position:relative;min-height:100svh;display:grid;grid-template-rows:1fr auto;place-items:center;overflow:hidden;background:var(--ink);padding-block:96px 32px}
+.hero-mark{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--display);font-weight:800;font-size:clamp(120px,26vw,340px);line-height:.8;letter-spacing:-.04em;
+  color:#171717;white-space:nowrap;user-select:none;pointer-events:none}
+.glow{background:radial-gradient(closest-side,var(--glow) 0%,rgba(255,106,26,.12) 44%,transparent 72%);
+  filter:blur(6px);pointer-events:none}
+.hero-glow{position:absolute;top:52%;left:50%;width:min(760px,92vw);aspect-ratio:1;
+  transform:translate(-50%,-50%);filter:blur(8px)}
+.hero-photo{position:relative;z-index:2;width:min(560px,74vw);mix-blend-mode:screen;
+  filter:contrast(1.08) saturate(.92) drop-shadow(0 40px 60px rgba(0,0,0,.6))}
+.hero-copy{position:relative;z-index:3;padding-inline:20px;max-width:min(520px,92vw)}
+.hero-copy h1{margin:0;font-weight:800;font-size:clamp(34px,6.4vw,68px);line-height:.98;letter-spacing:-.03em}
+.hero-copy p{margin:14px 0 0;color:var(--mute);font-size:12.5px;max-width:34ch}
+.hero-cta{margin-block-start:20px;display:flex;gap:10px;align-items:center}
+.scroll-mark{position:absolute;z-index:3;inset-block-end:8vh;inset-inline-end:22px;font-size:10px;color:var(--mute);writing-mode:vertical-rl;display:none}
+.scroll-mark::after{content:"";display:block;inline-size:1px;block-size:44px;background:linear-gradient(var(--accent),transparent);margin-block-start:8px}
+
+/* a section is one number and one line */
+.slab{position:relative;padding:15vh 20px;max-width:1180px;margin-inline:auto;display:grid;gap:34px;align-items:center;grid-template-columns:1fr}
+.slab-num{direction:ltr;text-align:start;font-family:var(--display);font-weight:800;font-size:clamp(84px,15vw,190px);line-height:.82;letter-spacing:-.05em;color:var(--bone);unicode-bidi:isolate}
+.slab-line{margin:10px 0 0;font-size:clamp(18px,2.4vw,26px);line-height:1.25;max-width:22ch}
+.slab-note{margin:14px 0 0;color:var(--mute);font-size:12px;max-width:34ch}
+.slab-photo{position:relative;isolation:isolate}
+.slab-photo::before{content:"";position:absolute;inset:-6% -4%;z-index:0;
+  background:radial-gradient(closest-side,var(--glow) 0%,rgba(255,106,26,.12) 44%,transparent 72%);filter:blur(6px)}
+.slab-photo::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(244,239,230,.07)}
+.slab-photo img{position:relative;z-index:1;width:100%;aspect-ratio:4/3;object-fit:cover;
+  mix-blend-mode:screen;filter:contrast(1.1) saturate(.92)}
+.slab-num span{color:var(--accent)}
+
+/* product row */
+.rail{padding:8vh 20px 12vh;max-width:1180px;margin-inline:auto}
+.rail-head{display:flex;justify-content:space-between;align-items:baseline;border-block-end:1px solid #222;padding-block-end:10px;margin-block-end:26px}
+.rail-head h2{margin:0;font-size:13px;font-weight:800;letter-spacing:.04em}
+.rail-head a{font-size:11px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+.card{background:var(--ink-2);padding:0;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(7,7,7,.62),rgba(7,7,7,.16) 55%,rgba(7,7,7,.34))}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover;
+  filter:grayscale(.32) contrast(1.1) brightness(.72) saturate(.8);transition:transform .6s ease,filter .6s ease}
+.card:hover img{transform:scale(1.02);filter:grayscale(.1) contrast(1.06) brightness(.9) saturate(.95)}
+.card-body{padding:14px 14px 18px;position:relative;z-index:1}
+.card h3{margin:0;font-size:12.5px;font-weight:800}
+.card .meta{color:var(--mute);font-size:10.5px;margin-block-start:4px}
+.card .price{margin-block-start:10px;font-size:15px;font-weight:800}
+.card .price em{font-style:normal;color:var(--mute);font-size:10px;font-weight:400}
+
+footer{border-block-start:1px solid #1c1c1c;padding:40px 20px 60px;color:var(--mute);font-size:11.5px;display:grid;gap:18px;max-width:1180px;margin-inline:auto}
+footer b{color:var(--bone);display:block;margin-block-end:4px;font-size:11px}
+
+/* motion: slow, restrained, one direction */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.card img{transition:none}}
+@media (min-width:820px){
+  .hero{grid-template-rows:1fr;padding-block:0}
+  .hero-copy{position:absolute;inset-block-end:8vh;inset-inline-start:32px}
+  .scroll-mark{display:block}
+  .slab{grid-template-columns:1fr 1fr;gap:60px;padding:18vh 32px}
+  .slab.flip .slab-photo{order:-1}
+  .cards{grid-template-columns:repeat(4,1fr)}
+}
+@media print{.reveal{opacity:1;transform:none}}
+html.still .reveal{opacity:1;transform:none}
+/* variant B: the rail is a light band, not a row of tiles on black */
+.rail-band{background:var(--bone);color:#141210;max-width:none;margin:0;padding:9vh 20px 12vh}
+.rail-band .rail-head{max-width:1180px;margin-inline:auto;border-block-end-color:rgba(20,18,16,.16)}
+.rail-band .rail-head a{color:#5c574f}
+.rail-band .cards{max-width:1180px;margin-inline:auto;gap:14px}
+.rail-band .card{background:#fff;color:#141210}
+.rail-band .card::after{display:none}
+.rail-band .card img{filter:none}
+.rail-band .card:hover img{transform:scale(1.02);filter:none}
+.rail-band .card .meta{color:#6b665e}
+.rail-band .card .price em{color:#6b665e}
+
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-links">
+    <a href="#shop" data-ar="المتجر" data-en="Shop">المتجر</a>
+    <a href="#explore" data-ar="التشكيلة" data-en="Explore">التشكيلة</a>
+    <a href="#track" data-ar="تتبع الطلب" data-en="Track">تتبع الطلب</a>
+  </div>
+  <div class="nav-name" data-ar="Store X — كتالوج ٢٦" data-en="Store X — catalogue 26">Store X — كتالوج ٢٦</div>
+  <div class="nav-end">
+    <button class="lang" id="lang" type="button" aria-label="Switch language">EN</button>
+    <a class="btn" href="#shop" data-ar="اتفرج" data-en="Shop now">اتفرج</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-mark" aria-hidden="true">STORE X</div>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <img class="hero-photo" id="hero-photo" src="../public/img/products/smartphone-66.jpg" alt="موبايل بخط ضوء على حافته، على خلفية سودا">
+  <div class="hero-copy">
+    <h1 data-ar="من الجزم للسماعة" data-en="Head to feet, and the sound between">من الجزم للسماعة</h1>
+    <p data-ar="هدوم وأحذية وإلكترونيات، مصوّرة كلها في الاستوديو. الدفع عند الاستلام والاستبدال ١٤ يوم." data-en="Clothing, footwear and electronics, every item shot in studio. Cash on delivery, fourteen-day exchange.">هدوم وأحذية وإلكترونيات، مصوّرة كلها في الاستوديو. الدفع عند الاستلام والاستبدال ١٤ يوم.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#shop" data-ar="شوف التشكيلة" data-en="See the range">شوف التشكيلة</a>
+      <a class="btn-ghost" href="#track" data-ar="تتبع طلب" data-en="Track an order">تتبع طلب</a>
+    </div>
+  </div>
+  <div class="scroll-mark" data-ar="انزل" data-en="Scroll">انزل</div>
+</header>
+
+<section class="slab reveal" id="explore">
+  <div>
+    <div class="slab-num">‎١٣‎<span>.</span></div>
+    <p class="slab-line" data-ar="منتج واحد وثلاث عائلات: هدوم، أحذية، إلكترونيات." data-en="Thirteen products across three families: clothing, footwear, electronics.">منتج واحد وثلاث عائلات: هدوم، أحذية، إلكترونيات.</p>
+    <p class="slab-note" data-ar="كل قطعة في الكتالوج ليها صورة حقيقية. مفيش رسومات ولا صور مولّدة." data-en="Every item in the catalogue has a real photograph. Nothing drawn, nothing generated.">كل قطعة في الكتالوج ليها صورة حقيقية. مفيش رسومات ولا صور مولّدة.</p>
+  </div>
+  <div class="slab-photo"><img src="../public/img/products/denim-jacket.jpg" alt="جاكيت جينز أزرق مفرود على خلفية غامقة"></div>
+</section>
+
+<section class="slab flip reveal">
+  <div>
+    <div class="slab-num">‎٥‎<span>.</span></div>
+    <p class="slab-line" data-ar="أحذية: لوفر، دربي، بوت، صندل، وكاجوال." data-en="Five in footwear: loafers, a derby, boots, sandals, casual shoes.">أحذية: لوفر، دربي، بوت، صندل، وكاجوال.</p>
+    <p class="slab-note" data-ar="مقاسات من ٤٠ لـ ٤٥، وكل مقاس ليه مخزون لوحده." data-en="Sizes 40 to 45, each size with its own stock.">مقاسات من ٤٠ لـ ٤٥، وكل مقاس ليه مخزون لوحده.</p>
+  </div>
+  <div class="slab-photo"><img src="../public/img/products/leather-loafers.jpg" alt="حذاء لوفر جلد بني على أرضية غامقة"></div>
+</section>
+
+
+<section class="slab reveal">
+  <div>
+    <div class="slab-num">‎٢‎<span>–</span>‎٤‎</div>
+    <p class="slab-line" data-ar="أيام توصيل، حسب المحافظة." data-en="Days to deliver, depending on the governorate.">أيام توصيل، حسب المحافظة.</p>
+    <p class="slab-note" data-ar="٢٧ محافظة، والشحن بيظهر بالظبط قبل تأكيد الطلب." data-en="Twenty-seven governorates, with the exact shipping cost shown before you confirm.">٢٧ محافظة، والشحن بيظهر بالظبط قبل تأكيد الطلب.</p>
+  </div>
+</section>
+
+<section class="rail rail-band reveal" id="shop">
+  <div class="rail-head">
+    <h2 data-ar="وصل حديثًا" data-en="New in">وصل حديثًا</h2>
+    <a href="#" data-ar="كل المنتجات" data-en="All products">كل المنتجات</a>
+  </div>
+  <div class="cards">
+    <article class="card">
+      <img src="../public/img/products/heavyweight-hoodie-card.jpg" alt="هودي قطن ثقيل أوف وايت">
+      <div class="card-body">
+        <h3 data-ar="هودي قطن ثقيل" data-en="Heavyweight hoodie">هودي قطن ثقيل</h3>
+        <div class="meta" data-ar="M — XXL · قطن ٤٠٠ جرام" data-en="M — XXL · 400 gsm cotton">M — XXL · قطن ٤٠٠ جرام</div>
+        <div class="price">٨٥٠ <em>ج.م</em></div>
+      </div>
+    </article>
+    <article class="card">
+      <img src="../public/img/products/leather-derby-card.jpg" alt="حذاء دربي جلد بني">
+      <div class="card-body">
+        <h3 data-ar="حذاء دربي جلد" data-en="Leather derby">حذاء دربي جلد</h3>
+        <div class="meta" data-ar="٤٠ — ٤٥ · جلد طبيعي" data-en="40 — 45 · full-grain leather">٤٠ — ٤٥ · جلد طبيعي</div>
+        <div class="price">١٬٤٥٠ <em>ج.م</em></div>
+      </div>
+    </article>
+    <article class="card">
+      <img src="../public/img/products/over-ear-headphones-card.jpg" alt="سماعة رأس بلوتوث كريمي">
+      <div class="card-body">
+        <h3 data-ar="سماعة رأس بلوتوث" data-en="Over-ear headphones">سماعة رأس بلوتوث</h3>
+        <div class="meta" data-ar="كريمي / رمادي · ٣٠ ساعة" data-en="Cream / grey · 30 hours">كريمي / رمادي · ٣٠ ساعة</div>
+        <div class="price">٢٬١٥٠ <em>ج.م</em></div>
+      </div>
+    </article>
+    <article class="card">
+      <img src="../public/img/products/wireless-earbuds-card.jpg" alt="سماعات لاسلكية في علبتها">
+      <div class="card-body">
+        <h3 data-ar="سماعات لاسلكية" data-en="Wireless earbuds">سماعات لاسلكية</h3>
+        <div class="meta" data-ar="أبيض · علبة شحن" data-en="White · charging case">أبيض · علبة شحن</div>
+        <div class="price">١٬٢٩٠ <em>ج.م</em></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<footer id="track">
+  <div><b data-ar="الدفع" data-en="Payment">الدفع</b><span data-ar="كاش عند الاستلام. تستلم، تتفرج، وبعدين تدفع للطيار." data-en="Cash on delivery. You receive it, look it over, then pay the courier.">كاش عند الاستلام. تستلم، تتفرج، وبعدين تدفع للطيار.</span></div>
+  <div><b data-ar="الاستبدال" data-en="Exchange">الاستبدال</b><span data-ar="١٤ يوم على نفس الرقم لو المقاس مش مظبوط." data-en="Fourteen days on the same number if the size is wrong.">١٤ يوم على نفس الرقم لو المقاس مش مظبوط.</span></div>
+  <div><b data-ar="التوصيل" data-en="Delivery">التوصيل</b><span data-ar="٢ لـ ٤ أيام عمل حسب المحافظة، والشحن بيظهر قبل تأكيد الطلب." data-en="Two to four working days by governorate, with shipping shown before you confirm.">٢ لـ ٤ أيام عمل حسب المحافظة، والشحن بيظهر قبل تأكيد الطلب.</span></div>
+  <div><b data-ar="الكتالوج" data-en="Catalogue">الكتالوج</b><span data-ar="كل صورة في المتجر من مكتبة مرخّصة، ومفيش علامة تجارية على أي منتج." data-en="Every photograph comes from a licensed library, and no product carries a brand mark.">كل صورة في المتجر من مكتبة مرخّصة، ومفيش علامة تجارية على أي منتج.</span></div>
+</footer>
+
+<script>
+(function () {
+  // language: the switch flips the whole document, not a copy block
+  var root = document.documentElement;
+  var btn = document.getElementById('lang');
+  var saved = localStorage.getItem('sx-lang');
+  var apply = function (lang) {
+    root.lang = lang;
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-ar]').forEach(function (el) {
+      el.textContent = lang === 'ar' ? el.dataset.ar : el.dataset.en;
+    });
+    btn.textContent = lang === 'ar' ? 'EN' : 'ع';
+    localStorage.setItem('sx-lang', lang);
+  };
+  btn.addEventListener('click', function () { apply(root.lang === 'ar' ? 'en' : 'ar'); });
+  if (saved) apply(saved);
+
+  // sections arrive as they enter, once
+  if (/[?&]still/.test(location.search)) { document.documentElement.classList.add('still'); return; }
+  var items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { items.forEach(function (i) { i.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+  items.forEach(function (i) { io.observe(i); });
+
+  // slow parallax: the hero photo drifts against the wordmark as the page scrolls
+  var photo = document.getElementById('hero-photo');
+  var mark = document.querySelector('.hero-mark');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var y = window.scrollY;
+      if (y < window.innerHeight * 1.2) {
+        photo.style.transform = 'translateY(' + (y * 0.10) + 'px) scale(' + (1 + y * 0.00016) + ')';
+        mark.style.transform = 'translate(-50%,calc(-50% + ' + (y * 0.22) + 'px))';
+      }
+      ticking = false;
+    });
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
