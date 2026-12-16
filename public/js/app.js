@@ -310,6 +310,41 @@
   }
 
 
+  /* ---------- the identity screen's field of dots ---------- */
+  var dotField = document.querySelector('[data-hero-dots]');
+  if (dotField) {
+    /* A fixed seed, so the field is the same on every load: it reads as the
+       shop's own pattern rather than a different sprinkle each visit. */
+    var seed = 20261217;
+    var next = function () {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+
+    /* Phones get half the field: the same look for half the compositing. */
+    var count = window.matchMedia('(max-width: 760px)').matches ? 42 : 84;
+    var dots = document.createDocumentFragment();
+
+    for (var d = 0; d < count; d += 1) {
+      var dot = document.createElement('i');
+      var roll = next();
+      var size = roll < 0.55 ? 1 : roll < 0.85 ? 1.5 : 2;
+
+      dot.style.left = (next() * 98 + 1).toFixed(2) + '%';
+      dot.style.top = (next() * 96 + 2).toFixed(2) + '%';
+      dot.style.width = size + 'px';
+      dot.style.height = size + 'px';
+      dot.style.opacity = (0.45 + next() * 0.55).toFixed(2);
+      dot.style.setProperty('--dx', Math.round(next() * 52 - 26) + 'px');
+      dot.style.setProperty('--dy', Math.round(next() * 68 - 34) + 'px');
+      dot.style.animationDuration = (7 + next() * 10).toFixed(1) + 's';
+      dot.style.animationDelay = '-' + (next() * 10).toFixed(1) + 's';
+      dots.appendChild(dot);
+    }
+
+    dotField.appendChild(dots);
+  }
+
   /* ---------- the identity screen opens, and the shop arrives behind it ---------- */
   var shop = document.getElementById('shop');
   var opener = document.querySelector('[data-open-shop]');

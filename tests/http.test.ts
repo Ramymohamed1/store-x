@@ -49,10 +49,14 @@ describe.skipIf(!run)('the shop over HTTP', () => {
     const response = await request(app).get('/');
     expect(response.status).toBe(200);
 
-    // The first screen is the identity screen: a way in, and nothing else.
-    expect(response.text).toContain('class="mast"');
+    // The first screen is the identity screen: the shop, three products from
+    // three categories, and one way in.
+    expect(response.text).toContain('class="hero"');
     expect(response.text).toContain('data-open-shop');
-    expect(response.text).toContain('mast__rain');
+    expect(response.text).toContain('data-hero-dots');
+    expect(response.text).toContain('hero__item--centre');
+    expect(response.text).toContain('hero__item--upper');
+    expect(response.text).toContain('hero__item--lower');
 
     // The lead product comes from LEAD_PRODUCT_SLUG, not from the template, so
     // pointing the shop at another product is a one-line change in the config.
