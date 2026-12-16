@@ -7,7 +7,8 @@
 <section class="hero">
   <div class="hero__dots" data-hero-dots aria-hidden="true"></div>
 
-  <h1 class="hero__mark"><%= t('brand.name') %></h1>
+  <% var mark = brandMark(); %>
+  <h1 class="hero__mark"><%= mark.lead %><% if (mark.tail) { %><span class="hero__mark-x"><%= mark.tail %></span><% } %></h1>
 
   <div class="hero__stage">
     <% identity.forEach(function (entry, index) { %>

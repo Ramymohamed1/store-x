@@ -1807,6 +1807,12 @@ html.still .reveal {
   --hero-ink: #f6f2ff;
   --hero-void: #07060b;
   --hero-dot: #a78bfa;
+  /* The one accent on the identity screen: the last letter of the name and the
+     way in. Dark enough to carry white text at 8:1. */
+  --hero-accent: #a78bfa;
+  --hero-cta: #5b21b6;
+  --hero-cta-ink: #f6f2ff;
+  --hero-cta-glow: 0 10px 30px -8px rgba(109, 40, 217, 0.65);
   --c-action: var(--c-masthead);
   --c-action-hover: color-mix(in srgb, var(--c-masthead) 84%, #000);
   /* the price brown: ink was losing the price against the headings */
@@ -2424,6 +2430,12 @@ html.still .reveal {
   text-align: center;
 }
 
+/* Only the last letter wears the accent: the name keeps its weight in white,
+   and the violet reads as the mark rather than as a colour scheme. */
+.hero__mark-x {
+  color: var(--hero-accent);
+}
+
 /* The name arrives after the products, and it arrives moving: lower, smaller,
    blurred and loosely spaced, tightening into place as it settles. */
 @keyframes mark-in {
@@ -2529,16 +2541,18 @@ html.still .reveal {
   display: inline-block;
   margin-block-start: clamp(16px, 2.4vh, 26px);
   padding: 16px 48px;
-  background: var(--hero-ink);
-  color: var(--hero-void);
+  background: var(--hero-cta);
+  color: var(--hero-cta-ink);
+  box-shadow: var(--hero-cta-glow);
   font-weight: 800;
   font-size: 15px;
   letter-spacing: 0.05em;
   text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease);
 }
 
 .hero__cta:hover {
-  background: #ffffff;
+  background: color-mix(in srgb, var(--hero-cta) 84%, #ffffff);
 }
 
 [data-theme="market"] .drop {
