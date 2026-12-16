@@ -26,7 +26,7 @@ interface SeedProduct {
 }
 
 const CATEGORIES: Array<{ slug: string; nameAr: string; nameEn: string; sortOrder: number }> = [
-  { slug: 'clothing', nameAr: 'هدوم', nameEn: 'Clothing', sortOrder: 1 },
+  { slug: 'clothing', nameAr: 'ملابس', nameEn: 'Clothing', sortOrder: 1 },
   { slug: 'footwear', nameAr: 'أحذية', nameEn: 'Footwear', sortOrder: 2 },
   { slug: 'electronics', nameAr: 'إلكترونيات', nameEn: 'Electronics', sortOrder: 3 },
 ];
@@ -39,7 +39,7 @@ const PRODUCTS: SeedProduct[] = [
     shortAr: 'قطن ١٠٠٪، قصة عادية، ٥ مقاسات',
     shortEn: '100% cotton, regular fit, five sizes',
     descriptionAr:
-      'تيشيرت قطن ١٠٠٪ وزن القماش ١٨٠ جرام، مش شفاف ومش بيتفلفل بعد الغسيل. القصة عادية مش ضيقة، والرقبة مضلعة فمش بتتمط. المقاسات من S لـ XXL، ولو بين مقاسين خد الأكبر.',
+      'تيشيرت قطن ١٠٠٪ بوزن قماش ١٨٠ جرام، غير شفاف ولا يتلبّد بعد الغسيل. القصة عادية غير ضيقة، والرقبة المضلعة لا تتمدد. المقاسات من S إلى XXL، وإذا كنت بين مقاسين فاختر الأكبر.',
     descriptionEn:
       '180gsm 100% cotton, opaque and holds its shape in the wash. Regular fit, ribbed neck that does not stretch out. Sizes S to XXL; between two sizes, take the larger.',
     category: 'clothing',
@@ -60,7 +60,7 @@ const PRODUCTS: SeedProduct[] = [
     shortAr: 'قطن ٤٠٠ جرام، ٤ مقاسات',
     shortEn: '400 gsm cotton, four sizes',
     descriptionAr:
-      'هودي قطن ٤٠٠ جرام، تقيل وواقف على الجسم من غير ما يزنق. الكابوشة طبقتين والجيوب أمامية عادية. الغسيل على ٣٠ درجة والعصارة على الهادي عشان الوبرة تفضل زي ما هي.',
+      'هودي قطن ٤٠٠ جرام، ثقيل ويحافظ على قوامه دون أن يضيق. الكابوشة بطبقتين والجيوب الأمامية عادية. الغسيل على ٣٠ درجة والعصر على دورة هادئة حتى تبقى البطانة الموبّرة كما هي.',
     descriptionEn:
       'A 400gsm cotton hoodie that holds its shape without feeling tight. Two-layer hood, plain front pockets. Wash at 30 degrees and spin gently so the brushed inside keeps its loft.',
     category: 'clothing',
@@ -77,10 +77,10 @@ const PRODUCTS: SeedProduct[] = [
     slug: 'denim-jacket',
     nameAr: 'جاكيت جينز',
     nameEn: 'Denim jacket',
-    shortAr: 'دنيم ١٢ أونصة، قصة واسعة شوية',
+    shortAr: 'دنيم ١٢ أونصة، قصة واسعة قليلًا',
     shortEn: '12oz denim, slightly relaxed cut',
     descriptionAr:
-      'جاكيت دنيم ١٢ أونصة بلون أزرق غامق، قصة واسعة شوية بتستوعب هودي تحته. أزرار معدنية وأربع جيوب، والياقة بتقف لوحدها. الدنيم بيلين مع الوقت وده الطبيعي بتاعه.',
+      'جاكيت دنيم ١٢ أونصة بلون أزرق غامق، بقصة واسعة قليلًا تتسع لهودي تحته. أزرار معدنية وأربعة جيوب، والياقة تحافظ على قوامها. يلين الدنيم مع الاستخدام، وهذا طبيعي فيه.',
     descriptionEn:
       'A 12oz dark indigo denim jacket with a slightly relaxed cut that fits a hoodie underneath. Metal buttons, four pockets, a collar that holds its shape. The denim softens with wear, which is what it is supposed to do.',
     category: 'clothing',
@@ -96,10 +96,10 @@ const PRODUCTS: SeedProduct[] = [
     slug: 'chino-trousers',
     nameAr: 'بنطلون شينو',
     nameEn: 'Chino trousers',
-    shortAr: 'قطن تويل، مقاسات من ٣٠ لـ ٣٨',
+    shortAr: 'قطن تويل، مقاسات من ٣٠ إلى ٣٨',
     shortEn: 'Cotton twill, sizes 30 to 38',
     descriptionAr:
-      'بنطلون شينو قطن تويل، قصة مستقيمة مش ضيقة على الرجل. المقاسات ٣٠ لـ ٣٨ بوصة، وطول الرجل ١٠٤ سنتيمتر في كل المقاسات. بيتكوي عادي على حرارة متوسطة.',
+      'بنطلون شينو من قطن تويل، بقصة مستقيمة غير ضيقة على الساق. المقاسات من ٣٠ إلى ٣٨ بوصة، وطول الساق ١٠٤ سنتيمترات في جميع المقاسات. يُكوى عاديًا على حرارة متوسطة.',
     descriptionEn:
       'Cotton twill chinos with a straight leg that does not cling. Waist 30 to 38 inches, inside leg 104cm across all sizes. Presses normally on a medium iron.',
     category: 'clothing',
@@ -114,12 +114,12 @@ const PRODUCTS: SeedProduct[] = [
   },
   {
     slug: 'leather-casual-shoes',
-    nameAr: 'جزمة جلد كاجوال',
+    nameAr: 'حذاء جلد كاجوال',
     nameEn: 'Leather casual shoes',
-    shortAr: 'جلد طبيعي، مقاسات ٤١ لـ ٤٥',
+    shortAr: 'جلد طبيعي، مقاسات من ٤١ إلى ٤٥',
     shortEn: 'Full-grain leather, sizes 41 to 45',
     descriptionAr:
-      'جزمة جلد طبيعي بلون بني، نعل مطاطي مخيط على الوش مش ملزوق. بتتلبس مع بنطلون قماش أو جينز، ومقاسها مظبوط فخد مقاسك العادي. الجلد بيعتم شوية مع اللبس وده شكله الطبيعي.',
+      'حذاء من الجلد الطبيعي بلون بني، بنعل مطاطي مخيط على الوجه لا ملصق. يُلبس مع بنطلون قماش أو جينز، ومقاسه مطابق فاختر مقاسك المعتاد. يغمق الجلد قليلًا مع الاستخدام، وهذا مظهره الطبيعي.',
     descriptionEn:
       'A brown full-grain leather shoe on a stitched rubber sole rather than a glued one. Wears with trousers or jeans. Fit is true to size, so take your usual. The leather darkens a little with wear, as it should.',
     category: 'footwear',
@@ -136,10 +136,10 @@ const PRODUCTS: SeedProduct[] = [
     slug: 'leather-loafers',
     nameAr: 'لوفر جلد',
     nameEn: 'Leather loafers',
-    shortAr: 'جلد بني، من غير رباط',
+    shortAr: 'جلد بني، بدون رباط',
     shortEn: 'Brown leather, slip-on',
     descriptionAr:
-      'لوفر جلد بني من غير رباط، بيتلبس بسرعة وبيمشي مع بنطلون رسمي أو كاجوال. الوش مرن من أول لبسة مش محتاج فترة تليين طويلة. المقاسات ٤٠ لـ ٤٥.',
+      'لوفر من الجلد البني بدون رباط، سهل الارتداء ويناسب البنطلون الرسمي أو الكاجوال. الوجه مرن من أول استخدام ولا يحتاج فترة تليين طويلة. المقاسات من ٤٠ إلى ٤٥.',
     descriptionEn:
       'A brown leather slip-on loafer that goes on fast and works with a suit trouser or jeans. The upper is soft from the first wear, so it does not need a long break-in. Sizes 40 to 45.',
     category: 'footwear',
@@ -161,7 +161,7 @@ const PRODUCTS: SeedProduct[] = [
     shortAr: 'جلد طبيعي، نعل جلد ومطاط',
     shortEn: 'Full-grain leather, leather and rubber sole',
     descriptionAr:
-      'دربي جلد طبيعي بلون بني محروق، الرباط مفتوح من الناحيتين فبيوسّع على المشط العريض. النعل جلد بمقدمة مطاط. مناسب للشغل والمناسبات، ومقاسه مظبوط.',
+      'دربي من الجلد الطبيعي بلون بني محروق، الرباط مفتوح من الجانبين فيتيح مساحة أوسع عند مشط القدم العريض. النعل جلد بمقدمة مطاطية. مناسب للعمل والمناسبات، ومقاسه مطابق.',
     descriptionEn:
       'A burnished brown full-grain derby with open lacing, which gives a little room across a wider foot. Leather sole with a rubber toe piece. Office and occasion wear; true to size.',
     category: 'footwear',
@@ -177,12 +177,12 @@ const PRODUCTS: SeedProduct[] = [
   },
   {
     slug: 'leather-ankle-boots',
-    nameAr: 'بوت جلد قصير',
+    nameAr: 'حذاء جلد قصير',
     nameEn: 'Leather ankle boots',
     shortAr: 'جلد بني، كعب منخفض',
     shortEn: 'Brown leather, low heel',
     descriptionAr:
-      'بوت جلد قصير بلون بني، بيغطي الكعب وبيوصل لفوق الأنكل بشوية. الكعب منخفض والنعل مطاطي فيه نقشة بتمسك في الأرض المبلولة. المقاسات ٤٠ لـ ٤٥، والرجل وسيعة شوية فبتستوعب شراب تقيل.',
+      'حذاء جلد قصير بلون بني، يغطي الكعب ويصل إلى ما فوق الكاحل قليلًا. الكعب منخفض والنعل مطاطي بنقشة تمسك في الأرض المبللة. المقاسات من ٤٠ إلى ٤٥، والساق واسعة قليلًا فتتسع لشراب ثقيل.',
     descriptionEn:
       'A brown leather ankle boot that covers the heel and sits just above the ankle. Low heel, rubber sole with a tread that holds on wet ground. Sizes 40 to 45; the leg is a little roomy so it takes a thicker sock.',
     category: 'footwear',
@@ -200,10 +200,10 @@ const PRODUCTS: SeedProduct[] = [
     slug: 'leather-sandals',
     nameAr: 'صندل جلد',
     nameEn: 'Leather sandals',
-    shortAr: 'جلد طبيعي، مقاسات ٤٠ لـ ٤٤',
+    shortAr: 'جلد طبيعي، مقاسات من ٤٠ إلى ٤٤',
     shortEn: 'Full-grain leather, sizes 40 to 44',
     descriptionAr:
-      'صندل جلد طبيعي بحزامين، واحد على المشط وواحد ورا الكعب. النعل مطاطي وخفیف، وبيتقفل بمشبك معدني. بيتلبس في البيت والخروج القريب، والمقاس مظبوط.',
+      'صندل من الجلد الطبيعي بحزامين، أحدهما على مشط القدم والآخر خلف الكعب. النعل مطاطي وخفيف، ويُغلق بمشبك معدني. يُلبس في المنزل والخروج القريب، والمقاس مطابق.',
     descriptionEn:
       'A two-strap leather sandal, one across the foot and one behind the heel, on a light rubber sole with a metal buckle. For the house and short trips out. True to size.',
     category: 'footwear',
@@ -223,7 +223,7 @@ const PRODUCTS: SeedProduct[] = [
     shortAr: 'لاسلكية، وسادات قماش، لون كريمي',
     shortEn: 'Wireless, fabric pads, cream',
     descriptionAr:
-      'سماعة رأس لاسلكية بوسادات قماشية وإطار معدني رفيع. البطارية بتقعد حوالي ٣٠ ساعة على الشحنة، والشحن عن طريق USB-C. فيها مدخل سلك ٣.٥ مللي لو البطارية خلصت، وبتتطبق وتدخل في شنطة الإيد.',
+      'سماعة رأس لاسلكية بوسادات قماشية وإطار معدني رفيع. تدوم البطارية نحو ٣٠ ساعة في الشحنة الواحدة، والشحن عبر USB-C. بها مدخل سلكي ٣.٥ مللي عند نفاد البطارية، وتُطوى وتدخل في حقيبة اليد.',
     descriptionEn:
       'A wireless over-ear headphone with fabric pads and a slim metal frame. Battery runs about 30 hours per charge and charges over USB-C. There is a 3.5mm input for when the battery is flat, and the cups fold flat into a bag.',
     category: 'electronics',
@@ -235,19 +235,19 @@ const PRODUCTS: SeedProduct[] = [
   },
   {
     slug: 'smartphone-66',
-    nameAr: 'موبايل ٦.٦ بوصة',
+    nameAr: 'هاتف بشاشة ٦.٦ بوصة',
     nameEn: '6.6-inch smartphone',
-    shortAr: '١٢٨ أو ٢٥٦ جيجا، شاشة ٦.٦',
+    shortAr: '١٢٨ أو ٢٥٦ جيجابايت، شاشة ٦.٦ بوصة',
     shortEn: '128 or 256GB, 6.6-inch screen',
     descriptionAr:
-      'موبايل بشاشة ٦.٦ بوصة وكاميرا خلفية مزدوجة. النسختين ١٢٨ و٢٥٦ جيجا، والرام ٨ جيجا في الاتنين. الشاحن مش في العلبة، بيتباع لوحده. البصمة على الجنب وبتفتح بسرعة.',
+      'هاتف بشاشة ٦.٦ بوصة وكاميرا خلفية مزدوجة. النسختان ١٢٨ و٢٥٦ جيجابايت، والذاكرة العشوائية ٨ جيجابايت في كلتيهما. الشاحن غير مرفق بالعلبة، ويُباع منفصلًا. البصمة على الجانب وتفتح بسرعة.',
     descriptionEn:
       'A 6.6-inch phone with a dual rear camera. 128GB and 256GB versions, both with 8GB of memory. No charger in the box; sold separately. Side fingerprint reader that unlocks quickly.',
     category: 'electronics',
     image: '/img/products/smartphone-66.jpg',
     variants: [
-      { sku: 'SX-PHN-128', labelAr: '١٢٨ جيجا', labelEn: '128GB', pricePiastres: 899900, stockQty: 7 },
-      { sku: 'SX-PHN-256', labelAr: '٢٥٦ جيجا', labelEn: '256GB', pricePiastres: 999900, stockQty: 5 },
+      { sku: 'SX-PHN-128', labelAr: '١٢٨ جيجابايت', labelEn: '128GB', pricePiastres: 899900, stockQty: 7 },
+      { sku: 'SX-PHN-256', labelAr: '٢٥٦ جيجابايت', labelEn: '256GB', pricePiastres: 999900, stockQty: 5 },
     ],
   },
   {
@@ -257,7 +257,7 @@ const PRODUCTS: SeedProduct[] = [
     shortAr: 'أبيض، علبة شحن، مقاومة للعرق',
     shortEn: 'White, charging case, sweat resistant',
     descriptionAr:
-      'سماعات لاسلكية بيضاء بعلبة شحن بتديك ٢٤ ساعة إجمالي. بتتصل لوحدها أول ما تفتح العلبة، وفيها مايك للكلام. مقاومة للعرق والرشاش، بس مش للغطس في الماية.',
+      'سماعات لاسلكية بيضاء بعلبة شحن توفر ٢٤ ساعة إجمالًا. تتصل تلقائيًا بمجرد فتح العلبة، وبها ميكروفون للمكالمات. مقاومة للعرق والرشاش، لكنها ليست مقاومة للغمر في الماء.',
     descriptionEn:
       'White wireless earbuds with a charging case good for 24 hours in total. They pair as soon as the case opens, and there is a microphone for calls. Resistant to sweat and spray, but not to being submerged.',
     category: 'electronics',
@@ -271,10 +271,10 @@ const PRODUCTS: SeedProduct[] = [
     slug: 'portable-speaker',
     nameAr: 'سبيكر بلوتوث',
     nameEn: 'Portable speaker',
-    shortAr: 'بلوتوث، ١٢ ساعة، شنطة إيد',
+    shortAr: 'بلوتوث، ١٢ ساعة، حزام حمل',
     shortEn: 'Bluetooth, 12 hours, carry strap',
     descriptionAr:
-      'سبيكر بلوتوث صغير بحزام إيد، بيشغل حوالي ١٢ ساعة على الشحنة. الصوت بيطلع من ناحية واحدة، وده كفاية لأوضة أو جلسة بره. الشحن USB-C، وفيه مدخل AUX لو الجهاز مش بلوتوث.',
+      'سبيكر بلوتوث صغير بحزام حمل، يعمل نحو ١٢ ساعة في الشحنة الواحدة. يخرج الصوت من جانب واحد، وهو كافٍ لغرفة أو جلسة خارجية. الشحن USB-C، وفيه مدخل AUX للأجهزة غير المدعومة بالبلوتوث.',
     descriptionEn:
       'A small Bluetooth speaker with a carry strap that runs about 12 hours per charge. Sound comes out of one side, which is enough for a room or a session outdoors. Charges over USB-C, with an AUX input for devices without Bluetooth.',
     category: 'electronics',
@@ -409,9 +409,9 @@ const SAMPLE_ORDERS: SeedOrder[] = [
     ],
     events: [
       { to: 'pending', actor: 'customer', note: 'Order placed, cash on delivery', hoursAfter: 0 },
-      { to: 'confirmed', actor: 'admin@store-x.test', note: 'اتأكد بالتليفون', hoursAfter: 2 },
-      { to: 'shipped', actor: 'admin@store-x.test', note: 'اتسلم عن طريق مندوب المنصورة', hoursAfter: 20 },
-      { to: 'delivered', actor: 'admin@store-x.test', note: 'اتحصل الكاش', hoursAfter: 44 },
+      { to: 'confirmed', actor: 'admin@store-x.test', note: 'تم التأكيد عبر الهاتف', hoursAfter: 2 },
+      { to: 'shipped', actor: 'admin@store-x.test', note: 'تم التسليم عن طريق مندوب المنصورة', hoursAfter: 20 },
+      { to: 'delivered', actor: 'admin@store-x.test', note: 'تم تحصيل المبلغ نقدًا', hoursAfter: 44 },
     ],
   },
   {
@@ -448,7 +448,7 @@ const SAMPLE_ORDERS: SeedOrder[] = [
     ],
     events: [
       { to: 'pending', actor: 'customer', note: 'Order placed, waiting on transfer check', hoursAfter: 0 },
-      { to: 'confirmed', actor: 'admin@store-x.test', note: 'التحويل اتأكد', hoursAfter: 3 },
+      { to: 'confirmed', actor: 'admin@store-x.test', note: 'تم تأكيد التحويل', hoursAfter: 3 },
     ],
   },
 ];
@@ -539,23 +539,23 @@ async function insertSampleOrders(tx: Tx): Promise<void> {
  * the site starts as pending and waits for moderation.
  */
 const SAMPLE_REVIEWS: Array<{ slug: string; author: string; rating: number; body: string; daysAgo: number }> = [
-  { slug: 'mens-cotton-tee', author: 'أحمد س.', rating: 5, body: 'التيشيرت مقاسه مظبوط والقيمة مقابل السعر كويسة. غسلته مرتين لحد دلوقتي ومتغيرش.', daysAgo: 12 },
+  { slug: 'mens-cotton-tee', author: 'أحمد س.', rating: 5, body: 'مقاس التيشيرت مطابق، والقيمة مقابل السعر جيدة. غسلته مرتين حتى الآن ولم يتغير.', daysAgo: 12 },
   { slug: 'mens-cotton-tee', author: 'Mostafa H.', rating: 4, body: 'Good cotton, not see-through. I would size up if you like a looser fit.', daysAgo: 5 },
-  { slug: 'heavyweight-hoodie', author: 'كريم فؤاد', rating: 5, body: 'الهودي تقيل بجد ودفا، مش زي الهوديز الخفيفة اللي بتتباع في نفس السعر.', daysAgo: 20 },
-  { slug: 'heavyweight-hoodie', author: 'منى إ.', rating: 4, body: 'خامة ممتازة بس المقاس جايب واسع شوية، خدي مقاس أصغر لو بتحبي القصة الضيقة.', daysAgo: 8 },
-  { slug: 'denim-jacket', author: 'يوسف ع.', rating: 5, body: 'الجاكيت دنيم تقيل ولونه غامق زي الصورة. بينفع فوق هودي من غير ما يزنق.', daysAgo: 15 },
-  { slug: 'chino-trousers', author: 'حسام الدين', rating: 4, body: 'البنطلون قماشه كويس والطول مظبوط، بس محتاج كوي بعد الغسيل.', daysAgo: 9 },
-  { slug: 'leather-casual-shoes', author: 'شريف م.', rating: 5, body: 'الجلد طبيعي فعلاً وريحة الجلد واضحة. لبستهم أسبوع ومريحين من أول يوم.', daysAgo: 18 },
-  { slug: 'leather-loafers', author: 'طارق س.', rating: 5, body: 'اللوفر مريح جداً وسهل تلبسه، وبيجي مع بنطلون قماش أو جينز.', daysAgo: 11 },
+  { slug: 'heavyweight-hoodie', author: 'كريم فؤاد', rating: 5, body: 'الهودي ثقيل فعلًا ودافئ، وليس مثل الهوديز الخفيفة التي تُباع بالسعر نفسه.', daysAgo: 20 },
+  { slug: 'heavyweight-hoodie', author: 'منى إ.', rating: 4, body: 'الخامة ممتازة، لكن المقاس جاء واسعًا قليلًا؛ اختاري مقاسًا أصغر إن كنتِ تفضلين القصة الضيقة.', daysAgo: 8 },
+  { slug: 'denim-jacket', author: 'يوسف ع.', rating: 5, body: 'الجاكيت من دنيم ثقيل ولونه غامق كما في الصورة. يصلح فوق هودي دون أن يضيق.', daysAgo: 15 },
+  { slug: 'chino-trousers', author: 'حسام الدين', rating: 4, body: 'قماش البنطلون جيد والطول مطابق، لكنه يحتاج كيًا بعد الغسيل.', daysAgo: 9 },
+  { slug: 'leather-casual-shoes', author: 'شريف م.', rating: 5, body: 'الجلد طبيعي فعلًا ورائحة الجلد واضحة. ارتديته أسبوعًا وهو مريح من أول يوم.', daysAgo: 18 },
+  { slug: 'leather-loafers', author: 'طارق س.', rating: 5, body: 'اللوفر مريح جدًا وسهل الارتداء، ويناسب بنطلون القماش أو الجينز.', daysAgo: 11 },
   { slug: 'leather-loafers', author: 'Omar A.', rating: 4, body: 'Comfortable from day one. The colour is a shade darker than the photo.', daysAgo: 3 },
-  { slug: 'leather-derby', author: 'محمود ر.', rating: 4, body: 'الدربي شكله رسمي ونضيف. المقاس مظبوط بس النعل جلد فمحتاج عناية.', daysAgo: 22 },
-  { slug: 'leather-ankle-boots', author: 'إسلام ح.', rating: 5, body: 'البوت دفا وبيتحمل المشي، والنعل بيمسك في الأرض المبلولة.', daysAgo: 7 },
-  { slug: 'leather-sandals', author: 'نهى ع.', rating: 4, body: 'الصندل خفيف والجلد طري، بس الحزام محتاج يتظبط كل شوية.', daysAgo: 14 },
-  { slug: 'over-ear-headphones', author: 'أمير ن.', rating: 5, body: 'الصوت نضيف والبطارية بتقعد فعلاً حوالي ٣٠ ساعة. الوسادات القماش مريحة على الودن.', daysAgo: 6 },
+  { slug: 'leather-derby', author: 'محمود ر.', rating: 4, body: 'الدربي مظهره رسمي وأنيق. المقاس مطابق، لكن النعل جلد فيحتاج عناية.', daysAgo: 22 },
+  { slug: 'leather-ankle-boots', author: 'إسلام ح.', rating: 5, body: 'الحذاء دافئ ويتحمل المشي، والنعل يمسك في الأرض المبللة.', daysAgo: 7 },
+  { slug: 'leather-sandals', author: 'نهى ع.', rating: 4, body: 'الصندل خفيف والجلد طري، لكن الحزام يحتاج ضبطًا من وقت لآخر.', daysAgo: 14 },
+  { slug: 'over-ear-headphones', author: 'أمير ن.', rating: 5, body: 'الصوت نقي والبطارية تدوم فعلًا نحو ٣٠ ساعة. الوسادات القماشية مريحة على الأذن.', daysAgo: 6 },
   { slug: 'over-ear-headphones', author: 'Dina M.', rating: 4, body: 'Great battery life. The cups are a bit firm for the first few days.', daysAgo: 2 },
-  { slug: 'smartphone-66', author: 'محمد ط.', rating: 4, body: 'الشاشة كبيرة وواضحة والبصمة بتفتح بسرعة. مفيش شاحن في العلبة فخد بالك.', daysAgo: 10 },
-  { slug: 'wireless-earbuds', author: 'سارة م.', rating: 4, body: 'السماعات بتوصل بسرعة والعلبة صغيرة في الجيب. المايك كويس في المكالمات.', daysAgo: 4 },
-  { slug: 'portable-speaker', author: 'عبدالله ك.', rating: 4, body: 'السبيكر صوته أعلى من حجمه والبطارية معقولة. كفاية لأوضة أو جلسة بره.', daysAgo: 16 },
+  { slug: 'smartphone-66', author: 'محمد ط.', rating: 4, body: 'الشاشة كبيرة وواضحة والبصمة تفتح بسرعة. لا يوجد شاحن في العلبة، فخذ ذلك في الحسبان.', daysAgo: 10 },
+  { slug: 'wireless-earbuds', author: 'سارة م.', rating: 4, body: 'السماعات تتصل بسرعة والعلبة صغيرة تناسب الجيب. الميكروفون جيد في المكالمات.', daysAgo: 4 },
+  { slug: 'portable-speaker', author: 'عبدالله ك.', rating: 4, body: 'صوت السبيكر أعلى من حجمه والبطارية معقولة. كافٍ لغرفة أو جلسة في الخارج.', daysAgo: 16 },
 ];
 
 async function insertSampleReviews(tx: Tx): Promise<void> {
