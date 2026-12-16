@@ -30,10 +30,20 @@ function parseSort(value: unknown): ProductSort {
  * something, so they go through the cache with a short life and a version that
  * admin writes bump. A miss is the old code path; a cache failure is a miss.
  */
-async function cached<T>(key: string, ttlSeconds: number, load: () => Promise<T>): Promise<T> {
+async function cached<T>(
+  key: string,
+  ttlSeconds: number,
+  load: () => Promise<T>,
+  /**
+   * A cached value outlives the deploy that wrote it, so a payload whose shape
+   * changed would be handed to the new code in the old shape. A hit that fails
+   * this check is a miss, and gets replaced.
+   */
+  isValid?: (hit: unknown) => boolean,
+): Promise<T> {
   try {
     const hit = await cache.get<T>(key);
-    if (hit !== null) return hit;
+    if (hit !== null && (!isValid || isValid(hit))) return hit;
   } catch (error) {
     logger.warn('cache read failed', error);
   }
@@ -49,26 +59,36 @@ async function cached<T>(key: string, ttlSeconds: number, load: () => Promise<T>
   return value;
 }
 
+type HomeSection = { category: Awaited<ReturnType<typeof listCategories>>[number]; products: ProductSummary[] };
+type HomePayload = { drop: ProductSummary | null; sections: HomeSection[] };
+
 export async function home(req: Request, res: Response): Promise<void> {
   // Five minutes: the rows are the same for every visitor and only move when
   // someone places an order or an admin edits the catalogue.
-  const { drop, sections } = await cached(await catalogKey('home'), 300, async () => {
-    const categories = await listCategories();
+  const { drop, sections } = await cached<HomePayload>(
+    await catalogKey('home'),
+    300,
+    async () => {
+      const categories = await listCategories();
 
-    // One shelf per category, in the shop's own order, four products each. A
-    // category with nothing active in it is skipped rather than rendered empty.
-    const sections: Array<{ category: (typeof categories)[number]; products: ProductSummary[] }> = [];
-    for (const category of categories) {
-      const { items } = await listProducts({ categorySlug: category.slug, sort: 'newest', limit: 4, offset: 0 });
-      if (items.length > 0) sections.push({ category, products: items });
-    }
+      // One shelf per category, in the shop's own order, four products each. A
+      // category with nothing active in it is skipped rather than rendered empty.
+      const sections: HomeSection[] = [];
+      for (const category of categories) {
+        const { items } = await listProducts({ categorySlug: category.slug, sort: 'newest', limit: 4, offset: 0 });
+        if (items.length > 0) sections.push({ category, products: items });
+      }
 
-    // The drop is the newest thing in the shop: the one product the page leads with.
-    const newest = await listProducts({ sort: 'newest', limit: 1, offset: 0 });
-    const drop = newest.items[0] ?? sections[0]?.products[0] ?? null;
+      // The drop is the newest thing in the shop: the one product the page leads with.
+      const newest = await listProducts({ sort: 'newest', limit: 1, offset: 0 });
+      const drop = newest.items[0] ?? sections[0]?.products[0] ?? null;
 
-    return { drop, sections };
-  });
+      return { drop, sections };
+    },
+    // This payload gained its shelves in the same deploy as this check: an entry
+    // cached by the previous code has no sections and must not be rendered.
+    (hit) => Array.isArray((hit as Partial<HomePayload> | null)?.sections),
+  );
 
   res.render('shop/home', {
     title: null,

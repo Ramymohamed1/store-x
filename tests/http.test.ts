@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
+import { cache, catalogKey } from '../src/lib/cache.js';
 
 const run = process.env.DOKKAN_INTEGRATION === '1';
 
@@ -94,6 +95,16 @@ describe.skipIf(!run)('the shop over HTTP', () => {
 
     const cart = await agent.get('/cart');
     expect(cart.text).toContain('تيشيرت قطن رجالي');
+  });
+
+  it('renders the home page when the cache still holds the previous payload shape', async () => {
+    // A deploy that changes a cached payload's shape leaves the old entry behind
+    // for the rest of its life. The page has to rebuild it, not fail on it.
+    await cache.set(await catalogKey('home'), { products: [] }, 300);
+
+    const response = await request(app).get('/');
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('Store X');
   });
 });
 
