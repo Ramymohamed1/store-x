@@ -14,7 +14,8 @@ import { productSchema, variantSchema, variantStockSchema } from '../../validato
 import { fieldErrors } from '../../validators/errors.js';
 import { setFlash } from '../../middleware/flash.js';
 import { toPiastres } from '../../lib/money.js';
-import { notFound } from '../../lib/http-error.js';
+import { notFound } from '../../lib/http-error.js'
+import { invalidateCatalog } from '../../lib/cache.js';
 import { buildPagination, parsePage } from '../../lib/pagination.js';
 
 const PER_PAGE = 30;
@@ -132,6 +133,8 @@ export async function createProductAction(req: Request, res: Response): Promise<
     isFeatured: parsed.data.isFeatured,
   });
 
+  await invalidateCatalog();
+
   setFlash(req, { type: 'success', text: res.locals.t('admin.productSaved') });
   // Straight to the variant editor: a product with no variant cannot be sold.
   res.redirect(`/admin/products/${id}/edit`);
@@ -209,6 +212,8 @@ export async function updateProductAction(req: Request, res: Response): Promise<
     isFeatured: parsed.data.isFeatured,
   });
 
+  await invalidateCatalog();
+
   setFlash(req, { type: 'success', text: res.locals.t('admin.productSaved') });
   res.redirect(`/admin/products/${id}/edit`);
 }
@@ -243,6 +248,8 @@ export async function addVariantAction(req: Request, res: Response): Promise<voi
     stockQty: parsed.data.stockQty,
   });
 
+  await invalidateCatalog();
+
   setFlash(req, { type: 'success', text: res.locals.t('admin.variantAdded') });
   res.redirect(`/admin/products/${id}/edit`);
 }
@@ -265,6 +272,8 @@ export async function updateVariantAction(req: Request, res: Response): Promise<
     stockQty: parsed.data.stockQty,
     isActive: parsed.data.isActive,
   });
+
+  await invalidateCatalog();
 
   setFlash(req, { type: 'success', text: res.locals.t('admin.stockUpdated') });
   res.redirect(`/admin/products/${productId}/edit`);

@@ -12,6 +12,13 @@ databases:
     plan: free
     region: frankfurt
 
+  - name: store-x-cache
+    plan: free
+    type: keyvalue
+    region: frankfurt
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
 services:
   - type: web
     name: store-x
@@ -30,6 +37,11 @@ services:
           property: connectionString
       - key: SESSION_SECRET
         generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: store-x-cache
+          property: connectionString
       - key: ADMIN_EMAIL
         value: admin@store-x.test
       # Set in the dashboard, never in this file: the repository is public.

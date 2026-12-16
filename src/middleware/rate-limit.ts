@@ -1,34 +1,32 @@
 import type { NextFunction, Request, Response } from 'express';
-
-interface Bucket {
-  count: number;
-  resetAt: number;
-}
+import { cache } from '../lib/cache.js';
+import { logger } from '../lib/logger.js';
 
 /**
- * In-memory attempt counter for the admin login. Single process, so a Map is
- * enough here; behind more than one instance this would move to Postgres or Redis.
+ * Attempt counter for the admin login, in the shared cache.
+ *
+ * The counter is per IP and per email, and it lives in Redis when Redis is
+ * configured, so two instances behind a load balancer cannot be played against
+ * each other by alternating requests. When the cache is unavailable the counter
+ * falls back to process memory, which is weaker across instances but never
+ * fails the request: a login page that 500s is worse than one that counts
+ * attempts locally.
  */
 export function rateLimit(options: { windowMs: number; max: number; key: (req: Request) => string }) {
-  const buckets = new Map<string, Bucket>();
+  return async function limiter(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const ttlSeconds = Math.ceil(options.windowMs / 1000);
+    const key = `rate:${options.key(req)}`;
 
-  return function limiter(req: Request, res: Response, next: NextFunction): void {
-    const now = Date.now();
-    const key = options.key(req);
-    const bucket = buckets.get(key);
-
-    if (!bucket || bucket.resetAt <= now) {
-      buckets.set(key, { count: 1, resetAt: now + options.windowMs });
-      next();
-      return;
+    try {
+      const count = await cache.incr(key, ttlSeconds);
+      res.locals.attemptCount = count;
+      res.locals.rateLimited = count > options.max;
+    } catch (error) {
+      // Never block a request because the counter failed.
+      logger.warn('rate limit counter unavailable, allowing the request', error);
+      res.locals.rateLimited = false;
     }
 
-    bucket.count += 1;
-    if (bucket.count > options.max) {
-      res.locals.rateLimited = true;
-      next();
-      return;
-    }
     next();
   };
 }
