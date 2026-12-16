@@ -12,6 +12,14 @@ const schema = z.object({
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
   ADMIN_EMAIL: z.string().email().default('admin@store-x.test'),
   ADMIN_PASSWORD: z.string().min(8).default('storex12345'),
+
+  // Paymob, optional. Without all three of the first values the card option is
+  // simply not offered; the shop still runs on cash on delivery.
+  PAYMOB_API_KEY: z.string().default(''),
+  PAYMOB_INTEGRATION_ID: z.string().default(''),
+  PAYMOB_IFRAME_ID: z.string().default(''),
+  PAYMOB_HMAC_SECRET: z.string().default(''),
+  PAYMOB_BASE_URL: z.string().url().default('https://accept.paymob.com'),
 });
 
 const parsed = schema.safeParse(process.env);

@@ -4,6 +4,10 @@ import { HttpError } from '../lib/http-error.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+// Server-to-server callbacks cannot carry a session token. They authenticate
+// themselves with the provider's signature, checked in their own controller.
+const CALLBACK_PATHS = new Set(['/payments/paymob/callback']);
+
 function tokenMatches(submitted: string, expected: string): boolean {
   const a = Buffer.from(submitted);
   const b = Buffer.from(expected);
@@ -24,7 +28,7 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
   }
   res.locals.csrfToken = req.session.csrfToken;
 
-  if (SAFE_METHODS.has(req.method)) {
+  if (SAFE_METHODS.has(req.method) || CALLBACK_PATHS.has(req.path)) {
     next();
     return;
   }

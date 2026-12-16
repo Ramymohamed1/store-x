@@ -5,6 +5,7 @@ import { CheckoutError, placeOrder } from '../services/order.service.js';
 import { checkoutEcho, checkoutSchema } from '../validators/checkout.validator.js';
 import { fieldErrors } from '../validators/errors.js';
 import { setFlash } from '../middleware/flash.js';
+import { payments } from '../services/payments/index.js';
 
 export async function showCheckout(req: Request, res: Response): Promise<void> {
   const governorates = await listGovernorates();
@@ -20,6 +21,7 @@ export async function showCheckout(req: Request, res: Response): Promise<void> {
     title: res.locals.t('checkout.title'),
     cart,
     governorates,
+    cardAvailable: payments.isConfigured,
     values: checkoutEcho({}),
     errors: {},
   });
@@ -75,7 +77,12 @@ export async function submitCheckout(req: Request, res: Response): Promise<void>
 
     req.session.orderAccess = [...(req.session.orderAccess ?? []), orderNumber];
     setFlash(req, { type: 'success', text: res.locals.t('flash.orderPlaced') });
-    res.redirect(`/orders/${orderNumber}`);
+
+    // A card order goes straight to the gateway; cash and transfer go to the
+    // confirmation page, which is where they finish.
+    res.redirect(
+      parsed.data.paymentMethod === 'card' ? `/orders/${orderNumber}/pay` : `/orders/${orderNumber}`,
+    );
   } catch (error) {
     if (error instanceof CheckoutError && error.code === 'STOCK') {
       // Somebody else bought the last one between adding to cart and checking out.
