@@ -361,3 +361,47 @@ export async function skuExists(sku: string, runner: Runner = pool): Promise<boo
   const { rows } = await runner.query<{ id: number }>(`SELECT id FROM product_variants WHERE sku = $1 LIMIT 1`, [sku]);
   return rows.length > 0;
 }
+
+
+/**
+ * Best sellers, from what was actually sold.
+ *
+ * Only orders that were confirmed, shipped or delivered count: a pending order is
+ * an intention and a cancelled one never happened. The ranking is therefore a
+ * fact about the shop rather than a curated list, and it moves as the demo is
+ * used. Cached by the controller, since the answer is the same for every visitor.
+ */
+export async function listBestSellers(limit = 5): Promise<number[]> {
+  const { rows } = await pool.query<{ product_id: number }>(
+    `SELECT p.id AS product_id
+       FROM order_items oi
+       JOIN orders o ON o.id = oi.order_id
+       JOIN products p ON p.slug = oi.product_slug AND p.is_active
+      WHERE o.status IN ('confirmed', 'shipped', 'delivered')
+      GROUP BY p.id
+      ORDER BY SUM(oi.qty) DESC, p.id ASC
+      LIMIT $1`,
+    [limit],
+  );
+  return rows.map((row) => row.product_id);
+}
+
+
+/** Products by id, returned in the order the ids were given (best sellers order). */
+export async function listProductsByIds(ids: number[]): Promise<ProductSummary[]> {
+  if (ids.length === 0) return [];
+  const { rows } = await pool.query(
+    `SELECT p.id, p.slug, p.name_ar, p.name_en, p.short_ar, p.short_en, p.image_path,
+            c.slug AS category_slug, c.name_ar AS category_name_ar, c.name_en AS category_name_en,
+            MIN(v.price_piastres)::int AS min_price, MAX(v.price_piastres)::int AS max_price,
+            COALESCE(SUM(v.stock_qty), 0)::int AS total_stock
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       LEFT JOIN product_variants v ON v.product_id = p.id AND v.is_active
+      WHERE p.id = ANY($1::int[]) AND p.is_active
+      GROUP BY p.id, c.id`,
+    [ids],
+  );
+  const byId = new Map(rows.map((row: any) => [row.id, row]));
+  return ids.map((id) => byId.get(id)).filter(Boolean) as ProductSummary[];
+}

@@ -570,6 +570,97 @@ async function insertSampleReviews(tx: Tx): Promise<void> {
 }
 
 /**
+ * Demo trading history, so "best sellers" is a fact about orders rather than a
+ * curated list. The distribution is deliberately uneven: four products lead
+ * clearly and the rest trail, which is what a real shop looks like and what
+ * makes the row readable. Every order here is marked as demo data by the seed
+ * itself; the query only counts confirmed, shipped or delivered orders.
+ */
+async function insertDemoOrders(tx: Tx): Promise<void> {
+  const weights: Array<{ slug: string; weight: number }> = [
+    { slug: 'wireless-earbuds', weight: 14 },
+    { slug: 'mens-cotton-tee', weight: 12 },
+    { slug: 'leather-loafers', weight: 10 },
+    { slug: 'over-ear-headphones', weight: 9 },
+    { slug: 'heavyweight-hoodie', weight: 7 },
+    { slug: 'leather-ankle-boots', weight: 6 },
+    { slug: 'portable-speaker', weight: 5 },
+    { slug: 'denim-jacket', weight: 4 },
+    { slug: 'chino-trousers', weight: 4 },
+    { slug: 'leather-derby', weight: 3 },
+    { slug: 'leather-sandals', weight: 3 },
+    { slug: 'smartphone-66', weight: 2 },
+    { slug: 'leather-casual-shoes', weight: 2 },
+  ];
+
+  const bag: string[] = [];
+  weights.forEach((entry) => {
+    for (let i = 0; i < entry.weight; i += 1) bag.push(entry.slug);
+  });
+
+  const statuses = ['delivered', 'delivered', 'shipped', 'confirmed', 'pending', 'cancelled'] as const;
+  const governorate = await tx.query<{ id: number; shipping_piastres: number }>(
+    `SELECT id, shipping_piastres FROM governorates ORDER BY sort_order LIMIT 1`,
+  );
+  const governorateId = governorate.rows[0]!.id;
+  const shipping = governorate.rows[0]!.shipping_piastres;
+
+  const names = ['أحمد س.', 'منى إ.', 'كريم ف.', 'هدى ع.', 'شريف م.', 'سارة ن.', 'محمود ر.', 'نهى ح.'];
+
+  for (let index = 0; index < 70; index += 1) {
+    const slug = bag[(index * 7919) % bag.length]!;
+    const qty = 1 + ((index * 13) % 2);
+    const status = statuses[index % statuses.length]!;
+    const daysAgo = (index * 11) % 30;
+
+    const variant = await tx.query<{ id: number; price_piastres: number; label_ar: string; label_en: string; name_ar: string; name_en: string }>(
+      `SELECT v.id, v.price_piastres, v.label_ar, v.label_en, p.name_ar, p.name_en
+         FROM product_variants v JOIN products p ON p.id = v.product_id
+        WHERE p.slug = $1 AND v.is_active
+        ORDER BY v.id LIMIT 1`,
+      [slug],
+    );
+    const row = variant.rows[0];
+    if (!row) continue;
+
+    const subtotal = row.price_piastres * qty;
+    const total = subtotal + (subtotal >= 150000 ? 0 : shipping);
+
+    const inserted = await tx.query<{ id: number }>(
+      `INSERT INTO orders
+         (order_number, customer_name, customer_phone, governorate_id, city, address_line, notes,
+          payment_method, payment_reference, payment_status, status,
+          subtotal_piastres, shipping_piastres, total_piastres, placed_at, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,'','cod','',$7,$8,$9,$10,$11,
+               now() - ($12 || ' days')::interval, now() - ($12 || ' days')::interval)
+       RETURNING id`,
+      [
+        `SX-DEMO-${String(index + 1).padStart(4, '0')}`,
+        names[index % names.length]!,
+        `010${String(10000000 + index * 37).slice(0, 8)}`,
+        governorateId,
+        'القاهرة',
+        `شارع ${index + 1}، الدور ${(index % 5) + 1}`,
+        status === 'delivered' ? 'paid' : 'unpaid',
+        status,
+        subtotal,
+        subtotal >= 150000 ? 0 : shipping,
+        total,
+        String(daysAgo),
+      ],
+    );
+
+    await tx.query(
+      `INSERT INTO order_items
+         (order_id, variant_id, product_slug, product_name_ar, product_name_en,
+          variant_label_ar, variant_label_en, unit_price_piastres, qty, line_total_piastres)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [inserted.rows[0]!.id, row.id, slug, row.name_ar, row.name_en, row.label_ar, row.label_en, row.price_piastres, qty, subtotal],
+    );
+  }
+}
+
+/**
  * Development seed: wipes the catalogue and writes a demo shop.
  * Refuses to run against production unless SEED_FORCE=1 is set.
  */
@@ -592,6 +683,7 @@ export async function seed(): Promise<void> {
     );
 
     await insertSampleReviews(tx);
+    await insertDemoOrders(tx);
     await insertSampleOrders(tx);
   });
 
