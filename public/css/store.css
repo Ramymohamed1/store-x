@@ -2159,7 +2159,7 @@ html.still .reveal {
 }
 
 [data-theme="market"] .variant:has(input:checked) {
-  border-color: var(--ink);
+  border-color: var(--text);
   background: var(--panel);
 }
 
@@ -2212,7 +2212,7 @@ html.still .reveal {
 
 [data-theme="market"] .chip[aria-pressed="true"],
 [data-theme="market"] .chip:hover:not([disabled]) {
-  border-color: var(--ink);
+  border-color: var(--text);
   background: var(--panel);
 }
 
@@ -2233,7 +2233,7 @@ html.still .reveal {
   inset-block-start: 50%;
   translate: 0 -50%;
   inline-size: min(420px, calc(100vw - 48px));
-  background: var(--wall);
+  background: var(--surface-raised);
   border: var(--border) solid var(--panel-line);
   padding: clamp(20px, 3vw, 34px);
   box-shadow: var(--lift);
@@ -2255,7 +2255,7 @@ html.still .reveal {
   border: 0;
   font-size: 22px;
   line-height: 1;
-  color: var(--mute);
+  color: var(--text-muted);
   cursor: pointer;
   padding: 6px 8px;
 }
