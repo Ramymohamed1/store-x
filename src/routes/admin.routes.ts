@@ -3,6 +3,7 @@ import * as auth from '../controllers/auth.controller.js';
 import * as dashboard from '../controllers/admin/dashboard.controller.js';
 import * as orders from '../controllers/admin/orders.controller.js';
 import * as products from '../controllers/admin/products.controller.js';
+import * as reviews from '../controllers/admin/reviews.controller.js';
 import { asyncHandler } from '../lib/async-handler.js';
 import { requireAdmin, requireRole, redirectIfSignedIn } from '../middleware/auth.js';
 import { loginKey, rateLimit } from '../middleware/rate-limit.js';
@@ -27,6 +28,9 @@ adminRouter.get('/', asyncHandler(dashboard.dashboard));
 adminRouter.get('/orders', asyncHandler(orders.orderList));
 adminRouter.get('/orders/:id', asyncHandler(orders.orderDetail));
 adminRouter.post('/orders/:id/status', adminOnly, asyncHandler(orders.updateOrderStatus));
+
+adminRouter.get('/reviews', asyncHandler(reviews.reviewList));
+adminRouter.post('/reviews/:id', adminOnly, asyncHandler(reviews.moderate));
 
 adminRouter.get('/products', asyncHandler(products.productList));
 adminRouter.get('/products/new', asyncHandler(products.newProductForm));

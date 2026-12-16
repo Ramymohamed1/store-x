@@ -96,4 +96,70 @@
   </div>
 </article>
 
+
+  <section class="reviews" id="reviews">
+    <div class="reviews__head">
+      <h2 class="display-3"><%= t('review.title') %></h2>
+      <% if (rating.count > 0) { %>
+        <p class="reviews__score">
+          <span class="stars" aria-hidden="true"><%= '★'.repeat(Math.round(rating.average)) %><%= '☆'.repeat(5 - Math.round(rating.average)) %></span>
+          <b><%= rating.average.toFixed(1) %></b>
+          <span class="hint"><%= t('review.count', { count: rating.count }) %></span>
+        </p>
+      <% } %>
+    </div>
+
+    <% if (reviews.length === 0) { %>
+      <p class="lede"><%= t('review.none') %></p>
+    <% } else { %>
+      <ul class="reviews__list">
+        <% reviews.forEach(function (review) { %>
+          <li class="review">
+            <p class="review__meta">
+              <span class="stars" aria-hidden="true"><%= '★'.repeat(review.rating) %><%= '☆'.repeat(5 - review.rating) %></span>
+              <b><%= review.authorName %></b>
+              <span class="hint"><%= formatDate(review.createdAt) %></span>
+            </p>
+            <p><%= review.body %></p>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <form action="/reviews" method="post" class="review-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="productId" value="<%= product.id %>">
+      <input type="hidden" name="redirect" value="/p/<%= product.slug %>#reviews">
+
+      <h3 class="card__name"><%= t('review.write') %></h3>
+
+      <div class="form-grid form-grid--2">
+        <div class="field">
+          <label class="label" for="review-name"><%= t('review.name') %></label>
+          <input class="input" id="review-name" name="authorName" required minlength="2" maxlength="60" autocomplete="name">
+        </div>
+        <div class="field">
+          <label class="label" for="review-rating"><%= t('review.rating') %></label>
+          <select class="select" id="review-rating" name="rating" required>
+            <option value="5">5</option>
+            <option value="4">4</option>
+            <option value="3">3</option>
+            <option value="2">2</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="review-body"><%= t('review.body') %></label>
+        <textarea class="textarea" id="review-body" name="body" rows="4" required minlength="12" maxlength="1200"></textarea>
+      </div>
+
+      <div class="reviews__actions">
+        <button class="btn" type="submit"><%= t('review.submit') %></button>
+        <span class="hint"><%= t('review.pendingNote') %></span>
+      </div>
+    </form>
+  </section>
+
 <%- include('../partials/foot') %>

@@ -22,6 +22,27 @@ const dict: Record<string, Entry> = {
   'nav.search': { ar: 'بحث', en: 'Search' },
   'nav.searchPlaceholder': { ar: 'دوّر على منتج…', en: 'Search products…' },
   'nav.language': { ar: 'English', en: 'العربية' },
+  'review.title': { ar: 'تقييمات العملاء', en: 'Customer reviews' },
+  'review.count': { ar: '{{count}} تقييم', en: '{{count}} reviews' },
+  'review.none': { ar: 'مفيش تقييمات لسه. لو اشتريت الحاجة دي قولنا رأيك.', en: 'No reviews yet. If you have bought this, say what you think.' },
+  'review.write': { ar: 'اكتب تقييم', en: 'Write a review' },
+  'review.name': { ar: 'اسمك', en: 'Your name' },
+  'review.rating': { ar: 'التقييم من ٥', en: 'Rating out of 5' },
+  'review.body': { ar: 'رأيك', en: 'Your review' },
+  'review.submit': { ar: 'ابعت التقييم', en: 'Send review' },
+  'review.thanks': { ar: 'وصلنا تقييمك، وبينشر بعد المراجعة.', en: 'Thank you. Your review is published after moderation.' },
+  'review.pendingNote': { ar: 'التقييمات بتتراجع قبل ما تظهر.', en: 'Reviews are moderated before they appear.' },
+
+  'admin.reviews': { ar: 'التقييمات', en: 'Reviews' },
+  'admin.reviewModerated': { ar: 'اتحفظ قرار التقييم', en: 'Review decision saved' },
+  'admin.approve': { ar: 'انشر', en: 'Approve' },
+  'admin.reject': { ar: 'ارفض', en: 'Reject' },
+  'admin.pendingReviews': { ar: 'مستنية المراجعة', en: 'Awaiting moderation' },
+
+  'validation.rating': { ar: 'اختار تقييم من ١ لـ ٥', en: 'Choose a rating from 1 to 5' },
+  'validation.reviewShort': { ar: 'اكتب رأيك في سطرين على الأقل', en: 'Write at least a couple of lines' },
+  'validation.reviewLong': { ar: 'التقييم طويل زيادة', en: 'That review is too long' },
+
   'nav.wishlist': { ar: 'المفضلة', en: 'Wish list' },
 
   'wishlist.title': { ar: 'قائمة المفضلة', en: 'Wish list' },

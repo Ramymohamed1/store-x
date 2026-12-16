@@ -9,6 +9,7 @@ import { PRODUCTS_PER_PAGE } from '../config/constants.js';
 import { notFound } from '../lib/http-error.js';
 import { cache, catalogKey } from '../lib/cache.js';
 import { logger } from '../lib/logger.js';
+import { listApprovedReviews, ratingSummaries, ratingSummary } from '../models/review.model.js';
 
 function parseSort(value: unknown): ProductSort {
   if (value === 'price_asc' || value === 'price_desc') return value;
@@ -48,6 +49,7 @@ export async function home(req: Request, res: Response): Promise<void> {
     title: res.locals.t('nav.home'),
     categories,
     featured,
+    ratings: await ratingSummaries(featured.map((product) => product.id)),
   });
 }
 
@@ -73,6 +75,7 @@ export async function categoryPage(req: Request, res: Response): Promise<void> {
     title: res.locals.lang === 'ar' ? category.nameAr : category.nameEn,
     category,
     products: items,
+    ratings: await ratingSummaries(items.map((product) => product.id)),
     pagination: buildPagination(total, page, PRODUCTS_PER_PAGE),
     sort,
     basePath: `/c/${category.slug}`,
@@ -104,10 +107,14 @@ export async function productPage(req: Request, res: Response): Promise<void> {
   if (!product) throw notFound('Product not found');
 
   const sellable = product.variants.filter((variant) => variant.isActive);
+  const [reviews, rating] = await Promise.all([listApprovedReviews(product.id), ratingSummary(product.id)]);
+
   res.render('shop/product', {
     title: res.locals.lang === 'ar' ? product.nameAr : product.nameEn,
     product,
     variants: sellable,
+    reviews,
+    rating,
   });
 }
 

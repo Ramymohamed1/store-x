@@ -1,0 +1,53 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="section__head section__head--row">
+    <div>
+      <h1 class="display-2"><%= t('admin.reviews') %></h1>
+      <p class="hint"><%= t('admin.pendingReviews') %>: <%= counts.pending %> · <%= t('admin.active') %>: <%= counts.approved %> · <%= t('admin.inactive') %>: <%= counts.rejected %></p>
+    </div>
+    <nav class="tabs">
+      <a class="tabs__item <%= status === 'pending' ? 'is-on' : '' %>" href="/admin/reviews?status=pending"><%= t('admin.pendingReviews') %></a>
+      <a class="tabs__item <%= status === 'approved' ? 'is-on' : '' %>" href="/admin/reviews?status=approved"><%= t('admin.approve') %></a>
+      <a class="tabs__item <%= status === 'rejected' ? 'is-on' : '' %>" href="/admin/reviews?status=rejected"><%= t('admin.reject') %></a>
+      <a class="tabs__item <%= status === 'all' ? 'is-on' : '' %>" href="/admin/reviews?status=all"><%= t('common.all') %></a>
+    </nav>
+  </div>
+
+  <% if (reviews.length === 0) { %>
+    <div class="empty"><h2><%= t('admin.noData') %></h2></div>
+  <% } else { %>
+    <ul class="modlist">
+      <% reviews.forEach(function (review) { %>
+        <li class="modlist__item">
+          <div>
+            <p class="review__meta">
+              <span class="stars" aria-hidden="true"><%= '★'.repeat(review.rating) %><%= '☆'.repeat(5 - review.rating) %></span>
+              <b><%= review.authorName %></b>
+              <span class="hint"><%= formatDate(review.createdAt) %></span>
+              <span class="badge"><%= review.status %></span>
+            </p>
+            <p><%= review.body %></p>
+            <p class="hint"><a href="/p/<%= review.productSlug %>"><%= lang === 'ar' ? review.productNameAr : review.productNameEn %></a></p>
+          </div>
+          <div class="modlist__actions">
+            <form action="/admin/reviews/<%= review.id %>" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="decision" value="approve">
+              <input type="hidden" name="backTo" value="<%= status %>">
+              <button class="btn" type="submit"><%= t('admin.approve') %></button>
+            </form>
+            <form action="/admin/reviews/<%= review.id %>" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="decision" value="reject">
+              <input type="hidden" name="backTo" value="<%= status %>">
+              <button class="btn-ghost btn" type="submit"><%= t('admin.reject') %></button>
+            </form>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</section>
+
+<%- include('../partials/foot') %>
