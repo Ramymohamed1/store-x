@@ -322,13 +322,13 @@
     };
 
     /* Phones get half the field: the same look for half the compositing. */
-    var count = window.matchMedia('(max-width: 760px)').matches ? 42 : 84;
+    var count = window.matchMedia('(max-width: 760px)').matches ? 120 : 190;
     var dots = document.createDocumentFragment();
 
     for (var d = 0; d < count; d += 1) {
       var dot = document.createElement('i');
       var roll = next();
-      var size = roll < 0.55 ? 1 : roll < 0.85 ? 1.5 : 2;
+      var size = roll < 0.45 ? 1.5 : roll < 0.8 ? 2 : 3;
 
       dot.style.left = (next() * 98 + 1).toFixed(2) + '%';
       dot.style.top = (next() * 96 + 2).toFixed(2) + '%';
