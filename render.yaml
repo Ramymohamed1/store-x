@@ -17,6 +17,8 @@ services:
     name: store-x-cache
     plan: free
     region: frankfurt
+    # No public access: only services in this account can reach it.
+    ipAllowList: []
 
   - type: web
     name: store-x
