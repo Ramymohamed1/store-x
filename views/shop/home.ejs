@@ -1,5 +1,16 @@
 <%- include('../partials/head', { title: title }) %>
 
+<%# The first thing a visitor meets is the shop, not a product: the band says
+    who this is, and the featured product crosses its lower edge into the
+    light ground so the two halves are joined by the product itself. %>
+<section class="mast">
+  <div class="mast__inner">
+    <p class="mast__mark"><%= t('brand.name') %></p>
+    <p class="mast__line"><%= t('brand.position') %></p>
+    <a class="mast__cta" href="#shop"><%= t('home.shopNow') %></a>
+  </div>
+</section>
+
 <% if (drop) { %>
 <section class="page drop">
   <div class="drop__copy">
@@ -29,7 +40,7 @@
 <% } %>
 
 <% sections.forEach(function (section, index) { %>
-<section class="page cat">
+<section class="page cat"<%= index === 0 ? ' id="shop"' : '' %>>
   <div class="cat__head">
     <span class="cat__idx" aria-hidden="true"><%= String(index + 1).padStart(2, '0') %></span>
     <div>
