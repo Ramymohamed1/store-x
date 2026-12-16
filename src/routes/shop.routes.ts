@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as shop from '../controllers/shop.controller.js';
 import * as cart from '../controllers/cart.controller.js';
 import * as wishlist from '../controllers/wishlist.controller.js';
+import * as review from '../controllers/review.controller.js';
 import * as checkout from '../controllers/checkout.controller.js';
 import * as order from '../controllers/order.controller.js';
 import { asyncHandler } from '../lib/async-handler.js';
@@ -19,6 +20,8 @@ shopRouter.get('/cart', asyncHandler(cart.showCart));
 shopRouter.post('/cart/items', asyncHandler(cart.addItem));
 shopRouter.post('/cart/items/:itemId/qty', asyncHandler(cart.updateItem));
 shopRouter.post('/cart/items/:itemId/remove', asyncHandler(cart.removeItem));
+
+shopRouter.post('/reviews', asyncHandler(review.submitReview));
 
 shopRouter.get('/wishlist', asyncHandler(wishlist.showWishlist));
 shopRouter.post('/wishlist/items', asyncHandler(wishlist.toggleItem));

@@ -1365,3 +1365,140 @@ html.still .reveal {
   justify-content: space-between;
   gap: var(--space-4);
 }
+
+/* ---------------------------------------------------------------- reviews */
+
+.reviews {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
+  border-block-start: var(--border) solid var(--line);
+}
+
+.reviews__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.reviews__score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.stars {
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  font-size: var(--text-xs);
+}
+
+.reviews__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.review {
+  display: grid;
+  gap: var(--space-1);
+  padding-block-end: var(--space-3);
+  border-block-end: var(--border) solid var(--line);
+}
+
+.review p {
+  margin: 0;
+}
+
+.review__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.review-form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-2);
+}
+
+.reviews__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.card__rating {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- admin moderation */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tabs__item {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-1);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.tabs__item.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.modlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.modlist__item {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-end: var(--space-4);
+  border-block-end: var(--border) solid var(--line);
+}
+
+.modlist__item p {
+  margin: 0 0 var(--space-1);
+}
+
+.modlist__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.modlist__actions form {
+  margin: 0;
+}
+
+@media (min-width: 760px) {
+  .modlist__item {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+}

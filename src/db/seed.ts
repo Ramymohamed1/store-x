@@ -534,6 +534,42 @@ async function insertSampleOrders(tx: Tx): Promise<void> {
 }
 
 /**
+ * Reviews for the demo catalogue. They are approved on seed so the product pages
+ * and the catalogue ratings have something real to show; anything posted through
+ * the site starts as pending and waits for moderation.
+ */
+const SAMPLE_REVIEWS: Array<{ slug: string; author: string; rating: number; body: string; daysAgo: number }> = [
+  { slug: 'mens-cotton-tee', author: 'أحمد س.', rating: 5, body: 'التيشيرت مقاسه مظبوط والقيمة مقابل السعر كويسة. غسلته مرتين لحد دلوقتي ومتغيرش.', daysAgo: 12 },
+  { slug: 'mens-cotton-tee', author: 'Mostafa H.', rating: 4, body: 'Good cotton, not see-through. I would size up if you like a looser fit.', daysAgo: 5 },
+  { slug: 'heavyweight-hoodie', author: 'كريم فؤاد', rating: 5, body: 'الهودي تقيل بجد ودفا، مش زي الهوديز الخفيفة اللي بتتباع في نفس السعر.', daysAgo: 20 },
+  { slug: 'heavyweight-hoodie', author: 'منى إ.', rating: 4, body: 'خامة ممتازة بس المقاس جايب واسع شوية، خدي مقاس أصغر لو بتحبي القصة الضيقة.', daysAgo: 8 },
+  { slug: 'denim-jacket', author: 'يوسف ع.', rating: 5, body: 'الجاكيت دنيم تقيل ولونه غامق زي الصورة. بينفع فوق هودي من غير ما يزنق.', daysAgo: 15 },
+  { slug: 'chino-trousers', author: 'حسام الدين', rating: 4, body: 'البنطلون قماشه كويس والطول مظبوط، بس محتاج كوي بعد الغسيل.', daysAgo: 9 },
+  { slug: 'leather-casual-shoes', author: 'شريف م.', rating: 5, body: 'الجلد طبيعي فعلاً وريحة الجلد واضحة. لبستهم أسبوع ومريحين من أول يوم.', daysAgo: 18 },
+  { slug: 'leather-loafers', author: 'طارق س.', rating: 5, body: 'اللوفر مريح جداً وسهل تلبسه، وبيجي مع بنطلون قماش أو جينز.', daysAgo: 11 },
+  { slug: 'leather-loafers', author: 'Omar A.', rating: 4, body: 'Comfortable from day one. The colour is a shade darker than the photo.', daysAgo: 3 },
+  { slug: 'leather-derby', author: 'محمود ر.', rating: 4, body: 'الدربي شكله رسمي ونضيف. المقاس مظبوط بس النعل جلد فمحتاج عناية.', daysAgo: 22 },
+  { slug: 'leather-ankle-boots', author: 'إسلام ح.', rating: 5, body: 'البوت دفا وبيتحمل المشي، والنعل بيمسك في الأرض المبلولة.', daysAgo: 7 },
+  { slug: 'leather-sandals', author: 'نهى ع.', rating: 4, body: 'الصندل خفيف والجلد طري، بس الحزام محتاج يتظبط كل شوية.', daysAgo: 14 },
+  { slug: 'over-ear-headphones', author: 'أمير ن.', rating: 5, body: 'الصوت نضيف والبطارية بتقعد فعلاً حوالي ٣٠ ساعة. الوسادات القماش مريحة على الودن.', daysAgo: 6 },
+  { slug: 'over-ear-headphones', author: 'Dina M.', rating: 4, body: 'Great battery life. The cups are a bit firm for the first few days.', daysAgo: 2 },
+  { slug: 'smartphone-66', author: 'محمد ط.', rating: 4, body: 'الشاشة كبيرة وواضحة والبصمة بتفتح بسرعة. مفيش شاحن في العلبة فخد بالك.', daysAgo: 10 },
+  { slug: 'wireless-earbuds', author: 'سارة م.', rating: 4, body: 'السماعات بتوصل بسرعة والعلبة صغيرة في الجيب. المايك كويس في المكالمات.', daysAgo: 4 },
+  { slug: 'portable-speaker', author: 'عبدالله ك.', rating: 4, body: 'السبيكر صوته أعلى من حجمه والبطارية معقولة. كفاية لأوضة أو جلسة بره.', daysAgo: 16 },
+];
+
+async function insertSampleReviews(tx: Tx): Promise<void> {
+  for (const review of SAMPLE_REVIEWS) {
+    await tx.query(
+      `INSERT INTO product_reviews (product_id, author_name, rating, body, status, created_at, moderated_at, moderated_by)
+       SELECT p.id, $2, $3, $4, 'approved', now() - ($5 || ' days')::interval, now() - ($5 || ' days')::interval, 'seed'
+         FROM products p WHERE p.slug = $1`,
+      [review.slug, review.author, review.rating, review.body, String(review.daysAgo)],
+    );
+  }
+}
+
+/**
  * Development seed: wipes the catalogue and writes a demo shop.
  * Refuses to run against production unless SEED_FORCE=1 is set.
  */
@@ -543,7 +579,7 @@ export async function seed(): Promise<void> {
   }
 
   await withTransaction(async (tx) => {
-    await tx.query('TRUNCATE order_events, order_items, orders, cart_items, carts, product_variants, products, categories, governorates RESTART IDENTITY CASCADE');
+    await tx.query('TRUNCATE product_reviews, wishlist_items, order_events, order_items, orders, cart_items, carts, product_variants, products, categories, governorates RESTART IDENTITY CASCADE');
 
     await insertCatalog(tx);
 
@@ -555,6 +591,7 @@ export async function seed(): Promise<void> {
       [env.ADMIN_EMAIL, passwordHash],
     );
 
+    await insertSampleReviews(tx);
     await insertSampleOrders(tx);
   });
 

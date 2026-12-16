@@ -37,6 +37,13 @@
     <p class="eyebrow"><%= categoryName %></p>
     <h3 class="card__name"><a href="/p/<%= product.slug %>"><%= name %></a></h3>
     <p class="card__meta"><%= short %></p>
+    <% var summary = typeof ratings !== 'undefined' && ratings ? ratings.get(product.id) : null; %>
+    <% if (summary && summary.count > 0) { %>
+      <p class="card__rating">
+        <span class="stars" aria-hidden="true"><%= '★'.repeat(Math.round(summary.average)) %><%= '☆'.repeat(5 - Math.round(summary.average)) %></span>
+        <span class="hint"><%= summary.average.toFixed(1) %> · <%= summary.count %></span>
+      </p>
+    <% } %>
     <div class="card__foot">
       <span class="price">
         <% if (product.minPrice !== product.maxPrice) { %><%= lang === 'ar' ? 'من' : 'from' %> <% } %><%= formatMoneyShort(product.minPrice) %>
