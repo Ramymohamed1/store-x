@@ -225,7 +225,15 @@ body {
   font-size: var(--text-sm);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+}
+
+/* Horizontal overflow is clipped at the root rather than on the body. On the body
+   it makes the body a scroll container, and a sticky bar inside a scroll
+   container does not stay where it is meant to - which is what Rami saw on his
+   phone: a gap above the bar and the page running past it. clip stops the
+   sideways scroll without creating that container. */
+html {
+  overflow-x: clip;
 }
 
 img {
