@@ -33,6 +33,14 @@ export function verifyPassword(password: string, stored: string): boolean {
   return bcrypt.compareSync(password, stored);
 }
 
+/**
+ * Spend the same work as a real check when there is no account to check against,
+ * so response time does not reveal whether a phone number or an email exists.
+ */
+export function burnPasswordCheck(password: string): void {
+  bcrypt.compareSync(password, '$2a$12$0000000000000000000000000000000000000000000000000000');
+}
+
 /** True when a stored hash uses a scheme we have moved away from. */
 export function needsRehash(stored: string): boolean {
   return !stored.startsWith('$2');
@@ -43,7 +51,7 @@ export async function authenticateAdmin(email: string, password: string): Promis
   if (!user) {
     // Still burn the same work as a real check, so response time does not reveal
     // whether the email exists.
-    bcrypt.compareSync(password, '$2a$12$0000000000000000000000000000000000000000000000000000');
+    burnPasswordCheck(password);
     return null;
   }
   if (!verifyPassword(password, user.passwordHash)) return null;

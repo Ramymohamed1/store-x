@@ -118,6 +118,8 @@ const ORDER_SELECT = `
 
 export interface NewOrder {
   orderNumber: string;
+  /** The account that placed it, when the shopper was signed in. */
+  customerId: number | null;
   customerName: string;
   customerPhone: string;
   customerEmail: string | null;
@@ -135,13 +137,13 @@ export interface NewOrder {
 export async function insertOrder(tx: Tx, input: NewOrder): Promise<number> {
   const { rows } = await tx.query<{ id: number }>(
     `INSERT INTO orders
-       (order_number, customer_name, customer_phone, customer_email, governorate_id, city,
+       (order_number, customer_id, customer_name, customer_phone, customer_email, governorate_id, city,
         address_line, notes, payment_method, payment_reference,
         subtotal_piastres, shipping_piastres, total_piastres)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
      RETURNING id`,
     [
-      input.orderNumber, input.customerName, input.customerPhone, input.customerEmail,
+      input.orderNumber, input.customerId, input.customerName, input.customerPhone, input.customerEmail,
       input.governorateId, input.city, input.addressLine, input.notes,
       input.paymentMethod, input.paymentReference,
       input.subtotalPiastres, input.shippingPiastres, input.totalPiastres,
@@ -185,6 +187,25 @@ export async function insertOrderEvent(
     `INSERT INTO order_events (order_id, from_status, to_status, actor, note) VALUES ($1,$2,$3,$4,$5)`,
     [input.orderId, input.fromStatus, input.toStatus, input.actor, input.note ?? ''],
   );
+}
+
+/**
+ * Whether a signed-in customer may open this order: it was placed by their account,
+ * or by a guest using the same phone number before the account existed.
+ */
+export async function orderBelongsToCustomer(
+  orderNumber: string,
+  customerId: number,
+  phoneLocal: string,
+): Promise<boolean> {
+  const { rows } = await pool.query(
+    `SELECT 1 FROM orders
+      WHERE upper(order_number) = upper($1)
+        AND (customer_id = $2 OR (customer_id IS NULL AND customer_phone = $3))
+      LIMIT 1`,
+    [orderNumber, customerId, phoneLocal],
+  );
+  return rows.length > 0;
 }
 
 export async function findOrderByNumberAndPhone(

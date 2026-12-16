@@ -15,7 +15,7 @@ export const productSchema = z.object({
   shortEn: z.string().trim().max(180).optional().default(''),
   descriptionAr: z.string().trim().max(4000).optional().default(''),
   descriptionEn: z.string().trim().max(4000).optional().default(''),
-  categoryId: z.coerce.number({ invalid_type_error: 'validation.category' }).int().positive('validation.category'),
+  categoryId: z.coerce.number({ error: 'validation.category' }).int().positive('validation.category'),
   imagePath: z.string().trim().max(200).optional().default('/img/products/placeholder.jpg'),
   isActive: checkbox,
   isFeatured: checkbox,
@@ -32,15 +32,15 @@ export const variantSchema = z.object({
   labelAr: z.string().trim().min(1, 'validation.required').max(80, 'validation.nameLong'),
   labelEn: z.string().trim().min(1, 'validation.required').max(80, 'validation.nameLong'),
   priceEgp: z.coerce
-    .number({ invalid_type_error: 'validation.price' })
+    .number({ error: 'validation.price' })
     .min(1, 'validation.price')
     .max(1_000_000, 'validation.price'),
-  stockQty: z.coerce.number({ invalid_type_error: 'validation.stock' }).int('validation.stock').min(0, 'validation.stock'),
+  stockQty: z.coerce.number({ error: 'validation.stock' }).int('validation.stock').min(0, 'validation.stock'),
 });
 
 export const variantStockSchema = z.object({
-  stockQty: z.coerce.number({ invalid_type_error: 'validation.stock' }).int('validation.stock').min(0, 'validation.stock'),
-  priceEgp: z.coerce.number({ invalid_type_error: 'validation.price' }).min(1, 'validation.price'),
+  stockQty: z.coerce.number({ error: 'validation.stock' }).int('validation.stock').min(0, 'validation.stock'),
+  priceEgp: z.coerce.number({ error: 'validation.price' }).min(1, 'validation.price'),
   labelAr: z.string().trim().min(1, 'validation.required').max(80),
   labelEn: z.string().trim().min(1, 'validation.required').max(80),
   isActive: checkbox,

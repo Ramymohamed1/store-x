@@ -122,6 +122,22 @@ export async function findItem(cartId: number, itemId: number, runner: Runner = 
 }
 
 /** Cart badge for the header: read-only, and never creates a cart row for a visitor. */
+/**
+ * Sign-in regenerates the session id, and the cart is keyed on it. Without this the
+ * shopper would watch their cart empty the moment they signed in, so the rows are
+ * moved to the new id. The NOT EXISTS keeps the unique constraint on carts
+ * satisfied if the new session somehow already owns a cart.
+ */
+export async function moveCartToSession(fromSessionId: string, toSessionId: string): Promise<void> {
+  if (fromSessionId === toSessionId) return;
+  await pool.query(
+    `UPDATE carts SET session_id = $2, updated_at = now()
+      WHERE session_id = $1
+        AND NOT EXISTS (SELECT 1 FROM carts WHERE session_id = $2)`,
+    [fromSessionId, toSessionId],
+  );
+}
+
 export async function countItemsForSession(sessionId: string, runner: Runner = pool): Promise<number> {
   const { rows } = await runner.query<{ count: string }>(
     `SELECT COALESCE(SUM(ci.qty), 0)::text AS count

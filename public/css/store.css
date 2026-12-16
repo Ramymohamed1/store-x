@@ -431,6 +431,7 @@ h4 {
 }
 
 .nav-count {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
@@ -1501,4 +1502,109 @@ html.still .reveal {
     grid-template-columns: 1fr auto;
     align-items: start;
   }
+}
+
+/* ---------------------------------------------------------------- account */
+
+.auth-col {
+  inline-size: min(100%, 30rem);
+  margin-inline: auto;
+  display: grid;
+  gap: var(--space-5);
+}
+
+.form-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--surface-raised);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-2);
+}
+
+.form-card__foot {
+  margin: 0;
+  text-align: center;
+}
+
+.form-card__foot a {
+  color: var(--accent);
+}
+
+.account-links {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin-block: var(--space-5);
+}
+
+.account-link {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-2);
+  color: inherit;
+}
+
+.account-link b {
+  font-size: var(--text-xl);
+}
+
+.account-orders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.account-orders__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block-end: var(--border) solid var(--line);
+}
+
+.account-orders__row p {
+  margin: 0;
+}
+
+/* The buyer's star control. The radios stay in the form and keep their keyboard
+   behaviour; the labels are what the eye sees. Row-reverse so the sibling
+   selector can fill every star up to the chosen one, in both directions. */
+.star-input {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.star-input input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.star-input label {
+  font-size: var(--text-2xl);
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease);
+}
+
+.star-input input:checked ~ label,
+.star-input label:hover,
+.star-input label:hover ~ label {
+  color: var(--accent);
+}
+
+.star-input input:focus-visible + label {
+  outline: var(--border) solid var(--accent);
+  outline-offset: 2px;
 }

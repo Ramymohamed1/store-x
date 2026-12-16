@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatEgyptianMobile, isValidEgyptianMobile, normalizeEgyptianMobile } from '../src/lib/phone.js';
+import {
+  formatEgyptianMobile,
+  fromE164,
+  isValidEgyptianMobile,
+  normalizeEgyptianMobile,
+  toE164,
+} from '../src/lib/phone.js';
 
 describe('Egyptian mobile numbers', () => {
   it('accepts every live prefix', () => {
@@ -26,5 +32,19 @@ describe('Egyptian mobile numbers', () => {
 
   it('formats for a courier sheet', () => {
     expect(formatEgyptianMobile('01012345678')).toBe('0101 234 5678');
+  });
+
+  it('stores an account number in E.164, whatever was typed', () => {
+    for (const typed of ['01012345678', '0101 234 5678', '+20 101 234 5678', '00201012345678', '201012345678']) {
+      expect(toE164(typed)).toBe('+201012345678');
+    }
+    expect(toE164('0223456789')).toBeNull();
+  });
+
+  it('reads an account number back as the local form the courier dials', () => {
+    expect(fromE164('+201012345678')).toBe('01012345678');
+    expect(fromE164('+20101234567')).toBeNull();
+    expect(fromE164('201012345678')).toBeNull();
+    expect(fromE164('')).toBeNull();
   });
 });

@@ -35,3 +35,13 @@ export function loginKey(req: Request): string {
   const email = typeof req.body?.email === 'string' ? req.body.email.toLowerCase() : '';
   return `${req.ip ?? 'unknown'}:${email}`;
 }
+
+/**
+ * Shopper sign-in is counted per IP and per phone number, so one attacker cannot
+ * walk a list of numbers from one address, and one number cannot be guessed at from
+ * many addresses as cheaply.
+ */
+export function customerLoginKey(req: Request): string {
+  const phone = typeof req.body?.phone === 'string' ? req.body.phone.replace(/\D/g, '') : '';
+  return `customer:${req.ip ?? 'unknown'}:${phone}`;
+}

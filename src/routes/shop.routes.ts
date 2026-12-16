@@ -6,8 +6,11 @@ import * as review from '../controllers/review.controller.js';
 import * as payment from '../controllers/payment.controller.js';
 import * as checkout from '../controllers/checkout.controller.js';
 import * as order from '../controllers/order.controller.js';
+import * as account from '../controllers/account.controller.js';
 import { asyncHandler } from '../lib/async-handler.js';
 import { isLang } from '../lib/i18n.js';
+import { customerLoginKey, rateLimit } from '../middleware/rate-limit.js';
+import { requireCustomer, redirectIfCustomerSignedIn } from '../middleware/customer-auth.js';
 
 export const shopRouter = Router();
 
@@ -24,6 +27,18 @@ shopRouter.post('/cart/items/:itemId/qty', asyncHandler(cart.updateItem));
 shopRouter.post('/cart/items/:itemId/remove', asyncHandler(cart.removeItem));
 
 shopRouter.post('/reviews', asyncHandler(review.submitReview));
+
+// Ten attempts per IP and phone number per quarter of an hour: enough for a typo,
+// useless for guessing. Signup is counted too, so the form cannot be used to probe
+// which numbers already have an account.
+const accountLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, key: customerLoginKey });
+
+shopRouter.get('/account', requireCustomer, asyncHandler(account.dashboard));
+shopRouter.get('/account/signup', redirectIfCustomerSignedIn, account.signupForm);
+shopRouter.post('/account/signup', accountLimiter, asyncHandler(account.signup));
+shopRouter.get('/account/login', redirectIfCustomerSignedIn, account.loginForm);
+shopRouter.post('/account/login', accountLimiter, asyncHandler(account.login));
+shopRouter.post('/account/logout', account.logout);
 
 shopRouter.get('/wishlist', asyncHandler(wishlist.showWishlist));
 shopRouter.post('/wishlist/items', asyncHandler(wishlist.toggleItem));

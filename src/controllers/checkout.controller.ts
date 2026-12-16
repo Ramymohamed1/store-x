@@ -6,6 +6,7 @@ import { checkoutEcho, checkoutSchema } from '../validators/checkout.validator.j
 import { fieldErrors } from '../validators/errors.js';
 import { setFlash } from '../middleware/flash.js';
 import { payments } from '../services/payments/index.js';
+import { fromE164 } from '../lib/phone.js';
 
 export async function showCheckout(req: Request, res: Response): Promise<void> {
   const governorates = await listGovernorates();
@@ -17,12 +18,19 @@ export async function showCheckout(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  // A signed-in customer should not retype what the account already knows. The
+  // fields stay editable, so a gift or a work address is still one edit away.
+  const account = req.session.customer;
+  const values = account
+    ? checkoutEcho({ customerName: account.name, customerPhone: fromE164(account.phone) ?? '' })
+    : checkoutEcho({});
+
   res.render('checkout/index', {
     title: res.locals.t('checkout.title'),
     cart,
     governorates,
     cardAvailable: payments.isConfigured,
-    values: checkoutEcho({}),
+    values,
     errors: {},
   });
 }
@@ -64,6 +72,7 @@ export async function submitCheckout(req: Request, res: Response): Promise<void>
   try {
     const { orderNumber } = await placeOrder({
       sessionId: req.sessionID,
+      customerId: req.session.customer?.id ?? null,
       customerName: parsed.data.customerName,
       customerPhone: parsed.data.customerPhone,
       customerEmail: parsed.data.customerEmail,

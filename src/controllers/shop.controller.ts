@@ -15,7 +15,9 @@ import { PRODUCTS_PER_PAGE } from '../config/constants.js';
 import { notFound } from '../lib/http-error.js';
 import { cache, catalogKey } from '../lib/cache.js';
 import { logger } from '../lib/logger.js';
-import { listApprovedReviews, ratingSummaries, ratingSummary } from '../models/review.model.js';
+import { hasReviewedProduct, listApprovedReviews, ratingSummaries, ratingSummary } from '../models/review.model.js';
+import { hasBoughtProduct } from '../models/customer.model.js';
+import { fromE164 } from '../lib/phone.js';
 
 function parseSort(value: unknown): ProductSort {
   if (value === 'price_asc' || value === 'price_desc' || value === 'popular') return value;
@@ -153,12 +155,35 @@ export async function productPage(req: Request, res: Response): Promise<void> {
   const sellable = product.variants.filter((variant) => variant.isActive);
   const [reviews, rating] = await Promise.all([listApprovedReviews(product.id), ratingSummary(product.id)]);
 
+  // Who is allowed to rate this page. The public average stays visible to
+  // everyone; the star control is for an account with an order that contains the
+  // product, and the POST behind it checks the same thing again.
+  const customer = req.session.customer ?? null;
+  let reviewState: { signedIn: boolean; canReview: boolean; alreadyReviewed: boolean } = {
+    signedIn: Boolean(customer),
+    canReview: false,
+    alreadyReviewed: false,
+  };
+  if (customer) {
+    const [bought, reviewed] = await Promise.all([
+      hasBoughtProduct({
+        customerId: customer.id,
+        phoneLocal: fromE164(customer.phone) ?? '',
+        productId: product.id,
+        productSlug: product.slug,
+      }),
+      hasReviewedProduct(customer.id, product.id),
+    ]);
+    reviewState = { signedIn: true, canReview: bought && !reviewed, alreadyReviewed: reviewed };
+  }
+
   res.render('shop/product', {
     title: res.locals.lang === 'ar' ? product.nameAr : product.nameEn,
     product,
     variants: sellable,
     reviews,
     rating,
+    reviewState,
   });
 }
 
