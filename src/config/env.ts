@@ -11,7 +11,9 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
   ADMIN_EMAIL: z.string().email().default('admin@store-x.test'),
-  ADMIN_PASSWORD: z.string().min(8).default('storex12345'),
+  // Optional here, then required by the check below when NODE_ENV is production.
+  // The development default is for `npm run dev` on a laptop and nowhere else.
+  ADMIN_PASSWORD: z.string().min(8).optional(),
 
   // Paymob, optional. Without all three of the first values the card option is
   // simply not offered; the shop still runs on cash on delivery.
@@ -30,6 +32,21 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+/** The admin password a laptop may fall back to. Never used in production. */
+const DEVELOPMENT_ADMIN_PASSWORD = 'storex12345';
+
+const isProductionEnv = parsed.data.NODE_ENV === 'production';
+if (isProductionEnv && !parsed.data.ADMIN_PASSWORD) {
+  console.error(
+    'Invalid environment configuration:\n  - ADMIN_PASSWORD: required when NODE_ENV is production\n\n' +
+      'Set it on the host. The development default is not used in production.',
+  );
+  process.exit(1);
+}
+
+export const env = {
+  ...parsed.data,
+  ADMIN_PASSWORD: parsed.data.ADMIN_PASSWORD ?? DEVELOPMENT_ADMIN_PASSWORD,
+};
 export const isProduction = env.NODE_ENV === 'production';
 export const isTest = env.NODE_ENV === 'test';

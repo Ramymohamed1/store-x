@@ -59,7 +59,7 @@ npm run db:setup              # applies migrations, seeds if the database is emp
 npm run dev                   # http://localhost:3000
 ```
 
-Admin: http://localhost:3000/admin with `admin@store-x.test` / `storex12345` as configured in `.env`. The seed only creates that account if it does not already exist.
+Admin: http://localhost:3000/admin with `admin@store-x.test` / `storex12345` as configured in `.env`. The seed only creates that account if it does not already exist. That password is a development default: when `NODE_ENV=production` the process refuses to start unless `ADMIN_PASSWORD` is set in the environment.
 
 If Docker is not available, set `DATABASE_URL` to any PostgreSQL instance and run `npm run db:setup` against it.
 
