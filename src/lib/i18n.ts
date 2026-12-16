@@ -81,6 +81,8 @@ const dict: Record<string, Entry> = {
   'common.inStock': { ar: 'متوفر', en: 'In stock' },
   'common.stockLeft': { ar: 'متبقي {{count}} فقط', en: 'Only {{count}} left' },
   'common.qty': { ar: 'الكمية', en: 'Quantity' },
+  'common.close': { ar: 'إغلاق', en: 'Close' },
+  'product.closeUp': { ar: 'عرض مقرّب', en: 'Close-up' },
   'common.price': { ar: 'السعر', en: 'Price' },
   'common.total': { ar: 'الإجمالي', en: 'Total' },
   'common.subtotal': { ar: 'المجموع الفرعي', en: 'Subtotal' },
