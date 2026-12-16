@@ -1,9 +1,9 @@
 # Render blueprint for Store X.
 #
-# Two resources: a Postgres database and the Node web service that uses it.
-# Both are on the free plan. The service runs the migrations and seeds the
-# catalogue on boot when the products table is empty, so a fresh deploy comes up
-# as a working shop rather than an empty one.
+# Three resources: a Postgres database, a Redis-compatible Key Value instance for
+# the catalogue cache and sessions, and the Node web service. All on the free
+# plan. The service runs the migrations and seeds the catalogue on boot when the
+# products table is empty, so a fresh deploy comes up as a working shop.
 
 databases:
   - name: store-x-db
@@ -12,14 +12,12 @@ databases:
     plan: free
     region: frankfurt
 
-  - name: store-x-cache
-    plan: free
-    type: keyvalue
-    region: frankfurt
-    maxmemoryPolicy: allkeys-lru
-    ipAllowList: []
-
 services:
+  - type: keyvalue
+    name: store-x-cache
+    plan: free
+    region: frankfurt
+
   - type: web
     name: store-x
     runtime: node
@@ -35,13 +33,13 @@ services:
         fromDatabase:
           name: store-x-db
           property: connectionString
-      - key: SESSION_SECRET
-        generateValue: true
       - key: REDIS_URL
         fromService:
           type: keyvalue
           name: store-x-cache
           property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
       - key: ADMIN_EMAIL
         value: admin@store-x.test
       # Set in the dashboard, never in this file: the repository is public.
