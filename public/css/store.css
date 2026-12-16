@@ -1803,10 +1803,10 @@ html.still .reveal {
   --c-on-masthead: #f7f5f1;
   /* The identity screen's own ground: darker than the shop's wall, because the
      products are lit and the page behind them should not compete. */
-  --hero-ground: radial-gradient(115% 75% at 50% 16%, #150f1f 0%, #08070d 58%, #050408 100%);
+  --hero-ground: radial-gradient(115% 75% at 50% 16%, #171024 0%, #09080f 58%, #050408 100%);
   --hero-ink: #f6f2ff;
   --hero-void: #07060b;
-  --hero-dot: #8b5cf6;
+  --hero-dot: #a78bfa;
   --c-action: var(--c-masthead);
   --c-action-hover: color-mix(in srgb, var(--c-masthead) 84%, #000);
   /* the price brown: ink was losing the price against the headings */
@@ -2396,7 +2396,7 @@ html.still .reveal {
   display: block;
   border-radius: 50%;
   background: var(--hero-dot);
-  box-shadow: 0 0 7px color-mix(in srgb, var(--hero-dot) 95%, transparent), 0 0 2px #c4b5fd;
+  box-shadow: 0 0 10px 1px rgba(139, 92, 246, 0.95), 0 0 4px 1px rgba(216, 180, 254, 0.85);
   animation-name: drift;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -2427,42 +2427,42 @@ html.still .reveal {
 /* The name arrives after the products, and it arrives moving: lower, smaller,
    blurred and loosely spaced, tightening into place as it settles. */
 @keyframes mark-in {
-  0% { opacity: 0; transform: translate3d(0, 46px, 0) scale(0.955); letter-spacing: 0.075em; filter: blur(14px); }
+  0% { opacity: 0; transform: translate3d(0, 60px, 0) scale(0.94); letter-spacing: 0.09em; filter: blur(16px); }
   55% { opacity: 1; filter: blur(0); }
   100% { opacity: 1; transform: none; letter-spacing: -0.03em; filter: blur(0); }
 }
 
 @keyframes fly-centre {
-  0% { opacity: 0; transform: translate3d(0, 190px, 0) rotate(-16deg) scale(0.8); filter: blur(10px) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
-  55% { opacity: 1; filter: blur(0) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.72)); }
-  78% { opacity: 1; transform: translate3d(0, -14px, 0) rotate(1.4deg) scale(1.022); filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
-  90% { transform: translate3d(0, 4px, 0) rotate(-0.6deg) scale(0.996); }
-  100% { opacity: 1; transform: none; filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+  0% { opacity: 0; transform: translate3d(0, 130vh, 0) rotate(-20deg) scale(0.9); filter: blur(3px) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+  12% { opacity: 1; filter: blur(1px) drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); }
+  72% { opacity: 1; transform: translate3d(0, -26px, 0) rotate(1.8deg) scale(1.03); filter: blur(0) drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+  86% { transform: translate3d(0, 7px, 0) rotate(-1deg) scale(0.995); }
+  100% { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
 }
 
 @keyframes fly-upper {
-  0% { opacity: 0; transform: translate3d(150px, -96px, 0) rotate(28deg) scale(0.66); filter: blur(9px) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
-  55% { opacity: 1; filter: blur(0) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.72)); }
-  78% { opacity: 1; transform: translate3d(-10px, 8px, 0) rotate(-3deg) scale(1.03); filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
-  90% { transform: translate3d(3px, -2px, 0) rotate(0.8deg) scale(0.995); }
-  100% { opacity: 1; transform: none; filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+  0% { opacity: 0; transform: translate3d(135vw, 0, 0) rotate(34deg) scale(0.85); filter: blur(3px) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+  12% { opacity: 1; filter: blur(1px) drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); }
+  72% { opacity: 1; transform: translate3d(-22px, 0, 0) rotate(-4deg) scale(1.05); filter: blur(0) drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+  86% { transform: translate3d(6px, 0, 0) rotate(1deg) scale(0.995); }
+  100% { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
 }
 
 @keyframes fly-lower {
-  0% { opacity: 0; transform: translate3d(-180px, 110px, 0) rotate(-28deg) scale(0.74); filter: blur(9px) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
-  55% { opacity: 1; filter: blur(0) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.72)); }
-  78% { opacity: 1; transform: translate3d(12px, -10px, 0) rotate(2.4deg) scale(1.028); filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
-  90% { transform: translate3d(-4px, 3px, 0) rotate(-0.9deg) scale(0.996); }
-  100% { opacity: 1; transform: none; filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+  0% { opacity: 0; transform: translate3d(-135vw, 0, 0) rotate(-34deg) scale(0.85); filter: blur(3px) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+  12% { opacity: 1; filter: blur(1px) drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); }
+  72% { opacity: 1; transform: translate3d(24px, 0, 0) rotate(3deg) scale(1.05); filter: blur(0) drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+  86% { transform: translate3d(-7px, 0, 0) rotate(-1deg) scale(0.995); }
+  100% { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
 }
 
 @keyframes copy-in {
-  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes cta-in {
-  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.97); }
+  from { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
 
@@ -2630,40 +2630,40 @@ html.still .reveal {
 /* The order Rami asked for, and it is the point of the screen: the dots are
    already drifting, the three products fly in from outside the frame one after
    another, the name arrives moving once they have settled, and the line and the
-   button come last. About 2.7s end to end. */
+   button come last. About 6.5s end to end, and it is meant to take that long. */
 @media (prefers-reduced-motion: no-preference) {
   .hero__item {
     animation-fill-mode: both;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    animation-duration: 1050ms;
+    animation-timing-function: cubic-bezier(0.25, 0.9, 0.25, 1);
+    animation-duration: 2000ms;
     will-change: transform, opacity, filter;
   }
 
   .hero__item--centre {
     animation-name: fly-centre;
-    animation-delay: 0ms;
+    animation-delay: 250ms;
   }
 
   .hero__item--upper {
     animation-name: fly-upper;
-    animation-delay: 280ms;
+    animation-delay: 1100ms;
   }
 
   .hero__item--lower {
     animation-name: fly-lower;
-    animation-delay: 520ms;
+    animation-delay: 1950ms;
   }
 
   .hero__mark {
-    animation: mark-in 1050ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both;
+    animation: mark-in 1400ms cubic-bezier(0.16, 1, 0.3, 1) 4100ms both;
   }
 
   .hero__line {
-    animation: copy-in 760ms cubic-bezier(0.16, 1, 0.3, 1) 1820ms both;
+    animation: copy-in 900ms cubic-bezier(0.16, 1, 0.3, 1) 5300ms both;
   }
 
   .hero__cta {
-    animation: cta-in 760ms cubic-bezier(0.16, 1, 0.3, 1) 2000ms both;
+    animation: cta-in 900ms cubic-bezier(0.16, 1, 0.3, 1) 5550ms both;
   }
 
   /* The shop below still waits to be asked for. */
