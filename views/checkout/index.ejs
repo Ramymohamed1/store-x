@@ -1,0 +1,113 @@
+<%- include('../partials/head', { title: t('checkout.title') }) %>
+
+<h1 class="page-title"><%= t('checkout.title') %></h1>
+
+<% var err = function (field) { return errors[field] ? t(errors[field]) : null; }; %>
+
+<div class="checkout-layout">
+  <form class="checkout-form" action="/checkout" method="post" data-checkout-form>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <section class="panel">
+      <h2><%= t('checkout.contact') %></h2>
+
+      <div class="field <%= errors.customerName ? 'has-error' : '' %>">
+        <label for="customerName"><%= t('checkout.fullName') %></label>
+        <input id="customerName" name="customerName" value="<%= values.customerName %>" autocomplete="name" required maxlength="80">
+        <% if (err('customerName')) { %><p class="field-error"><%= err('customerName') %></p><% } %>
+      </div>
+
+      <div class="field <%= errors.customerPhone ? 'has-error' : '' %>">
+        <label for="customerPhone"><%= t('checkout.phone') %></label>
+        <input id="customerPhone" name="customerPhone" value="<%= values.customerPhone %>" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+        <p class="field-hint"><%= t('checkout.phoneHint') %></p>
+        <% if (err('customerPhone')) { %><p class="field-error"><%= err('customerPhone') %></p><% } %>
+      </div>
+
+      <div class="field-grid">
+        <div class="field <%= errors.governorateId ? 'has-error' : '' %>">
+          <label for="governorateId"><%= t('checkout.governorate') %></label>
+          <select id="governorateId" name="governorateId" required data-governorate>
+            <option value=""><%= t('checkout.selectGovernorate') %></option>
+            <% governorates.forEach(function (governorate) { %>
+              <option value="<%= governorate.id %>"
+                      data-shipping="<%= governorate.shippingPiastres %>"
+                      data-cod="<%= governorate.codAvailable ? '1' : '0' %>"
+                      <%= String(values.governorateId) === String(governorate.id) ? 'selected' : '' %>>
+                <%= lang === 'ar' ? governorate.nameAr : governorate.nameEn %>
+              </option>
+            <% }) %>
+          </select>
+          <% if (err('governorateId')) { %><p class="field-error"><%= err('governorateId') %></p><% } %>
+        </div>
+
+        <div class="field <%= errors.city ? 'has-error' : '' %>">
+          <label for="city"><%= t('checkout.city') %></label>
+          <input id="city" name="city" value="<%= values.city %>" required maxlength="80">
+          <% if (err('city')) { %><p class="field-error"><%= err('city') %></p><% } %>
+        </div>
+      </div>
+
+      <div class="field <%= errors.addressLine ? 'has-error' : '' %>">
+        <label for="addressLine"><%= t('checkout.address') %></label>
+        <textarea id="addressLine" name="addressLine" rows="3" required maxlength="300"><%= values.addressLine %></textarea>
+        <% if (err('addressLine')) { %><p class="field-error"><%= err('addressLine') %></p><% } %>
+      </div>
+
+      <div class="field <%= errors.notes ? 'has-error' : '' %>">
+        <label for="notes"><%= t('checkout.notes') %></label>
+        <input id="notes" name="notes" value="<%= values.notes %>" maxlength="300" placeholder="<%= t('checkout.notesHint') %>">
+        <% if (err('notes')) { %><p class="field-error"><%= err('notes') %></p><% } %>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><%= t('checkout.payment') %></h2>
+
+      <label class="pay-option">
+        <input type="radio" name="paymentMethod" value="cod" <%= values.paymentMethod === 'cod' ? 'checked' : '' %> data-payment-option>
+        <span>
+          <strong><%= t('checkout.cod') %></strong>
+          <em data-cod-hint data-template="<%= t('checkout.codHint', { amount: '{amount}' }) %>"><%= t('checkout.codHint', { amount: formatMoney(cart.totals.subtotalPiastres) }) %></em>
+        </span>
+      </label>
+
+      <label class="pay-option">
+        <input type="radio" name="paymentMethod" value="instapay" <%= values.paymentMethod === 'instapay' ? 'checked' : '' %> data-payment-option>
+        <span>
+          <strong><%= t('checkout.instapay') %></strong>
+          <em><%= t('checkout.instapayHint') %></em>
+        </span>
+      </label>
+
+      <div class="field <%= errors.paymentReference ? 'has-error' : '' %>" data-instapay-field <%= values.paymentMethod === 'instapay' ? '' : 'hidden' %>>
+        <label for="paymentReference"><%= t('checkout.instapayRef') %></label>
+        <input id="paymentReference" name="paymentReference" value="<%= values.paymentReference %>" maxlength="60">
+        <p class="field-hint"><%= t('checkout.instapayRefHint') %></p>
+        <% if (err('paymentReference')) { %><p class="field-error"><%= err('paymentReference') %></p><% } %>
+      </div>
+    </section>
+
+    <button class="btn btn-primary btn-lg btn-block" type="submit"><%= t('checkout.placeOrder') %></button>
+  </form>
+
+  <aside class="cart-summary" data-summary data-subtotal="<%= cart.totals.subtotalPiastres %>" data-currency="<%= lang === 'ar' ? 'ج.م' : 'EGP' %>" data-lang="<%= lang %>" data-free-label="<%= t('common.free') %>">
+    <h2><%= t('checkout.summary') %></h2>
+    <ul class="summary-items">
+      <% cart.items.forEach(function (item) { %>
+        <li>
+          <span><%= lang === 'ar' ? item.productNameAr : item.productNameEn %> <em class="muted">× <%= item.qty %></em></span>
+          <span><%= formatMoneyShort(item.lineTotalPiastres) %></span>
+        </li>
+      <% }) %>
+    </ul>
+    <dl>
+      <div><dt><%= t('common.subtotal') %></dt><dd><%= formatMoney(cart.totals.subtotalPiastres) %></dd></div>
+      <div><dt><%= t('common.shipping') %></dt><dd data-shipping-cell class="muted">—</dd></div>
+      <div class="total-row"><dt><%= t('common.total') %></dt><dd data-total-cell><%= formatMoney(cart.totals.subtotalPiastres) %></dd></div>
+    </dl>
+    <p class="hint" data-shipping-note><%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>
+  </aside>
+</div>
+
+<%- include('../partials/foot') %>
