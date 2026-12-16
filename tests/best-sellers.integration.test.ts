@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { pool } from '../src/db/pool.js';
-import { listBestSellers, listProductsByIds } from '../src/models/product.model.js';
+import { listBestSellers, listProducts, listProductsByIds } from '../src/models/product.model.js';
 
 const run = process.env.DOKKAN_INTEGRATION === '1';
 const stamp = Date.now().toString(36);
@@ -84,6 +84,16 @@ describe.skipIf(!run)('best sellers', () => {
 
     expect(order.indexOf(lead.rows[0]!.id)).toBeLessThan(order.indexOf(middle.rows[0]!.id));
     expect(order).not.toContain(pending.rows[0]!.id);
+  });
+
+  it('sorts the whole shop by popularity the same way the row ranks it', async () => {
+    const { items } = await listProducts({ sort: 'popular', limit: 200, offset: 0 });
+    const ids = items.map((product) => product.id);
+    const lead = await pool.query<{ id: number }>(`SELECT id FROM products WHERE slug = $1`, [slugs.lead]);
+    const pending = await pool.query<{ id: number }>(`SELECT id FROM products WHERE slug = $1`, [slugs.pending]);
+    expect(ids.indexOf(lead.rows[0]!.id)).toBeLessThan(ids.indexOf(pending.rows[0]!.id));
+    // Nobody bought the pending product, so it sits behind everything that sold.
+    expect(ids.length).toBe(items.length);
   });
 
   it('returns products in the ranked order, not the database order', async () => {

@@ -13,6 +13,7 @@ export const shopRouter = Router();
 
 shopRouter.get('/', asyncHandler(shop.home));
 shopRouter.get('/search', asyncHandler(shop.searchPage));
+shopRouter.get('/shop', asyncHandler(shop.allProducts));
 shopRouter.get('/c/:slug', asyncHandler(shop.categoryPage));
 shopRouter.get('/p/:slug', asyncHandler(shop.productPage));
 shopRouter.get('/shipping-quote', asyncHandler(shop.shippingQuote));

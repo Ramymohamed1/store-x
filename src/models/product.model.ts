@@ -38,7 +38,7 @@ export interface ProductDetail extends ProductSummary {
   variants: Variant[];
 }
 
-export type ProductSort = 'newest' | 'price_asc' | 'price_desc';
+export type ProductSort = 'newest' | 'price_asc' | 'price_desc' | 'popular';
 
 interface SummaryRow {
   id: number;
@@ -124,6 +124,9 @@ function orderBy(sort: ProductSort | undefined): string {
       return 'min_price ASC NULLS LAST, p.id DESC';
     case 'price_desc':
       return 'min_price DESC NULLS LAST, p.id DESC';
+    case 'popular':
+      // Same definition of a sale as listBestSellers: an order that happened.
+      return 'COALESCE(sold.qty, 0) DESC, p.id DESC';
     default:
       return 'p.created_at DESC, p.id DESC';
   }
@@ -157,14 +160,29 @@ export async function listProducts(
     values,
   );
 
+  // Sorting by popularity needs the sales aggregate in scope. It is a left join,
+  // so a product nobody has bought still appears, at the end of the list.
+  const salesJoin =
+    options.sort === 'popular'
+      ? `LEFT JOIN (
+           SELECT p2.id AS product_id, SUM(oi.qty) AS qty
+             FROM order_items oi
+             JOIN orders o ON o.id = oi.order_id
+             JOIN products p2 ON p2.slug = oi.product_slug
+            WHERE o.status IN ('confirmed', 'shipped', 'delivered')
+            GROUP BY p2.id
+         ) sold ON sold.product_id = p.id`
+      : '';
+
   values.push(options.limit, options.offset);
   const { rows } = await runner.query<SummaryRow>(
     `SELECT ${SUMMARY_COLUMNS}
        FROM products p
        JOIN categories c ON c.id = p.category_id
        LEFT JOIN product_variants v ON v.product_id = p.id
+       ${salesJoin}
        ${where}
-      GROUP BY p.id, c.slug, c.name_ar, c.name_en
+      GROUP BY p.id, c.slug, c.name_ar, c.name_en${options.sort === 'popular' ? ', sold.qty' : ''}
       ORDER BY ${orderBy(options.sort)}
       LIMIT $${values.length - 1} OFFSET $${values.length}`,
     values,
@@ -387,21 +405,25 @@ export async function listBestSellers(limit = 5): Promise<number[]> {
 }
 
 
-/** Products by id, returned in the order the ids were given (best sellers order). */
-export async function listProductsByIds(ids: number[]): Promise<ProductSummary[]> {
+/**
+ * Products by id, returned in the order the ids were given: the best sellers
+ * query hands back ids, and the row has to keep that order rather than the
+ * database's.
+ */
+export async function listProductsByIds(ids: number[], runner: Runner = pool): Promise<ProductSummary[]> {
   if (ids.length === 0) return [];
-  const { rows } = await pool.query(
-    `SELECT p.id, p.slug, p.name_ar, p.name_en, p.short_ar, p.short_en, p.image_path,
-            c.slug AS category_slug, c.name_ar AS category_name_ar, c.name_en AS category_name_en,
-            MIN(v.price_piastres)::int AS min_price, MAX(v.price_piastres)::int AS max_price,
-            COALESCE(SUM(v.stock_qty), 0)::int AS total_stock
+  const { rows } = await runner.query<SummaryRow>(
+    `SELECT ${SUMMARY_COLUMNS}
        FROM products p
        JOIN categories c ON c.id = p.category_id
        LEFT JOIN product_variants v ON v.product_id = p.id AND v.is_active
       WHERE p.id = ANY($1::int[]) AND p.is_active
-      GROUP BY p.id, c.id`,
+      GROUP BY p.id, c.slug, c.name_ar, c.name_en`,
     [ids],
   );
-  const byId = new Map(rows.map((row: any) => [row.id, row]));
-  return ids.map((id) => byId.get(id)).filter(Boolean) as ProductSummary[];
+  const byId = new Map(rows.map((row) => [row.id, mapSummary(row)]));
+  return ids.flatMap((id) => {
+    const product = byId.get(id);
+    return product ? [product] : [];
+  });
 }

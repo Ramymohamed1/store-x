@@ -35,15 +35,31 @@
   </div>
 </section>
 
-<% if (featured.length) { %>
+<% if (bestSellers.length) { %>
 <section class="band section">
   <div class="page">
     <div class="section__head section__head--row">
-      <h2 class="display-3"><%= t('home.featured') %></h2>
-      <a class="btn-quiet" href="/c/clothing"><%= t('common.viewAll') %></a>
+      <h2 class="display-3"><%= t('home.bestSellers') %></h2>
+      <a class="btn-quiet" href="/shop?sort=popular"><%= t('common.viewAll') %></a>
     </div>
     <div class="grid">
-      <% featured.forEach(function (product) { %>
+      <% bestSellers.forEach(function (product) { %>
+        <%- include('../partials/product-card', { product: product }) %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (newIn.length) { %>
+<section class="section">
+  <div class="page">
+    <div class="section__head section__head--row">
+      <h2 class="display-3"><%= t('home.newIn') %></h2>
+      <a class="btn-quiet" href="/shop"><%= t('common.viewAll') %></a>
+    </div>
+    <div class="grid">
+      <% newIn.forEach(function (product) { %>
         <%- include('../partials/product-card', { product: product }) %>
       <% }) %>
     </div>
