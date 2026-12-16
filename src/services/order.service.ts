@@ -175,6 +175,38 @@ async function placeOrderOnce(input: CheckoutInput): Promise<{ orderId: number; 
       governorate.shippingPiastres,
     );
 
+    // Stock is spent with one conditional statement per line, before anything is
+    // written. `WHERE stock_qty >= $2` is the check and the decrement in the same
+    // breath, so a second checkout that read the same stock a moment ago cannot
+    // also succeed: the row it wants to spend no longer satisfies the condition.
+    // Zero rows affected means sold out, and the whole transaction rolls back.
+    for (const item of items) {
+      const row = locked.get(item.variantId)!;
+      const spent = await tx.query(
+        `UPDATE product_variants
+            SET stock_qty = stock_qty - $2
+          WHERE id = $1 AND stock_qty >= $2`,
+        [item.variantId, item.qty],
+      );
+
+      if (spent.rowCount === 0) {
+        const current = await tx.query<{ stock_qty: number }>(
+          `SELECT stock_qty FROM product_variants WHERE id = $1`,
+          [item.variantId],
+        );
+        throw new CheckoutError('STOCK', [
+          {
+            variantId: item.variantId,
+            nameAr: row.name_ar,
+            nameEn: row.name_en,
+            requested: item.qty,
+            available: current.rows[0]?.stock_qty ?? 0,
+            reason: 'out_of_stock',
+          },
+        ]);
+      }
+    }
+
     const orderNumber = generateOrderNumber();
     const orderId = await orderModel.insertOrder(tx, {
       orderNumber,
@@ -217,13 +249,6 @@ async function placeOrderOnce(input: CheckoutInput): Promise<{ orderId: number; 
       actor: 'customer',
       note: input.paymentMethod === 'instapay' ? 'Order placed, waiting on transfer check' : 'Order placed, cash on delivery',
     });
-
-    for (const item of items) {
-      await tx.query(`UPDATE product_variants SET stock_qty = stock_qty - $2 WHERE id = $1`, [
-        item.variantId,
-        item.qty,
-      ]);
-    }
 
     await cartModel.clearCart(cartId, tx);
 

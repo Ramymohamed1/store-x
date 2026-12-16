@@ -4,7 +4,7 @@ import * as dashboard from '../controllers/admin/dashboard.controller.js';
 import * as orders from '../controllers/admin/orders.controller.js';
 import * as products from '../controllers/admin/products.controller.js';
 import { asyncHandler } from '../lib/async-handler.js';
-import { requireAdmin, redirectIfSignedIn } from '../middleware/auth.js';
+import { requireAdmin, requireRole, redirectIfSignedIn } from '../middleware/auth.js';
 import { loginKey, rateLimit } from '../middleware/rate-limit.js';
 
 export const adminRouter = Router();
@@ -19,16 +19,19 @@ adminRouter.post('/logout', auth.logout);
 
 adminRouter.use(requireAdmin);
 
+// Reading the shop is staff work. Changing it is not.
+const adminOnly = requireRole('admin');
+
 adminRouter.get('/', asyncHandler(dashboard.dashboard));
 
 adminRouter.get('/orders', asyncHandler(orders.orderList));
 adminRouter.get('/orders/:id', asyncHandler(orders.orderDetail));
-adminRouter.post('/orders/:id/status', asyncHandler(orders.updateOrderStatus));
+adminRouter.post('/orders/:id/status', adminOnly, asyncHandler(orders.updateOrderStatus));
 
 adminRouter.get('/products', asyncHandler(products.productList));
 adminRouter.get('/products/new', asyncHandler(products.newProductForm));
-adminRouter.post('/products', asyncHandler(products.createProductAction));
+adminRouter.post('/products', adminOnly, asyncHandler(products.createProductAction));
 adminRouter.get('/products/:id/edit', asyncHandler(products.editProductForm));
-adminRouter.post('/products/:id', asyncHandler(products.updateProductAction));
-adminRouter.post('/products/:id/variants', asyncHandler(products.addVariantAction));
-adminRouter.post('/products/:id/variants/:variantId', asyncHandler(products.updateVariantAction));
+adminRouter.post('/products/:id', adminOnly, asyncHandler(products.updateProductAction));
+adminRouter.post('/products/:id/variants', adminOnly, asyncHandler(products.addVariantAction));
+adminRouter.post('/products/:id/variants/:variantId', adminOnly, asyncHandler(products.updateVariantAction));
