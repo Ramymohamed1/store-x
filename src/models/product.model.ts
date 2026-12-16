@@ -1,0 +1,363 @@
+import { pool, type Tx } from '../db/pool.js';
+
+type Runner = Tx | typeof pool;
+
+export interface ProductSummary {
+  id: number;
+  categoryId: number;
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  shortAr: string;
+  shortEn: string;
+  imagePath: string;
+  categorySlug: string;
+  categoryNameAr: string;
+  categoryNameEn: string;
+  minPrice: number;
+  maxPrice: number;
+  totalStock: number;
+  isActive: boolean;
+  isFeatured: boolean;
+}
+
+export interface Variant {
+  id: number;
+  productId: number;
+  sku: string;
+  labelAr: string;
+  labelEn: string;
+  pricePiastres: number;
+  stockQty: number;
+  isActive: boolean;
+}
+
+export interface ProductDetail extends ProductSummary {
+  descriptionAr: string;
+  descriptionEn: string;
+  variants: Variant[];
+}
+
+export type ProductSort = 'newest' | 'price_asc' | 'price_desc';
+
+interface SummaryRow {
+  id: number;
+  category_id: number;
+  slug: string;
+  name_ar: string;
+  name_en: string;
+  short_ar: string;
+  short_en: string;
+  image_path: string;
+  category_slug: string;
+  category_name_ar: string;
+  category_name_en: string;
+  min_price: string | null;
+  max_price: string | null;
+  total_stock: string | null;
+  is_active: boolean;
+  is_featured: boolean;
+}
+
+interface VariantRow {
+  id: number;
+  product_id: number;
+  sku: string;
+  label_ar: string;
+  label_en: string;
+  price_piastres: number;
+  stock_qty: number;
+  is_active: boolean;
+}
+
+const mapSummary = (row: SummaryRow): ProductSummary => ({
+  id: row.id,
+  categoryId: row.category_id,
+  slug: row.slug,
+  nameAr: row.name_ar,
+  nameEn: row.name_en,
+  shortAr: row.short_ar,
+  shortEn: row.short_en,
+  imagePath: row.image_path,
+  categorySlug: row.category_slug,
+  categoryNameAr: row.category_name_ar,
+  categoryNameEn: row.category_name_en,
+  minPrice: Number(row.min_price ?? 0),
+  maxPrice: Number(row.max_price ?? 0),
+  totalStock: Number(row.total_stock ?? 0),
+  isActive: row.is_active,
+  isFeatured: row.is_featured,
+});
+
+export const mapVariant = (row: VariantRow): Variant => ({
+  id: row.id,
+  productId: row.product_id,
+  sku: row.sku,
+  labelAr: row.label_ar,
+  labelEn: row.label_en,
+  pricePiastres: row.price_piastres,
+  stockQty: row.stock_qty,
+  isActive: row.is_active,
+});
+
+const SUMMARY_COLUMNS = `
+  p.id, p.category_id, p.slug, p.name_ar, p.name_en, p.short_ar, p.short_en, p.image_path,
+  p.is_active, p.is_featured,
+  c.slug AS category_slug, c.name_ar AS category_name_ar, c.name_en AS category_name_en,
+  MIN(v.price_piastres) FILTER (WHERE v.is_active) AS min_price,
+  MAX(v.price_piastres) FILTER (WHERE v.is_active) AS max_price,
+  COALESCE(SUM(v.stock_qty) FILTER (WHERE v.is_active), 0) AS total_stock
+`;
+
+export interface ListProductsOptions {
+  categorySlug?: string;
+  search?: string;
+  sort?: ProductSort;
+  limit: number;
+  offset: number;
+  includeInactive?: boolean;
+}
+
+function orderBy(sort: ProductSort | undefined): string {
+  switch (sort) {
+    case 'price_asc':
+      return 'min_price ASC NULLS LAST, p.id DESC';
+    case 'price_desc':
+      return 'min_price DESC NULLS LAST, p.id DESC';
+    default:
+      return 'p.created_at DESC, p.id DESC';
+  }
+}
+
+export async function listProducts(
+  options: ListProductsOptions,
+  runner: Runner = pool,
+): Promise<{ items: ProductSummary[]; total: number }> {
+  const conditions: string[] = [];
+  const values: unknown[] = [];
+
+  if (!options.includeInactive) conditions.push('p.is_active');
+  if (options.categorySlug) {
+    values.push(options.categorySlug);
+    conditions.push(`c.slug = $${values.length}`);
+  }
+  if (options.search) {
+    values.push(`%${options.search}%`);
+    const i = values.length;
+    conditions.push(`(p.name_ar ILIKE $${i} OR p.name_en ILIKE $${i} OR p.short_ar ILIKE $${i} OR p.short_en ILIKE $${i})`);
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const countResult = await runner.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       ${where}`,
+    values,
+  );
+
+  values.push(options.limit, options.offset);
+  const { rows } = await runner.query<SummaryRow>(
+    `SELECT ${SUMMARY_COLUMNS}
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       LEFT JOIN product_variants v ON v.product_id = p.id
+       ${where}
+      GROUP BY p.id, c.slug, c.name_ar, c.name_en
+      ORDER BY ${orderBy(options.sort)}
+      LIMIT $${values.length - 1} OFFSET $${values.length}`,
+    values,
+  );
+
+  return { items: rows.map(mapSummary), total: Number(countResult.rows[0]?.count ?? 0) };
+}
+
+export async function listFeaturedProducts(limit = 4, runner: Runner = pool): Promise<ProductSummary[]> {
+  const { rows } = await runner.query<SummaryRow>(
+    `SELECT ${SUMMARY_COLUMNS}
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       LEFT JOIN product_variants v ON v.product_id = p.id
+      WHERE p.is_active AND p.is_featured
+      GROUP BY p.id, c.slug, c.name_ar, c.name_en
+      ORDER BY p.id
+      LIMIT $1`,
+    [limit],
+  );
+  return rows.map(mapSummary);
+}
+
+export async function findProductBySlug(slug: string, runner: Runner = pool): Promise<ProductDetail | null> {
+  const { rows } = await runner.query<SummaryRow & { description_ar: string; description_en: string }>(
+    `SELECT ${SUMMARY_COLUMNS}, p.description_ar, p.description_en
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       LEFT JOIN product_variants v ON v.product_id = p.id
+      WHERE p.slug = $1
+      GROUP BY p.id, c.slug, c.name_ar, c.name_en
+      LIMIT 1`,
+    [slug],
+  );
+
+  const row = rows[0];
+  if (!row) return null;
+
+  const variants = await listVariants(row.id, runner);
+  return {
+    ...mapSummary(row),
+    descriptionAr: row.description_ar,
+    descriptionEn: row.description_en,
+    variants,
+  };
+}
+
+export async function findProductById(id: number, runner: Runner = pool): Promise<ProductDetail | null> {
+  const { rows } = await runner.query<SummaryRow & { description_ar: string; description_en: string }>(
+    `SELECT ${SUMMARY_COLUMNS}, p.description_ar, p.description_en
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       LEFT JOIN product_variants v ON v.product_id = p.id
+      WHERE p.id = $1
+      GROUP BY p.id, c.slug, c.name_ar, c.name_en
+      LIMIT 1`,
+    [id],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    ...mapSummary(row),
+    descriptionAr: row.description_ar,
+    descriptionEn: row.description_en,
+    variants: await listVariants(row.id, runner),
+  };
+}
+
+export async function listVariants(productId: number, runner: Runner = pool): Promise<Variant[]> {
+  const { rows } = await runner.query<VariantRow>(
+    `SELECT id, product_id, sku, label_ar, label_en, price_piastres, stock_qty, is_active
+       FROM product_variants
+      WHERE product_id = $1
+      ORDER BY sort_order, id`,
+    [productId],
+  );
+  return rows.map(mapVariant);
+}
+
+/** Used by the cart: one variant, with the product it belongs to. */
+export async function findVariantForCart(variantId: number, runner: Runner = pool) {
+  const { rows } = await runner.query<
+    VariantRow & { product_slug: string; product_name_ar: string; product_name_en: string; image_path: string; product_active: boolean }
+  >(
+    `SELECT v.id, v.product_id, v.sku, v.label_ar, v.label_en, v.price_piastres, v.stock_qty, v.is_active,
+            p.slug AS product_slug, p.name_ar AS product_name_ar, p.name_en AS product_name_en,
+            p.image_path, p.is_active AS product_active
+       FROM product_variants v
+       JOIN products p ON p.id = v.product_id
+      WHERE v.id = $1`,
+    [variantId],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    variant: mapVariant(row),
+    product: {
+      slug: row.product_slug,
+      nameAr: row.product_name_ar,
+      nameEn: row.product_name_en,
+      imagePath: row.image_path,
+      isActive: row.product_active,
+    },
+  };
+}
+
+export interface ProductInput {
+  categoryId: number;
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  shortAr: string;
+  shortEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  imagePath: string;
+  isActive: boolean;
+  isFeatured: boolean;
+}
+
+export async function createProduct(input: ProductInput, runner: Runner = pool): Promise<number> {
+  const { rows } = await runner.query<{ id: number }>(
+    `INSERT INTO products
+       (category_id, slug, name_ar, name_en, short_ar, short_en, description_ar, description_en,
+        image_path, is_active, is_featured)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+     RETURNING id`,
+    [
+      input.categoryId, input.slug, input.nameAr, input.nameEn, input.shortAr, input.shortEn,
+      input.descriptionAr, input.descriptionEn, input.imagePath, input.isActive, input.isFeatured,
+    ],
+  );
+  return rows[0]!.id;
+}
+
+export async function updateProduct(id: number, input: ProductInput, runner: Runner = pool): Promise<void> {
+  await runner.query(
+    `UPDATE products
+        SET category_id = $2, slug = $3, name_ar = $4, name_en = $5, short_ar = $6, short_en = $7,
+            description_ar = $8, description_en = $9, image_path = $10, is_active = $11,
+            is_featured = $12, updated_at = now()
+      WHERE id = $1`,
+    [
+      id, input.categoryId, input.slug, input.nameAr, input.nameEn, input.shortAr, input.shortEn,
+      input.descriptionAr, input.descriptionEn, input.imagePath, input.isActive, input.isFeatured,
+    ],
+  );
+}
+
+export async function createVariant(
+  input: { productId: number; sku: string; labelAr: string; labelEn: string; pricePiastres: number; stockQty: number },
+  runner: Runner = pool,
+): Promise<number> {
+  const { rows } = await runner.query<{ id: number }>(
+    `INSERT INTO product_variants (product_id, sku, label_ar, label_en, price_piastres, stock_qty)
+     VALUES ($1,$2,$3,$4,$5,$6)
+     RETURNING id`,
+    [input.productId, input.sku, input.labelAr, input.labelEn, input.pricePiastres, input.stockQty],
+  );
+  return rows[0]!.id;
+}
+
+export async function updateVariant(
+  id: number,
+  input: { labelAr: string; labelEn: string; pricePiastres: number; stockQty: number; isActive: boolean },
+  runner: Runner = pool,
+): Promise<void> {
+  await runner.query(
+    `UPDATE product_variants
+        SET label_ar = $2, label_en = $3, price_piastres = $4, stock_qty = $5, is_active = $6
+      WHERE id = $1`,
+    [id, input.labelAr, input.labelEn, input.pricePiastres, input.stockQty, input.isActive],
+  );
+}
+
+export async function findVariantById(id: number, runner: Runner = pool): Promise<Variant | null> {
+  const { rows } = await runner.query<VariantRow>(
+    `SELECT id, product_id, sku, label_ar, label_en, price_piastres, stock_qty, is_active
+       FROM product_variants WHERE id = $1`,
+    [id],
+  );
+  return rows[0] ? mapVariant(rows[0]) : null;
+}
+
+export async function slugExists(slug: string, exceptId: number | null = null, runner: Runner = pool): Promise<boolean> {
+  const { rows } = await runner.query<{ id: number }>(
+    `SELECT id FROM products WHERE slug = $1 AND ($2::int IS NULL OR id <> $2::int) LIMIT 1`,
+    [slug, exceptId],
+  );
+  return rows.length > 0;
+}
+
+export async function skuExists(sku: string, runner: Runner = pool): Promise<boolean> {
+  const { rows } = await runner.query<{ id: number }>(`SELECT id FROM product_variants WHERE sku = $1 LIMIT 1`, [sku]);
+  return rows.length > 0;
+}
