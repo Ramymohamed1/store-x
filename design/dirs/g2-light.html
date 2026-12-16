@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Store X</title>
+<style>
+@font-face{font-family:Almarai;src:url("../../public/fonts/Almarai-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:Almarai;src:url("../../public/fonts/Almarai-ExtraBold.ttf") format("truetype");font-weight:800}
+:root{--wall:#f4f1ec;--ink:#16150f;--mute:#6f6a60;--line:#dcd6ca;--accent:#8a5a2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:Almarai,system-ui,sans-serif;font-size:15px;line-height:1.7}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(100% - 96px,1240px);margin-inline:auto}
+.top{display:flex;align-items:center;justify-content:space-between;padding:26px 48px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.top .mark{font-weight:800;font-size:15px;letter-spacing:.3em;color:var(--ink)}
+.top nav{display:flex;gap:26px}
+.drop{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;min-height:min(82vh,740px);padding-block:8px 30px;overflow:hidden}
+.drop__copy{padding-inline-start:8px}
+.eyebrow{margin:0 0 18px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.drop h1{margin:0;font-weight:800;font-size:clamp(44px,5.4vw,82px);line-height:1.08}
+.drop__lede{margin:22px 0 0;max-width:34ch;color:var(--mute);font-size:16px}
+.drop__price{margin:26px 0 0;font-weight:800;font-size:22px;color:var(--accent)}
+.drop__price span{font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-inline-start:12px}
+.btn{display:inline-block;margin-block-start:22px;padding:15px 30px;background:var(--ink);color:var(--wall);font-weight:800;font-size:13px;letter-spacing:.12em}
+.drop__media img{width:min(880px,118%);margin-block:-4% 0}
+.drop__note{margin:26px 0 0;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.cat{padding-block:56px;border-top:1px solid var(--line)}
+.cat__head{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:18px;margin-block-end:30px}
+.cat__idx{font-weight:800;font-size:11px;letter-spacing:.2em;color:var(--mute)}
+.cat__name{margin:0;font-weight:800;font-size:clamp(24px,2.4vw,34px);letter-spacing:-.01em}
+.cat__note{margin:2px 0 0;font-size:12px;color:var(--mute)}
+.quiet{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.item img{width:100%;display:block}
+.item__cap{margin:6px 0 0;font-size:13px}
+.item__price{display:block;margin-block-start:2px;font-weight:800;font-size:13px;color:var(--accent)}
+.facts{display:flex;justify-content:space-between;gap:18px;padding-block:26px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line)}
+footer{padding:10px 0 60px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
+</style></head>
+<body>
+  <div class="top"><span class="mark">STORE X</span>
+    <nav><span>إلكترونيات</span><span>أحذية</span><span>هدوم</span><span>المنتجات</span></nav>
+    <span>السلة ٠ · المفضلة ٠</span></div>
+  <div class="wrap">
+    <section class="drop">
+      <div class="drop__copy">
+        <p class="eyebrow">وصل حديثًا</p>
+        <h1>لوفر جلد<br>بيتلبس كل يوم</h1>
+        <p class="drop__lede">لوفر جلد بني من غير رباط، بيتلبس بسرعة وبيمشي مع بنطلون رسمي أو كاجوال. الوش مرن من أول لبسة مش محتاج فترة تليين طويلة. المقاسات ٤٠ لـ ٤٥.</p>
+        <p class="drop__price">١٬٢٩٠ ج.م<span>توصيل ٢ لـ ٤ أيام</span></p>
+        <a class="btn" href="#">ضيفه للسلة</a>
+        <p class="drop__note">كاش عند الاستلام · استبدال المقاس ١٤ يوم</p>
+      </div>
+      <div class="drop__media"><img src="../../public/img/cut/leather-loafers.png" alt="لوفر جلد"></div>
+    </section>
+
+    <section class="cat">
+      <div class="cat__head">
+        <span class="cat__idx">01</span>
+        <div>
+          <h2 class="cat__name">إلكترونيات</h2>
+          <p class="cat__note">سماعات وسبيكرات · 2 منتجات</p>
+        </div>
+        <a class="quiet" href="#">شوف القسم</a>
+      </div>
+      <div class="shelf">
+        <a class="item" href="#"><img src="../../public/img/cut/wireless-earbuds.png" alt="سماعات لاسلكية"><p class="item__cap">سماعات لاسلكية<span class="item__price">١٬١٩٩ ج.م</span></p></a>
+<a class="item" href="#"><img src="../../public/img/cut/portable-speaker.png" alt="سبيكر بلوتوث"><p class="item__cap">سبيكر بلوتوث<span class="item__price">١٬٤٥٠ ج.م</span></p></a>
+      </div>
+    </section>
+    <section class="cat">
+      <div class="cat__head">
+        <span class="cat__idx">02</span>
+        <div>
+          <h2 class="cat__name">أحذية</h2>
+          <p class="cat__note">جلد طبيعي ومقاسات ٤٠ لـ ٤٥ · 3 منتجات</p>
+        </div>
+        <a class="quiet" href="#">شوف القسم</a>
+      </div>
+      <div class="shelf">
+        <a class="item" href="#"><img src="../../public/img/cut/leather-loafers.png" alt="لوفر جلد"><p class="item__cap">لوفر جلد<span class="item__price">١٬٢٩٠ ج.م</span></p></a>
+<a class="item" href="#"><img src="../../public/img/cut/leather-sandals.png" alt="صندل جلد"><p class="item__cap">صندل جلد<span class="item__price">٣٨٥ ج.م</span></p></a>
+<a class="item" href="#"><img src="../../public/img/cut/leather-casual-shoes.png" alt="جزمة جلد كاجوال"><p class="item__cap">جزمة جلد كاجوال<span class="item__price">١٬١٥٠ ج.م</span></p></a>
+      </div>
+    </section>
+    <section class="cat">
+      <div class="cat__head">
+        <span class="cat__idx">03</span>
+        <div>
+          <h2 class="cat__name">هدوم</h2>
+          <p class="cat__note">قطن وجينز · 2 منتجات</p>
+        </div>
+        <a class="quiet" href="#">شوف القسم</a>
+      </div>
+      <div class="shelf">
+        <a class="item" href="#"><img src="../../public/img/cut/mens-cotton-tee.png" alt="تيشيرت قطن رجالي"><p class="item__cap">تيشيرت قطن رجالي<span class="item__price">٤٩٠ ج.م</span></p></a>
+<a class="item" href="#"><img src="../../public/img/cut/denim-jacket.png" alt="جاكيت جينز"><p class="item__cap">جاكيت جينز<span class="item__price">١٬٢٥٠ ج.م</span></p></a>
+      </div>
+    </section>
+    <div class="facts"><span>الدفع عند الاستلام</span><span>استبدال ١٤ يوم</span><span>٢ لـ ٤ أيام توصيل</span><span>٢٧ محافظة</span></div>
+    <footer><span>Store X · كتالوج ١٢</span><span>القاهرة · المنصورة</span></footer>
+  </div>
+</body></html>
