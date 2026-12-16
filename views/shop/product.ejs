@@ -189,13 +189,13 @@
       page is unchanged because the button does nothing on its own. %>
   <div class="veil" data-focus-close hidden></div>
   <img class="focusimg" data-focus-image alt="" hidden>
-  <div class="panel" id="focus-panel" role="dialog" aria-modal="true" aria-labelledby="focus-panel-name" tabindex="-1" data-focus-panel hidden>
-    <button class="panel__close" type="button" data-focus-close aria-label="<%= t('common.close') %>">×</button>
-    <h2 class="panel__name" id="focus-panel-name"><%= name %></h2>
-    <p class="panel__price" data-focus-price><%= initial ? formatMoneyShort(initial.pricePiastres) : formatMoneyShort(product.minPrice) %></p>
-    <p class="panel__desc"><%= shortOf(product) %></p>
+  <div class="focus-panel" id="focus-panel" role="dialog" aria-modal="true" aria-labelledby="focus-panel-name" tabindex="-1" data-focus-panel hidden>
+    <button class="focus-panel__close" type="button" data-focus-close aria-label="<%= t('common.close') %>">×</button>
+    <h2 class="focus-panel__name" id="focus-panel-name"><%= name %></h2>
+    <p class="focus-panel__price" data-focus-price><%= initial ? formatMoneyShort(initial.pricePiastres) : formatMoneyShort(product.minPrice) %></p>
+    <p class="focus-panel__desc"><%= shortOf(product) %></p>
     <% if (variants.length > 0) { %>
-      <p class="panel__label"><%= t('product.variants') %></p>
+      <p class="focus-panel__label"><%= t('product.variants') %></p>
       <div class="chips">
         <% variants.forEach(function (variant) { %>
           <button class="chip" type="button" data-focus-variant="<%= variant.id %>" aria-pressed="<%= initial && variant.id === initial.id ? 'true' : 'false' %>" <%= variant.stockQty === 0 ? 'disabled' : '' %>><%= labelOf(variant) %></button>
@@ -203,7 +203,7 @@
       </div>
       <button class="btn" type="submit" form="pdp-buy"><%= t('common.addToCart') %></button>
     <% } %>
-    <p class="panel__note"><%= t('product.shipNote') %></p>
+    <p class="focus-panel__note"><%= t('product.shipNote') %></p>
   </div>
 
 <%- include('../partials/foot') %>
