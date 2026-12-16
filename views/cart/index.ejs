@@ -1,74 +1,73 @@
 <%- include('../partials/head', { title: t('cart.title') }) %>
 
-<h1 class="page-title"><%= t('cart.title') %></h1>
+<div class="page cart">
+  <h1 class="display-2 cart__title"><%= t('cart.title') %></h1>
 
-<% if (problems && problems.length) { %>
-  <div class="flash flash-error">
-    <p><strong><%= t('flash.stockIssue') %></strong></p>
-    <ul class="problem-list">
-      <% problems.forEach(function (problem) { %>
-        <li>
-          <%= lang === 'ar' ? problem.nameAr : problem.nameEn %> —
-          <% if (problem.reason === 'unavailable') { %>
-            <%= t('common.outOfStock') %>
-          <% } else { %>
-            <%= t('common.stockLeft', { count: problem.available }) %>
-          <% } %>
-        </li>
-      <% }) %>
-    </ul>
-  </div>
-<% } %>
-
-<% if (cart.items.length === 0) { %>
-  <div class="empty-state">
-    <h2><%= t('cart.empty') %></h2>
-    <p><%= t('cart.emptyBody') %></p>
-    <a class="btn btn-primary" href="/"><%= t('common.continueShopping') %></a>
-  </div>
-<% } else { %>
-  <div class="cart-layout">
-    <div class="cart-lines">
-      <% cart.items.forEach(function (item) { %>
-        <div class="cart-line">
-          <img src="<%= item.imagePath %>" alt="" width="120" height="90" loading="lazy">
-          <div class="cart-line-body">
-            <a class="cart-line-name" href="/p/<%= item.productSlug %>"><%= lang === 'ar' ? item.productNameAr : item.productNameEn %></a>
-            <p class="muted"><%= lang === 'ar' ? item.variantLabelAr : item.variantLabelEn %></p>
-            <p class="muted"><%= formatMoneyShort(item.unitPricePiastres) %></p>
-            <% if (!item.isPurchasable) { %>
-              <p class="text-danger"><%= t('common.outOfStock') %></p>
-            <% } %>
-          </div>
-
-          <form class="cart-qty" action="/cart/items/<%= item.id %>/qty" method="post">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <label class="sr-only" for="qty-<%= item.id %>"><%= t('common.qty') %></label>
-            <input id="qty-<%= item.id %>" type="number" name="qty" value="<%= item.qty %>" min="1" max="<%= Math.min(item.stockQty || 1, 10) %>">
-            <button class="btn btn-ghost btn-sm" type="submit"><%= t('common.update') %></button>
-          </form>
-
-          <div class="cart-line-total"><%= formatMoneyShort(item.lineTotalPiastres) %></div>
-
-          <form action="/cart/items/<%= item.id %>/remove" method="post">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <button class="link-danger" type="submit"><%= t('cart.remove') %></button>
-          </form>
-        </div>
-      <% }) %>
+  <% if (cart.items.length === 0) { %>
+    <div class="cart__empty">
+      <h2 class="display-3"><%= t('cart.empty') %></h2>
+      <p class="lede"><%= t('cart.emptyBody') %></p>
+      <a class="btn" href="/"><%= t('common.continueShopping') %></a>
     </div>
+  <% } else { %>
+    <div class="cart__grid">
+      <ol class="cart__lines">
+        <% cart.items.forEach(function (item) { %>
+          <li class="cart__line">
+            <a class="cart__thumb" href="/p/<%= item.productSlug %>">
+              <img src="<%= item.imagePath %>" alt="" width="120" height="90" loading="lazy">
+            </a>
 
-    <aside class="cart-summary">
-      <h2><%= t('cart.summary') %></h2>
-      <dl>
-        <div><dt><%= t('common.subtotal') %></dt><dd><%= formatMoney(cart.totals.subtotalPiastres) %></dd></div>
-        <div><dt><%= t('common.shipping') %></dt><dd class="muted"><%= t('product.shipNote') %></dd></div>
-      </dl>
-      <p class="hint"><%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>
-      <a class="btn btn-primary btn-block" href="/checkout"><%= t('cart.checkout') %></a>
-      <a class="btn btn-ghost btn-block" href="/"><%= t('common.continueShopping') %></a>
-    </aside>
-  </div>
-<% } %>
+            <div class="cart__body">
+              <a class="cart__name" href="/p/<%= item.productSlug %>"><%= itemNameOf(item) %></a>
+              <p class="cart__meta"><%= itemVariantOf(item) %></p>
+              <p class="cart__meta"><%= formatMoneyShort(item.unitPricePiastres) %></p>
+              <% if (!item.isPurchasable) { %>
+                <p class="badge badge--danger"><%= t('common.outOfStock') %></p>
+              <% } %>
+            </div>
+
+            <%# The same stepper the product page uses, so the two pages agree on
+                how a quantity is changed. %>
+            <form class="cart__qty" action="/cart/items/<%= item.id %>/qty" method="post" data-qty-stepper>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <label class="visually-hidden" for="qty-<%= item.id %>"><%= t('common.qty') %></label>
+              <div class="qty">
+                <button class="qty__btn" type="button" data-step="-1" aria-label="−">−</button>
+                <input class="qty__input" id="qty-<%= item.id %>" type="number" name="qty" value="<%= item.qty %>" min="1" max="<%= Math.min(item.stockQty || 1, 10) %>" data-qty-input>
+                <button class="qty__btn" type="button" data-step="1" aria-label="+">+</button>
+              </div>
+              <button class="btn-ghost cart__update" type="submit"><%= t('common.update') %></button>
+            </form>
+
+            <p class="cart__total price"><%= formatMoneyShort(item.lineTotalPiastres) %></p>
+
+            <form class="cart__remove" action="/cart/items/<%= item.id %>/remove" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="link-danger" type="submit"><%= t('cart.remove') %></button>
+            </form>
+          </li>
+        <% }) %>
+      </ol>
+
+      <aside class="cart__summary">
+        <h2 class="cart__summary-title"><%= t('cart.summary') %></h2>
+        <dl class="cart__totals">
+          <div>
+            <dt><%= t('common.subtotal') %></dt>
+            <dd><%= formatMoney(cart.totals.subtotalPiastres) %></dd>
+          </div>
+          <div>
+            <dt><%= t('common.shipping') %></dt>
+            <dd class="cart__note"><%= t('product.shipNote') %></dd>
+          </div>
+        </dl>
+        <p class="hint"><%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>
+        <a class="btn cart__checkout" href="/checkout"><%= t('cart.checkout') %></a>
+        <a class="btn-ghost cart__continue" href="/"><%= t('common.continueShopping') %></a>
+      </aside>
+    </div>
+  <% } %>
+</div>
 
 <%- include('../partials/foot') %>

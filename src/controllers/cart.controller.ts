@@ -9,7 +9,6 @@ export async function showCart(req: Request, res: Response): Promise<void> {
   res.render('cart/index', {
     title: res.locals.t('cart.title'),
     cart,
-    problems: [],
   });
 }
 
