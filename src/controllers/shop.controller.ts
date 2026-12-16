@@ -6,6 +6,7 @@ import {
   listProducts,
   listProductsByIds,
   type ProductSort,
+  type ProductSummary,
 } from '../models/product.model.js';
 import { findGovernorateById, listGovernorates } from '../models/governorate.model.js';
 import { getOrCreateCart, listCartItems } from '../models/cart.model.js';
@@ -51,24 +52,29 @@ async function cached<T>(key: string, ttlSeconds: number, load: () => Promise<T>
 export async function home(req: Request, res: Response): Promise<void> {
   // Five minutes: the rows are the same for every visitor and only move when
   // someone places an order or an admin edits the catalogue.
-  const { categories, bestSellers, newIn } = await cached(await catalogKey('home'), 300, async () => {
-    const [categories, bestSellerIds, newest] = await Promise.all([
-      listCategories(),
-      listBestSellers(4),
-      listProducts({ sort: 'newest', limit: 8, offset: 0 }),
-    ]);
-    const bestSellers = await listProductsByIds(bestSellerIds);
-    const shown = new Set(bestSellers.map((product) => product.id));
-    // A product that just sold well is also new; it appears once, in the row above.
-    return { categories, bestSellers, newIn: newest.items.filter((product) => !shown.has(product.id)).slice(0, 4) };
+  const { drop, sections } = await cached(await catalogKey('home'), 300, async () => {
+    const categories = await listCategories();
+
+    // One shelf per category, in the shop's own order, four products each. A
+    // category with nothing active in it is skipped rather than rendered empty.
+    const sections: Array<{ category: (typeof categories)[number]; products: ProductSummary[] }> = [];
+    for (const category of categories) {
+      const { items } = await listProducts({ categorySlug: category.slug, sort: 'newest', limit: 4, offset: 0 });
+      if (items.length > 0) sections.push({ category, products: items });
+    }
+
+    // The drop is the newest thing in the shop: the one product the page leads with.
+    const newest = await listProducts({ sort: 'newest', limit: 1, offset: 0 });
+    const drop = newest.items[0] ?? sections[0]?.products[0] ?? null;
+
+    return { drop, sections };
   });
 
   res.render('shop/home', {
-    title: res.locals.t('nav.home'),
-    categories,
-    bestSellers,
-    newIn,
-    ratings: await ratingSummaries([...bestSellers, ...newIn].map((product) => product.id)),
+    title: null,
+    drop,
+    sections,
+    ratings: await ratingSummaries(sections.flatMap((section) => section.products.map((product) => product.id))),
   });
 }
 

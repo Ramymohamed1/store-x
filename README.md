@@ -10,7 +10,9 @@ Features: category browsing, search, product pages with variants, a database-bac
 
 ## State of the design
 
-The storefront and admin templates still use the original cream-and-navy stylesheet in `public/css/app.css`. A token layer with three themes is being built in `public/css/store.css`; it is not wired into the templates yet, so treat it as work in progress rather than part of the shop.
+The storefront is being ported, page by page, to the light theme in `public/css/store.css` (`[data-theme="market"]`): the palette, the header, the footer, the product card and the home page are done. The rest of the storefront keeps its layout and picks up the new palette from the same tokens, which is the point of the token layer.
+
+The admin panel is deliberately **not** ported: every template under `views/admin/` still links `public/css/app.css` and is untouched by this work. Porting it is a separate round.
 
 ## Customer accounts
 

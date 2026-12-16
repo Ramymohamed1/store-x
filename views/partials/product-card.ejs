@@ -41,7 +41,7 @@
     <% if (summary && summary.count > 0) { %>
       <p class="card__rating">
         <span class="stars" aria-hidden="true"><%= '★'.repeat(Math.round(summary.average)) %><%= '☆'.repeat(5 - Math.round(summary.average)) %></span>
-        <span class="hint"><%= summary.average.toFixed(1) %> · <%= summary.count %></span>
+        <span class="hint" dir="ltr"><%= summary.average.toFixed(1) %> · <%= summary.count %></span>
       </p>
     <% } %>
     <div class="card__foot">
