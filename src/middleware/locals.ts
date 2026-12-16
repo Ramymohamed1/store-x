@@ -58,7 +58,8 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   // Themes are a cookie so the choice survives a new session and a language
   // switch. The default is the theme the shop ships with.
   const themeCookie = readCookie(req, 'theme');
-  res.locals.theme = themeCookie === 'paper' || themeCookie === 'studio' || themeCookie === 'ink' ? themeCookie : 'ink';
+  res.locals.theme =
+    themeCookie === 'paper' || themeCookie === 'studio' || themeCookie === 'ink' ? themeCookie : 'market';
 
   try {
     res.locals.wishlistIds = await wishlistProductIds(

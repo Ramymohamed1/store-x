@@ -127,6 +127,7 @@ const dict: Record<string, Entry> = {
   'home.categories': { ar: 'أقسام Store X', en: 'Shop by category' },
   'home.bestSellers': { ar: 'الأكثر مبيعًا', en: 'Best sellers' },
   'home.newIn': { ar: 'وصل حديثًا', en: 'New in' },
+  'home.goToSection': { ar: 'اذهب للقسم', en: 'Go to section' },
   'home.whyTitle': { ar: 'لماذا تشتري من Store X', en: 'Why buy from Store X' },
   'home.whyCodTitle': { ar: 'الدفع عند الاستلام', en: 'Cash on delivery' },
   'home.whyCodBody': {
