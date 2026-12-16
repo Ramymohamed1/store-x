@@ -33,3 +33,8 @@ export async function upsertAdmin(
     [input.email, input.name, input.passwordHash],
   );
 }
+
+/** Replace a stored hash after a successful sign-in with a newer scheme. */
+export async function rehashAdminPassword(id: number, passwordHash: string): Promise<void> {
+  await pool.query(`UPDATE admin_users SET password_hash = $2 WHERE id = $1`, [id, passwordHash]);
+}
