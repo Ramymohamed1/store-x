@@ -82,6 +82,16 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
     lang === 'ar' ? row.variantLabelAr : row.variantLabelEn;
   res.locals.categoryNameOf = (row: { categoryNameAr: string; categoryNameEn: string }) =>
     lang === 'ar' ? row.categoryNameAr : row.categoryNameEn;
+  /* The identity screen writes the shop's name with its last word in the accent
+     colour. Where that word starts is a fact about the name, not about the
+     markup, so it is split here and the template only places the two parts. */
+  res.locals.brandMark = () => {
+    const name = t('brand.name');
+    const lastSpace = name.lastIndexOf(' ');
+    return lastSpace === -1
+      ? { lead: name, tail: '' }
+      : { lead: name.slice(0, lastSpace + 1), tail: name.slice(lastSpace + 1) };
+  };
   res.locals.formatDate = (date: Date | string) => dateFormatters[lang].format(new Date(date));
   res.locals.cutImages = cutSlugs;
   res.locals.freeShippingThreshold = formatEGPCompact(FREE_SHIPPING_THRESHOLD_PIASTRES, lang);
