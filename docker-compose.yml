@@ -1,0 +1,23 @@
+# Local Postgres for development. The app itself is not containerised on purpose:
+# running it with `npm run dev` on the host keeps the edit-reload loop fast.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: store-x-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: storex
+      POSTGRES_PASSWORD: storex
+      POSTGRES_DB: storex
+    ports:
+      - "5432:5432"
+    volumes:
+      - store-x-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U storex -d storex"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  store-x-pgdata:
