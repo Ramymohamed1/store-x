@@ -12,7 +12,7 @@ import { findGovernorateById, listGovernorates } from '../models/governorate.mod
 import { getOrCreateCart, listCartItems } from '../models/cart.model.js';
 import { computeTotals } from '../services/pricing.service.js';
 import { buildPagination, parsePage } from '../lib/pagination.js';
-import { PRODUCTS_PER_PAGE } from '../config/constants.js';
+import { LEAD_PRODUCT_SLUG, PRODUCTS_PER_PAGE } from '../config/constants.js';
 import { notFound } from '../lib/http-error.js';
 import { cache, catalogKey } from '../lib/cache.js';
 import { logger } from '../lib/logger.js';
@@ -66,7 +66,10 @@ export async function home(req: Request, res: Response): Promise<void> {
   // Five minutes: the rows are the same for every visitor and only move when
   // someone places an order or an admin edits the catalogue.
   const { drop, sections } = await cached<HomePayload>(
-    await catalogKey('home'),
+    // The lead is part of the key: point LEAD_PRODUCT_SLUG at another product
+    // and the next request builds a fresh payload instead of serving the old
+    // lead out of the cache.
+    await catalogKey(`home:${LEAD_PRODUCT_SLUG}`),
     300,
     async () => {
       const categories = await listCategories();
@@ -79,9 +82,13 @@ export async function home(req: Request, res: Response): Promise<void> {
         if (items.length > 0) sections.push({ category, products: items });
       }
 
-      // The drop is the newest thing in the shop: the one product the page leads with.
-      const newest = await listProducts({ sort: 'newest', limit: 1, offset: 0 });
-      const drop = newest.items[0] ?? sections[0]?.products[0] ?? null;
+      // The drop is the product the page leads with. The slug lives in the
+      // constants, so changing the lead is a one-line change there and nothing
+      // in the view or the stylesheet has to know which product it is. If that
+      // product is gone, the newest one leads rather than the page breaking.
+      const lead = await findProductBySlug(LEAD_PRODUCT_SLUG);
+      const newest = lead ? null : await listProducts({ sort: 'newest', limit: 1, offset: 0 });
+      const drop = lead ?? newest?.items[0] ?? sections[0]?.products[0] ?? null;
 
       return { drop, sections };
     },

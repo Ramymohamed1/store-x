@@ -18,3 +18,12 @@ export const ADMIN_ORDERS_PER_PAGE = 20;
 
 export const CURRENCY_AR = 'ج.م';
 export const CURRENCY_EN = 'EGP';
+
+/**
+ * The product the home page leads with, by slug. It is the first thing that
+ * arrives when the identity screen opens, so it has to be something the shop
+ * has a clean cut-out for; a product without one still leads, but it leads with
+ * its photograph. Changing this line is the whole job of changing the lead: no
+ * template or stylesheet knows the name.
+ */
+export const LEAD_PRODUCT_SLUG = 'denim-jacket';

@@ -310,6 +310,42 @@
   }
 
 
+  /* ---------- the identity screen opens, and the shop arrives behind it ---------- */
+  var shop = document.getElementById('shop');
+  var opener = document.querySelector('[data-open-shop]');
+  if (shop && opener) {
+    var stage = document.documentElement;
+    var opened = false;
+
+    var openShop = function (scroll) {
+      if (!opened) {
+        opened = true;
+        stage.setAttribute('data-stage', 'open');
+      }
+      if (scroll) {
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        shop.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+      }
+    };
+
+    opener.addEventListener('click', function (event) {
+      /* The link still points at #shop, so with this script blocked the jump
+         happens by itself. With it, the shop is revealed first. */
+      event.preventDefault();
+      openShop(true);
+    });
+
+    /* A scroll is the same request as the button: the first one reveals. */
+    var onScroll = function () {
+      if (opened) return;
+      if (window.scrollY > 24) {
+        openShop(false);
+        window.removeEventListener('scroll', onScroll);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
   /* ---------- confirmations: the toast says its piece and goes ---------- */
   var toastStack = document.querySelector('[data-toasts]');
   if (toastStack) {
