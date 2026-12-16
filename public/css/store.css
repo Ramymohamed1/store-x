@@ -519,6 +519,12 @@ h4 {
   border-color: var(--text-muted);
 }
 
+/* An element with [hidden] is hidden. A component that sets its own display -
+   .field is a grid - would otherwise win over the browser's default. */
+[hidden] {
+  display: none !important;
+}
+
 /* ---------------------------------------------------------------- forms */
 
 .field {
@@ -2016,6 +2022,10 @@ html.still .reveal {
 /* ---- checkout: a form on one side, the same summary as the cart ---------- */
 /* .panel is the shop's card: the checkout sections and the admin's both wear
    it. The close-up's own dialog is .focus-panel for exactly this reason. */
+[data-theme="market"] .checkout {
+  padding-block: var(--space-6) var(--space-7);
+}
+
 [data-theme="market"] .checkout .panel {
   padding: var(--space-5);
   margin-block-end: var(--space-4);
