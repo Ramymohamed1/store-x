@@ -1,0 +1,65 @@
+import type { NextFunction, Request, Response } from 'express';
+import { createTranslator, dirOf, isLang, type Lang } from '../lib/i18n.js';
+import { formatEGP, formatEGPCompact } from '../lib/money.js';
+import { countItemsForSession } from '../models/cart.model.js';
+import { logger } from '../lib/logger.js';
+import { FREE_SHIPPING_THRESHOLD_PIASTRES } from '../config/constants.js';
+
+const dateFormatters: Record<Lang, Intl.DateTimeFormat> = {
+  // latn digits on purpose: prices and dates should read the same way across the
+  // whole page, and mixed digit systems look like a bug.
+  ar: new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }),
+  en: new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }),
+};
+
+function readCookie(req: Request, name: string): string | undefined {
+  const header = req.headers.cookie;
+  if (!header) return undefined;
+  for (const part of header.split(';')) {
+    const [key, ...rest] = part.trim().split('=');
+    if (key === name) return decodeURIComponent(rest.join('='));
+  }
+  return undefined;
+}
+
+/**
+ * Language lives in the session for the current visit and in a cookie so it
+ * outlives a logout or a new session. Session first, then cookie, then Arabic.
+ */
+export function resolveLang(req: Request): Lang {
+  if (isLang(req.session.lang)) return req.session.lang;
+  const fromCookie = readCookie(req, 'lang');
+  return isLang(fromCookie) ? fromCookie : 'ar';
+}
+
+/**
+ * Everything every view needs: language, direction, translator, money formatting,
+ * the cart badge. Mounted once, after the session.
+ */
+export async function attachLocals(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const lang = resolveLang(req);
+  const t = createTranslator(lang);
+
+  res.locals.lang = lang;
+  res.locals.dir = dirOf(lang);
+  res.locals.t = t;
+  res.locals.currentPath = req.path;
+  res.locals.searchQuery = typeof req.query.q === 'string' ? req.query.q : '';
+  res.locals.formatMoney = (piastres: number) => formatEGP(piastres, lang);
+  res.locals.formatMoneyShort = (piastres: number) => formatEGPCompact(piastres, lang);
+  res.locals.formatDate = (date: Date | string) => dateFormatters[lang].format(new Date(date));
+  res.locals.freeShippingThreshold = formatEGPCompact(FREE_SHIPPING_THRESHOLD_PIASTRES, lang);
+  res.locals.adminUser = req.session.admin ?? null;
+  res.locals.otherLang = lang === 'ar' ? 'en' : 'ar';
+  res.locals.currentUrl = req.originalUrl;
+
+  try {
+    res.locals.cartCount = await countItemsForSession(req.sessionID);
+  } catch (error) {
+    // A cart badge is not worth failing a page render over.
+    logger.warn('could not read cart count', error);
+    res.locals.cartCount = 0;
+  }
+
+  next();
+}
