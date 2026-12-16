@@ -60,6 +60,7 @@ const dict: Record<string, Entry> = {
 
   'nav.wishlist': { ar: 'المفضلة', en: 'Wish list' },
   'nav.account': { ar: 'حسابي', en: 'My account' },
+  'nav.menu': { ar: 'القائمة', en: 'Menu' },
 
   'wishlist.title': { ar: 'قائمة المفضلة', en: 'Wish list' },
   'wishlist.intro': { ar: 'ما حفظته لوقت لاحق. لا يتم حجز أي شيء، ويُعاد التحقق من المخزون عند نقله إلى السلة.', en: 'What you saved for later. Nothing is reserved, and stock is checked again when you move it.' },

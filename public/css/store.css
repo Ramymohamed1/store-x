@@ -1608,3 +1608,133 @@ html.still .reveal {
   outline: var(--border) solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ---------------------------------------------------------------- small screens */
+
+/* The header used to be one fixed row at every width, so at 390px the category
+   links and the counters fought over the same space and the words wrapped. Below
+   900px the categories, order tracking, wish list and language move into this
+   panel, and what stays in the row is logo, search, account and cart. */
+.nav-menu {
+  display: none;
+}
+
+.nav-menu__toggle {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-1);
+  color: var(--text);
+  font-size: var(--text-md);
+  line-height: 1;
+  cursor: pointer;
+  list-style: none;
+}
+
+.nav-menu__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.nav-menu__toggle:hover,
+.nav-menu[open] .nav-menu__toggle {
+  background: var(--surface-raised);
+}
+
+.nav-menu__panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-start: var(--space-3);
+  z-index: 60;
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 13rem;
+  padding: var(--space-2);
+  background: var(--surface-raised);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-2);
+}
+
+.nav-menu__panel a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-1);
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.nav-menu__panel a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.nav-menu__panel b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 899px) {
+  .nav {
+    grid-template-columns: auto auto 1fr;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .nav-menu {
+    display: block;
+    position: relative;
+  }
+
+  .nav-links,
+  .nav-end .nav-wishlist,
+  .nav-end .nav-lang {
+    display: none;
+  }
+
+  /* The logo and the search box are controls too: keep them finger-sized while
+     the row gets narrower. */
+  .nav-name {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
+  .search__input {
+    min-block-size: 40px;
+  }
+
+  .nav-end {
+    min-inline-size: 0;
+    gap: var(--space-2);
+  }
+
+  .search {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .search__input {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .nav-count {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
+  .nav-account__name {
+    display: inline-block;
+    max-inline-size: 5.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+}
