@@ -6,6 +6,7 @@
   <title><%= title ? title + ' · ' + t('brand.name') : t('brand.name') + ' · ' + t('brand.tagline') %></title>
   <meta name="description" content="<%= t('brand.tagline') %>">
   <link rel="stylesheet" href="/css/store.css">
+  <% if (typeof preloadImage !== 'undefined' && preloadImage) { %><link rel="preload" as="image" href="<%= preloadImage %>"><% } %>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
 <body>
