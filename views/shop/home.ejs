@@ -1,17 +1,24 @@
 <%- include('../partials/head', { title: title }) %>
 
-<%# The first screen is the shop itself: its colour, its name, one line about
-    what it sells and one way in. No product, nothing else. The rain behind it
-    is three dot fields moved by the compositor; the text and the button never
-    move and are there from the first frame. %>
-<section class="mast">
-  <div class="mast__rain" aria-hidden="true">
-    <span></span><span></span><span></span>
+<%# The identity screen: the shop's name, what it sells, one way in, and three
+    products from three categories arriving on it - jacket in the middle, buds
+    upper right, loafers lower left. The three are named in the constants, not
+    here, so changing them is a one-line job and never a redesign. %>
+<section class="hero">
+  <div class="hero__dots" data-hero-dots aria-hidden="true"></div>
+
+  <h1 class="hero__mark"><%= t('brand.name') %></h1>
+
+  <div class="hero__stage">
+    <% identity.forEach(function (entry, index) { %>
+      <% var src = cutImages.has(entry.product.slug) ? '/img/cut/' + entry.product.slug + '.png' : entry.product.imagePath; %>
+      <img class="hero__item hero__item--<%= entry.place %>" src="<%= src %>" alt="<%= nameOf(entry.product) %>" width="600" height="600" <%= index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
+    <% }) %>
   </div>
-  <div class="mast__inner">
-    <p class="mast__mark"><%= t('brand.name') %></p>
-    <p class="mast__line"><%= t('brand.position') %></p>
-    <a class="mast__cta" href="#shop" data-open-shop><%= t('home.shopNow') %></a>
+
+  <div class="hero__copy">
+    <p class="hero__line"><%= t('brand.position') %></p>
+    <a class="hero__cta" href="#shop" data-open-shop><%= t('home.shopNow') %></a>
   </div>
 </section>
 

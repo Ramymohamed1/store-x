@@ -12,7 +12,7 @@ import { findGovernorateById, listGovernorates } from '../models/governorate.mod
 import { getOrCreateCart, listCartItems } from '../models/cart.model.js';
 import { computeTotals } from '../services/pricing.service.js';
 import { buildPagination, parsePage } from '../lib/pagination.js';
-import { LEAD_PRODUCT_SLUG, PRODUCTS_PER_PAGE } from '../config/constants.js';
+import { IDENTITY_PRODUCTS, LEAD_PRODUCT_SLUG, PRODUCTS_PER_PAGE } from '../config/constants.js';
 import { notFound } from '../lib/http-error.js';
 import { cache, catalogKey } from '../lib/cache.js';
 import { logger } from '../lib/logger.js';
@@ -60,12 +60,13 @@ async function cached<T>(
 }
 
 type HomeSection = { category: Awaited<ReturnType<typeof listCategories>>[number]; products: ProductSummary[] };
-type HomePayload = { drop: ProductSummary | null; sections: HomeSection[] };
+type IdentityProduct = { product: ProductSummary; place: string };
+type HomePayload = { drop: ProductSummary | null; identity: IdentityProduct[]; sections: HomeSection[] };
 
 export async function home(req: Request, res: Response): Promise<void> {
   // Five minutes: the rows are the same for every visitor and only move when
   // someone places an order or an admin edits the catalogue.
-  const { drop, sections } = await cached<HomePayload>(
+  const { drop, identity, sections } = await cached<HomePayload>(
     // The lead is part of the key: point LEAD_PRODUCT_SLUG at another product
     // and the next request builds a fresh payload instead of serving the old
     // lead out of the cache.
@@ -86,20 +87,30 @@ export async function home(req: Request, res: Response): Promise<void> {
       // constants, so changing the lead is a one-line change there and nothing
       // in the view or the stylesheet has to know which product it is. If that
       // product is gone, the newest one leads rather than the page breaking.
-      const lead = await findProductBySlug(LEAD_PRODUCT_SLUG);
-      const newest = lead ? null : await listProducts({ sort: 'newest', limit: 1, offset: 0 });
-      const drop = lead ?? newest?.items[0] ?? sections[0]?.products[0] ?? null;
+      // The identity screen shows three products from three categories, in the
+      // order and places the constants give them. A product that has gone is
+      // skipped rather than leaving a hole, and the page still leads with the
+      // first one that resolved.
+      const identity: IdentityProduct[] = [];
+      for (const entry of IDENTITY_PRODUCTS) {
+        const product = await findProductBySlug(entry.slug);
+        if (product) identity.push({ product, place: entry.place });
+      }
 
-      return { drop, sections };
+      const newest = identity.length > 0 ? null : await listProducts({ sort: 'newest', limit: 1, offset: 0 });
+      const drop = identity[0]?.product ?? newest?.items[0] ?? sections[0]?.products[0] ?? null;
+
+      return { drop, identity, sections };
     },
     // This payload gained its shelves in the same deploy as this check: an entry
     // cached by the previous code has no sections and must not be rendered.
-    (hit) => Array.isArray((hit as Partial<HomePayload> | null)?.sections),
+    (hit) => Array.isArray((hit as Partial<HomePayload> | null)?.sections) && Array.isArray((hit as Partial<HomePayload> | null)?.identity),
   );
 
   res.render('shop/home', {
     title: res.locals.t('nav.home'),
     drop,
+    identity,
     sections,
     ratings: await ratingSummaries(sections.flatMap((section) => section.products.map((product) => product.id))),
   });

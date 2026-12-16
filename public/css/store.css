@@ -1801,6 +1801,12 @@ html.still .reveal {
      line and the bar, the buttons, the links and the close-up rule all move. */
   --c-masthead: #2a5f96;
   --c-on-masthead: #f7f5f1;
+  /* The identity screen's own ground: darker than the shop's wall, because the
+     products are lit and the page behind them should not compete. */
+  --hero-ground: radial-gradient(115% 75% at 50% 16%, #150f1f 0%, #08070d 58%, #050408 100%);
+  --hero-ink: #f6f2ff;
+  --hero-void: #07060b;
+  --hero-dot: #8b5cf6;
   --c-action: var(--c-masthead);
   --c-action-hover: color-mix(in srgb, var(--c-masthead) 84%, #000);
   /* the price brown: ink was losing the price against the headings */
@@ -2360,114 +2366,179 @@ html.still .reveal {
   }
 }
 
-/* ---- home: the identity band, the product crossing into the light ground -- */
-.mast {
+/* ---- home: the identity screen, then the shop arriving behind it ---------- */
+.hero {
   position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  /* The first screen is the shop, and the bar above it is part of that screen,
-     so the band takes what is left of the viewport rather than a fixed height. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* the first screen is the shop: the bar's height comes off the viewport */
   min-block-size: calc(100svh - var(--nav-h));
-  background: var(--masthead);
-  color: var(--on-masthead);
-  text-align: center;
-  padding-block: var(--space-7);
+  padding-block: clamp(18px, 3.4vh, 44px) 24px;
+  overflow: hidden;
+  background: var(--hero-ground);
+  color: var(--hero-ink);
+  isolation: isolate;
 }
 
-/* The rain. Three dot fields at three densities, all falling at the same speed,
-   so it reads as depth rather than as a grid. Transform only: the compositor
-   does the work and nothing on the page repaints while it falls. */
-.mast__rain {
+/* The field behind everything: dots that drift on their own paths. They are
+   decoration, so the script builds them and they never appear in the markup;
+   with the script off the screen is simply a dark ground with the shop on it. */
+.hero__dots {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  z-index: 1;
   pointer-events: none;
 }
 
-.mast__rain span {
+.hero__dots i {
   position: absolute;
-  inset: -25% 0;
   display: block;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--on-masthead) 55%, transparent) 1px, transparent 1.6px);
-  will-change: transform;
+  border-radius: 50%;
+  background: var(--hero-dot);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--hero-dot) 95%, transparent), 0 0 2px #c4b5fd;
+  animation-name: drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
 }
 
-.mast__rain span:nth-child(1) {
-  background-size: 30px 30px;
-  opacity: 0.55;
-  animation: rain-a 450ms linear infinite;
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0); }
+  30% { transform: translate3d(var(--dx), calc(var(--dy) * -0.7), 0); }
+  65% { transform: translate3d(calc(var(--dx) * -0.7), var(--dy), 0); }
+  100% { transform: translate3d(calc(var(--dx) * 0.6), calc(var(--dy) * 0.4), 0); }
 }
 
-.mast__rain span:nth-child(2) {
-  background-size: 46px 46px;
-  opacity: 0.35;
-  animation: rain-b 690ms linear infinite;
-}
-
-.mast__rain span:nth-child(3) {
-  background-size: 64px 64px;
-  opacity: 0.22;
-  animation: rain-c 960ms linear infinite;
-}
-
-/* Each field travels exactly one of its own tiles, so the loop is seamless;
-   the three durations keep the speed identical at every density. */
-@keyframes rain-a {
-  from { transform: translate3d(0, -30px, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-@keyframes rain-b {
-  from { transform: translate3d(0, -46px, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-@keyframes rain-c {
-  from { transform: translate3d(0, -64px, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-.mast__inner {
-  max-inline-size: 980px;
-  margin-inline: auto;
-  padding-inline: var(--space-4);
-}
-
-.mast__mark {
+.hero__mark {
+  position: relative;
+  z-index: 4;
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(44px, 12vw, 132px);
-  line-height: 0.92;
-  letter-spacing: 0.02em;
+  font-size: clamp(42px, 13.6vw, 176px);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
 }
 
-.mast__line {
-  margin: var(--space-4) auto 0;
-  max-inline-size: 46ch;
-  font-size: var(--text-md);
-  line-height: 1.9;
-  color: color-mix(in srgb, var(--on-masthead) 84%, transparent);
+/* The name arrives after the products, and it arrives moving: lower, smaller,
+   blurred and loosely spaced, tightening into place as it settles. */
+@keyframes mark-in {
+  0% { opacity: 0; transform: translate3d(0, 46px, 0) scale(0.955); letter-spacing: 0.075em; filter: blur(14px); }
+  55% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; letter-spacing: -0.03em; filter: blur(0); }
 }
 
-.mast__cta {
+@keyframes fly-centre {
+  0% { opacity: 0; transform: translate3d(0, 190px, 0) rotate(-16deg) scale(0.8); filter: blur(10px) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+  55% { opacity: 1; filter: blur(0) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.72)); }
+  78% { opacity: 1; transform: translate3d(0, -14px, 0) rotate(1.4deg) scale(1.022); filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+  90% { transform: translate3d(0, 4px, 0) rotate(-0.6deg) scale(0.996); }
+  100% { opacity: 1; transform: none; filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+}
+
+@keyframes fly-upper {
+  0% { opacity: 0; transform: translate3d(150px, -96px, 0) rotate(28deg) scale(0.66); filter: blur(9px) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+  55% { opacity: 1; filter: blur(0) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.72)); }
+  78% { opacity: 1; transform: translate3d(-10px, 8px, 0) rotate(-3deg) scale(1.03); filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+  90% { transform: translate3d(3px, -2px, 0) rotate(0.8deg) scale(0.995); }
+  100% { opacity: 1; transform: none; filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+}
+
+@keyframes fly-lower {
+  0% { opacity: 0; transform: translate3d(-180px, 110px, 0) rotate(-28deg) scale(0.74); filter: blur(9px) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+  55% { opacity: 1; filter: blur(0) drop-shadow(0 30px 40px rgba(0, 0, 0, 0.72)); }
+  78% { opacity: 1; transform: translate3d(12px, -10px, 0) rotate(2.4deg) scale(1.028); filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+  90% { transform: translate3d(-4px, 3px, 0) rotate(-0.9deg) scale(0.996); }
+  100% { opacity: 1; transform: none; filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8)); }
+}
+
+@keyframes copy-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cta-in {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The three products share one stage, so each can fly to its own place in it. */
+.hero__stage {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  inline-size: min(100%, 880px);
+  min-block-size: clamp(180px, 30vh, 330px);
+  margin-block-start: clamp(6px, 1.6vh, 18px);
+}
+
+.hero__item {
+  position: absolute;
+  /* No product is taller than the stage it stands in, whatever its photograph's
+     own shape is. */
+  max-block-size: 100%;
+  inline-size: auto;
+  filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.8));
+}
+
+.hero__item--centre {
+  inline-size: clamp(150px, 27vw, 330px);
+  max-block-size: 96%;
+  left: 50%;
+  top: 50%;
+  translate: -50% -52%;
+  rotate: -3deg;
+}
+
+.hero__item--upper {
+  inline-size: clamp(64px, 11vw, 140px);
+  max-block-size: 46%;
+  right: 2%;
+  top: 6%;
+  rotate: 8deg;
+}
+
+.hero__item--lower {
+  inline-size: clamp(96px, 17vw, 224px);
+  max-block-size: 52%;
+  left: 1%;
+  bottom: 4%;
+  rotate: -8deg;
+}
+
+.hero__copy {
+  position: relative;
+  z-index: 4;
+  padding-inline: 22px;
+  text-align: center;
+}
+
+.hero__line {
+  margin: clamp(10px, 2vh, 20px) auto 0;
+  max-inline-size: 34ch;
+  font-size: clamp(14px, 1.1vw, 17px);
+  line-height: 1.85;
+  color: color-mix(in srgb, var(--hero-ink) 76%, transparent);
+}
+
+.hero__cta {
   display: inline-block;
-  margin-block-start: var(--space-5);
-  padding: var(--space-4) var(--space-6);
-  border: var(--border) solid color-mix(in srgb, var(--on-masthead) 55%, transparent);
-  color: var(--on-masthead);
-  font-size: var(--text-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  margin-block-start: clamp(16px, 2.4vh, 26px);
+  padding: 16px 48px;
+  background: var(--hero-ink);
+  color: var(--hero-void);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.05em;
   text-decoration: none;
-  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
 }
 
-.mast__cta:hover {
-  background: var(--on-masthead);
-  color: var(--masthead);
+.hero__cta:hover {
+  background: #ffffff;
 }
 
 [data-theme="market"] .drop {
@@ -2556,7 +2627,46 @@ html.still .reveal {
    there; once the screen opens, each product rises a beat after the one before
    it. Nothing here is needed to read the page, so a browser without the script
    or a visitor who asked for still motion gets the same content, still. */
+/* The order Rami asked for, and it is the point of the screen: the dots are
+   already drifting, the three products fly in from outside the frame one after
+   another, the name arrives moving once they have settled, and the line and the
+   button come last. About 2.7s end to end. */
 @media (prefers-reduced-motion: no-preference) {
+  .hero__item {
+    animation-fill-mode: both;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-duration: 1050ms;
+    will-change: transform, opacity, filter;
+  }
+
+  .hero__item--centre {
+    animation-name: fly-centre;
+    animation-delay: 0ms;
+  }
+
+  .hero__item--upper {
+    animation-name: fly-upper;
+    animation-delay: 280ms;
+  }
+
+  .hero__item--lower {
+    animation-name: fly-lower;
+    animation-delay: 520ms;
+  }
+
+  .hero__mark {
+    animation: mark-in 1050ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both;
+  }
+
+  .hero__line {
+    animation: copy-in 760ms cubic-bezier(0.16, 1, 0.3, 1) 1820ms both;
+  }
+
+  .hero__cta {
+    animation: cta-in 760ms cubic-bezier(0.16, 1, 0.3, 1) 2000ms both;
+  }
+
+  /* The shop below still waits to be asked for. */
   [data-stage="open"] .drop,
   [data-stage="open"] .cat__head,
   [data-stage="open"] .shelf > *,
@@ -2692,8 +2802,18 @@ html.still .reveal {
 }
 
 @media (max-width: 820px) {
-  .mast {
-    padding-block: clamp(32px, 9vw, 56px) clamp(56px, 16vw, 96px);
+  .hero__item--upper {
+    right: 3%;
+    top: 0;
+  }
+
+  .hero__item--lower {
+    left: 1%;
+    bottom: 0;
+  }
+
+  .hero__item--centre {
+    inline-size: 50vw;
   }
 
   [data-theme="market"] .eyebrow {
@@ -2932,9 +3052,11 @@ html.still .reveal {
 /* Still motion, last word in the file: the rain rules above name their layers,
    so stopping them has to name the same ones or specificity keeps them moving. */
 @media (prefers-reduced-motion: reduce) {
-  .mast__rain span:nth-child(1),
-  .mast__rain span:nth-child(2),
-  .mast__rain span:nth-child(3) {
+  .hero__dots i,
+  .hero__item,
+  .hero__mark,
+  .hero__line,
+  .hero__cta {
     animation: none;
   }
 }
