@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Store X — الطبعة</title>
+<link rel="stylesheet" href="../../public/css/store.css">
+<style>
+:root{--paper:#fbfaf7;--ink:#1a1917;--mute:#6f6a61;--rule:#e0dcd4;--accent:#1f3fa8}
+body{background:var(--paper);color:var(--ink);font-family:Almarai,sans-serif}
+.wrap{width:min(100% - 56px,1240px);margin-inline:auto}
+header{padding:18px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);font-size:12px}
+header b{font-size:18px;letter-spacing:.12em}
+.spread{display:grid;grid-template-columns:1fr 1fr;min-height:560px;border-bottom:1px solid var(--rule)}
+.spread__img img{width:100%;height:100%;object-fit:cover}
+.spread__copy{padding:56px 44px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.spread__copy h1{font-size:46px;line-height:1;margin:0;letter-spacing:-.02em}
+.spread__copy p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.8;max-width:38ch}
+.spread__copy .price{font-size:20px;color:var(--ink);font-weight:800}
+.rule{border:0;border-top:1px solid var(--rule);margin:0}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--rule)}
+.strip article{padding:26px 22px;border-inline-end:1px solid var(--rule)}
+.strip article:last-child{border-inline-end:0}
+.strip img{width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:12px}
+.strip h3{font-size:13px;margin:0 0 4px}
+.strip p{margin:0;font-size:11.5px;color:var(--mute)}
+.strip .price{margin-top:8px;font-size:13px;color:var(--ink);font-weight:800}
+.band{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--rule)}
+.band div{padding:44px}
+.band div:first-child{border-inline-end:1px solid var(--rule)}
+.band h2{font-size:26px;margin:0 0 10px}
+.band p{margin:0;color:var(--mute);font-size:13px;line-height:1.8;max-width:36ch}
+footer{padding:22px 0 50px;font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between}
+</style></head><body>
+<div class="wrap">
+  <header><b>STORE X</b><span>هدوم · أحذية · إلكترونيات</span><span>الدفع عند الاستلام</span></header>
+
+  <section class="spread">
+    <div class="spread__img"><img src="../../public/img/products/leather-loafers.jpg" alt="لوفر جلد بني"></div>
+    <div class="spread__copy">
+      <p class="p__no" style="font-size:11px;color:var(--accent);letter-spacing:.1em">القطعة رقم ٠٦</p>
+      <h1>لوفر جلد<br>بنّي</h1>
+      <p>جلد طبيعي بني، من غير رباط، بيتلبس بسرعة وبيمشي مع بنطلون رسمي أو كاجوال. المقاسات من ٤٠ لـ ٤٥.</p>
+      <p class="price">١٬٢٩٠ ج.م</p>
+      <p style="font-size:11.5px">الدفع عند الاستلام · استبدال ١٤ يوم</p>
+    </div>
+  </section>
+
+  <section class="strip">
+    <article class="c">
+      <a class="c__img" href="#"><img src="../../public/img/products/heavyweight-hoodie-card.jpg" alt="هودي قطن ثقيل" loading="lazy"></a>
+      <div>
+        <h3>هودي قطن ثقيل</h3>
+        <p style="margin:0;font-size:11.5px;color:#6f6a61">قطن ٤٠٠ جرام · M–XXL</p>
+        <p class="price">850 <span>ج.م</span></p>
+      </div>
+    </article>
+    <article class="c">
+      <a class="c__img" href="#"><img src="../../public/img/products/chino-trousers-card.jpg" alt="بنطلون شينو" loading="lazy"></a>
+      <div>
+        <h3>بنطلون شينو</h3>
+        <p style="margin:0;font-size:11.5px;color:#6f6a61">٣٠–٣٨</p>
+        <p class="price">690 <span>ج.م</span></p>
+      </div>
+    </article>
+    <article class="c">
+      <a class="c__img" href="#"><img src="../../public/img/products/over-ear-headphones-card.jpg" alt="سماعة رأس بلوتوث" loading="lazy"></a>
+      <div>
+        <h3>سماعة رأس بلوتوث</h3>
+        <p style="margin:0;font-size:11.5px;color:#6f6a61">كريمي · ٣٠ ساعة</p>
+        <p class="price">2٬150 <span>ج.م</span></p>
+      </div>
+    </article>
+  </section>
+
+  <section class="band">
+    <div><h2>كاش عند الاستلام</h2><p>تستلم الشنطة، تفتحها، تتفرج على القطعة، وبعدين تدفع للطيار. مفيش دفع مقدم.</p></div>
+    <div><h2>استبدال ١٤ يوم</h2><p>المقاس مش مظبوط؟ ترجّعها على نفس الرقم خلال أسبوعين، والمندوب بيستلمها من عندك.</p></div>
+  </section>
+
+  <footer><span>Store X · كتالوج ٢٦</span><span>القاهرة · المنصورة</span></footer>
+</div></body></html>
