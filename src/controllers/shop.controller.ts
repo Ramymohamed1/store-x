@@ -7,14 +7,43 @@ import { computeTotals } from '../services/pricing.service.js';
 import { buildPagination, parsePage } from '../lib/pagination.js';
 import { PRODUCTS_PER_PAGE } from '../config/constants.js';
 import { notFound } from '../lib/http-error.js';
+import { cache, catalogKey } from '../lib/cache.js';
+import { logger } from '../lib/logger.js';
 
 function parseSort(value: unknown): ProductSort {
   if (value === 'price_asc' || value === 'price_desc') return value;
   return 'newest';
 }
 
+/**
+ * Catalogue reads are the hot path and change only when an admin edits
+ * something, so they go through the cache with a short life and a version that
+ * admin writes bump. A miss is the old code path; a cache failure is a miss.
+ */
+async function cached<T>(key: string, ttlSeconds: number, load: () => Promise<T>): Promise<T> {
+  try {
+    const hit = await cache.get<T>(key);
+    if (hit !== null) return hit;
+  } catch (error) {
+    logger.warn('cache read failed', error);
+  }
+
+  const value = await load();
+
+  try {
+    await cache.set(key, value, ttlSeconds);
+  } catch (error) {
+    logger.warn('cache write failed', error);
+  }
+
+  return value;
+}
+
 export async function home(req: Request, res: Response): Promise<void> {
-  const [categories, featured] = await Promise.all([listCategories(), listFeaturedProducts(4)]);
+  const { categories, featured } = await cached(await catalogKey('home'), 120, async () => {
+    const [categories, featured] = await Promise.all([listCategories(), listFeaturedProducts(4)]);
+    return { categories, featured };
+  });
   res.render('shop/home', {
     title: res.locals.t('nav.home'),
     categories,
@@ -28,12 +57,17 @@ export async function categoryPage(req: Request, res: Response): Promise<void> {
 
   const sort = parseSort(req.query.sort);
   const page = parsePage(req.query.page);
-  const { items, total } = await listProducts({
-    categorySlug: category.slug,
-    sort,
-    limit: PRODUCTS_PER_PAGE,
-    offset: (page - 1) * PRODUCTS_PER_PAGE,
-  });
+  const { items, total } = await cached(
+    await catalogKey(`category:${category.slug}:${sort}:${page}`),
+    60,
+    () =>
+      listProducts({
+        categorySlug: category.slug,
+        sort,
+        limit: PRODUCTS_PER_PAGE,
+        offset: (page - 1) * PRODUCTS_PER_PAGE,
+      }),
+  );
 
   res.render('shop/products', {
     title: res.locals.lang === 'ar' ? category.nameAr : category.nameEn,
@@ -65,7 +99,8 @@ export async function searchPage(req: Request, res: Response): Promise<void> {
 }
 
 export async function productPage(req: Request, res: Response): Promise<void> {
-  const product = await findProductBySlug(String(req.params.slug));
+  const slug = String(req.params.slug);
+  const product = await cached(await catalogKey(`product:${slug}`), 60, () => findProductBySlug(slug));
   if (!product) throw notFound('Product not found');
 
   const sellable = product.variants.filter((variant) => variant.isActive);

@@ -5,7 +5,8 @@ import { statusChangeSchema } from '../../validators/auth.validator.js';
 import { buildPagination, parsePage } from '../../lib/pagination.js';
 import { ADMIN_ORDERS_PER_PAGE } from '../../config/constants.js';
 import { setFlash } from '../../middleware/flash.js';
-import { notFound } from '../../lib/http-error.js';
+import { notFound } from '../../lib/http-error.js'
+import { invalidateCatalog } from '../../lib/cache.js';
 
 function parseStatus(value: unknown): OrderStatus | 'all' {
   return ORDER_STATUSES.includes(value as OrderStatus) ? (value as OrderStatus) : 'all';
@@ -60,6 +61,8 @@ export async function updateOrderStatus(req: Request, res: Response): Promise<vo
     note: parsed.data.note ?? '',
     actor: req.session.admin?.email ?? 'admin',
   });
+
+  await invalidateCatalog();
 
   setFlash(req, { type: 'success', text: res.locals.t('admin.statusUpdated') });
   res.redirect(`/admin/orders/${id}`);
