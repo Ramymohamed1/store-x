@@ -66,7 +66,9 @@
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }).format(piastres / 100);
-    return lang === 'ar' ? amount + ' ' + currency : currency + ' ' + amount;
+    // Arabic reads the number first with the currency at its far end, and the
+    // isolate keeps that order inside a left-to-right sentence.
+    return lang === 'ar' ? '\u2067' + currency + ' ' + amount + '\u2069' : currency + ' ' + amount;
   }
 
   function paintShipping(payload) {

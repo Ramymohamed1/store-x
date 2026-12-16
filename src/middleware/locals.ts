@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import type { NextFunction, Request, Response } from 'express';
 import { createTranslator, dirOf, isLang, type Lang } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
@@ -5,6 +7,21 @@ import { countItemsForSession } from '../models/cart.model.js';
 import { wishlistOwner, wishlistProductIds } from '../models/wishlist.model.js';
 import { logger } from '../lib/logger.js';
 import { FREE_SHIPPING_THRESHOLD_PIASTRES } from '../config/constants.js';
+
+/**
+ * The products that have a cut-out: the photograph with its studio background
+ * removed, which is what the design floats on the wall. Read once at boot; a
+ * product without one keeps its photograph.
+ */
+const cutSlugs = (() => {
+  try {
+    const dir = fileURLToPath(new URL('../../public/img/cut/', import.meta.url));
+    return new Set(readdirSync(dir).filter((file) => file.endsWith('.png')).map((file) => file.slice(0, -4)));
+  } catch (error) {
+    logger.warn('cut-out images not found', error);
+    return new Set<string>();
+  }
+})();
 
 const dateFormatters: Record<Lang, Intl.DateTimeFormat> = {
   // latn digits on purpose: prices and dates should read the same way across the
@@ -49,6 +66,7 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   res.locals.formatMoney = (piastres: number) => formatEGP(piastres, lang);
   res.locals.formatMoneyShort = (piastres: number) => formatEGPCompact(piastres, lang);
   res.locals.formatDate = (date: Date | string) => dateFormatters[lang].format(new Date(date));
+  res.locals.cutImages = cutSlugs;
   res.locals.freeShippingThreshold = formatEGPCompact(FREE_SHIPPING_THRESHOLD_PIASTRES, lang);
   res.locals.adminUser = req.session.admin ?? null;
   res.locals.customer = req.session.customer ?? null;
