@@ -33,7 +33,7 @@
             <h2 class="card__name"><a href="/p/<%= entry.slug %>"><%= name %></a></h2>
             <p class="card__meta"><%= lang === 'ar' ? entry.shortAr : entry.shortEn %></p>
             <p class="price">
-              <%= formatMoneyShort(entry.minPrice) %> <em><%= lang === 'ar' ? 'ج.م' : 'EGP' %></em>
+              <%= formatMoneyShort(entry.minPrice) %>
               <% if (entry.totalStock === 0) { %><span class="badge badge--danger"><%= t('common.outOfStock') %></span><% } %>
             </p>
           </div>
