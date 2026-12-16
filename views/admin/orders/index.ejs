@@ -1,0 +1,53 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('admin.orders') %></h1>
+  <form class="filter-form" action="/admin/orders" method="get">
+    <label class="sr-only" for="status"><%= t('admin.filterStatus') %></label>
+    <select id="status" name="status">
+      <option value="all" <%= status === 'all' ? 'selected' : '' %>><%= t('admin.allStatuses') %></option>
+      <% statuses.forEach(function (value) { %>
+        <option value="<%= value %>" <%= status === value ? 'selected' : '' %>><%= t('status.' + value) %></option>
+      <% }) %>
+    </select>
+    <input type="search" name="q" value="<%= search %>" placeholder="<%= t('admin.searchPlaceholder') %>">
+    <button class="btn btn-ghost" type="submit"><%= t('common.apply') %></button>
+  </form>
+</div>
+
+<section class="panel">
+  <% if (orders.length === 0) { %>
+    <p class="muted"><%= t('admin.noOrders') %></p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('admin.orderNumber') %></th>
+          <th><%= t('common.date') %></th>
+          <th><%= t('common.customer') %></th>
+          <th><%= t('checkout.governorate') %></th>
+          <th><%= t('common.total') %></th>
+          <th><%= t('common.status') %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% orders.forEach(function (order) { %>
+          <tr>
+            <td class="mono"><%= order.orderNumber %></td>
+            <td class="small"><%= formatDate(order.placedAt) %></td>
+            <td><%= order.customerName %><div class="muted small" dir="ltr"><%= order.customerPhone %></div></td>
+            <td class="small"><%= lang === 'ar' ? order.governorateNameAr : order.governorateNameEn %></td>
+            <td><%= formatMoneyShort(order.totalPiastres) %></td>
+            <td><span class="pill pill-<%= order.status %>"><%= t('status.' + order.status) %></span></td>
+            <td><a class="btn btn-ghost btn-sm" href="/admin/orders/<%= order.id %>"><%= t('admin.view') %></a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../../partials/pagination', { pagination: pagination, basePath: '/admin/orders', sort: null, searchQuery: search }) %>
+
+<%- include('../partials/foot') %>

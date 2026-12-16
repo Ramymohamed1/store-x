@@ -1,0 +1,94 @@
+<%- include('partials/head', { title: title }) %>
+
+<h1 class="page-title"><%= t('admin.dashboard') %></h1>
+
+<div class="stat-grid">
+  <div class="stat">
+    <p class="stat-label"><%= t('admin.stats.todayOrders') %></p>
+    <p class="stat-value"><%= stats.todayOrders %></p>
+  </div>
+  <div class="stat">
+    <p class="stat-label"><%= t('admin.stats.revenue') %></p>
+    <p class="stat-value"><%= formatMoneyShort(stats.collectedRevenuePiastres) %></p>
+  </div>
+  <div class="stat">
+    <p class="stat-label"><%= t('admin.stats.pending') %></p>
+    <p class="stat-value"><%= stats.pendingOrders %></p>
+  </div>
+  <div class="stat <%= stats.lowStockCount > 0 ? 'stat-warn' : '' %>">
+    <p class="stat-label"><%= t('admin.stats.lowStock') %></p>
+    <p class="stat-value"><%= stats.lowStockCount %></p>
+  </div>
+</div>
+
+<div class="admin-columns">
+  <section class="panel">
+    <div class="panel-head">
+      <h2><%= t('admin.recentOrders') %></h2>
+      <a class="link-more" href="/admin/orders"><%= t('common.viewAll') %></a>
+    </div>
+    <% if (recentOrders.length === 0) { %>
+      <p class="muted"><%= t('admin.noData') %></p>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th><%= t('admin.orderNumber') %></th>
+            <th><%= t('common.customer') %></th>
+            <th><%= t('common.total') %></th>
+            <th><%= t('common.status') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentOrders.forEach(function (order) { %>
+            <tr>
+              <td><a class="mono" href="/admin/orders/<%= order.id %>"><%= order.orderNumber %></a></td>
+              <td><%= order.customerName %><div class="muted small" dir="ltr"><%= order.customerPhone %></div></td>
+              <td><%= formatMoneyShort(order.totalPiastres) %></td>
+              <td><span class="pill pill-<%= order.status %>"><%= t('status.' + order.status) %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <div class="admin-stack">
+    <section class="panel">
+      <h2><%= t('admin.lowStockTitle') %></h2>
+      <% if (lowStock.length === 0) { %>
+        <p class="muted"><%= t('admin.noData') %></p>
+      <% } else { %>
+        <ul class="plain-list">
+          <% lowStock.forEach(function (variant) { %>
+            <li>
+              <a href="/admin/products/<%= variant.productId %>/edit">
+                <%= lang === 'ar' ? variant.productNameAr : variant.productNameEn %>
+              </a>
+              <span class="muted small"><%= lang === 'ar' ? variant.labelAr : variant.labelEn %> · <%= variant.sku %></span>
+              <strong class="<%= variant.stockQty === 0 ? 'text-danger' : '' %>"><%= variant.stockQty %></strong>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <section class="panel">
+      <h2><%= t('admin.topProducts') %></h2>
+      <% if (topProducts.length === 0) { %>
+        <p class="muted"><%= t('admin.noData') %></p>
+      <% } else { %>
+        <ul class="plain-list">
+          <% topProducts.forEach(function (product) { %>
+            <li>
+              <span><%= lang === 'ar' ? product.nameAr : product.nameEn %></span>
+              <span class="muted small"><%= product.units %> × · <%= formatMoneyShort(product.revenuePiastres) %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

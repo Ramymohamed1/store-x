@@ -1,0 +1,11 @@
+<%- include('../partials/head', { title: t('errors.500Title') }) %>
+<div class="narrow narrow-sm center">
+  <p class="error-code">500</p>
+  <h1><%= t('errors.500Title') %></h1>
+  <p class="muted"><%= t('errors.500Body') %></p>
+  <% if (typeof detail !== 'undefined' && detail) { %>
+    <pre class="error-detail"><%= detail %></pre>
+  <% } %>
+  <a class="btn btn-primary" href="/"><%= t('errors.goHome') %></a>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,52 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('admin.products') %></h1>
+  <div class="head-actions">
+    <form class="filter-form" action="/admin/products" method="get">
+      <input type="search" name="q" value="<%= search %>" placeholder="<%= t('nav.searchPlaceholder') %>">
+      <button class="btn btn-ghost" type="submit"><%= t('common.search') %></button>
+    </form>
+    <a class="btn btn-primary" href="/admin/products/new"><%= t('admin.newProduct') %></a>
+  </div>
+</div>
+
+<section class="panel">
+  <table class="table">
+    <thead>
+      <tr>
+        <th><%= t('common.price') %></th>
+        <th><%= t('admin.category') %></th>
+        <th><%= t('admin.stock') %></th>
+        <th><%= t('common.status') %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% products.forEach(function (product) { %>
+        <tr>
+          <td>
+            <a href="/admin/products/<%= product.id %>/edit"><%= lang === 'ar' ? product.nameAr : product.nameEn %></a>
+            <div class="muted small mono"><%= product.slug %></div>
+          </td>
+          <td class="small"><%= lang === 'ar' ? product.categoryNameAr : product.categoryNameEn %></td>
+          <td>
+            <span class="<%= product.totalStock === 0 ? 'text-danger' : (product.totalStock < 5 ? 'text-warn' : '') %>">
+              <%= product.totalStock %>
+            </span>
+          </td>
+          <td>
+            <span class="pill <%= product.isActive ? 'pill-delivered' : 'pill-cancelled' %>">
+              <%= product.isActive ? t('admin.active') : t('admin.inactive') %>
+            </span>
+          </td>
+          <td><a class="btn btn-ghost btn-sm" href="/admin/products/<%= product.id %>/edit"><%= t('common.edit') %></a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('../../partials/pagination', { pagination: pagination, basePath: '/admin/products', sort: null, searchQuery: search }) %>
+
+<%- include('../partials/foot') %>
