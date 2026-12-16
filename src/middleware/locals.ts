@@ -72,6 +72,12 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   res.locals.longOf = (row: { descriptionAr: string | null; descriptionEn: string | null }) =>
     (lang === 'ar' ? row.descriptionAr : row.descriptionEn) ?? '';
   res.locals.labelOf = (row: { labelAr: string; labelEn: string }) => (lang === 'ar' ? row.labelAr : row.labelEn);
+  /* A cart row carries the names it needs, so the views stop asking which
+     language they are in for every line. */
+  res.locals.itemNameOf = (row: { productNameAr: string; productNameEn: string }) =>
+    lang === 'ar' ? row.productNameAr : row.productNameEn;
+  res.locals.itemVariantOf = (row: { variantLabelAr: string; variantLabelEn: string }) =>
+    lang === 'ar' ? row.variantLabelAr : row.variantLabelEn;
   res.locals.categoryNameOf = (row: { categoryNameAr: string; categoryNameEn: string }) =>
     lang === 'ar' ? row.categoryNameAr : row.categoryNameEn;
   res.locals.formatDate = (date: Date | string) => dateFormatters[lang].format(new Date(date));
