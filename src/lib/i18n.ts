@@ -184,6 +184,8 @@ const dict: Record<string, Entry> = {
   'errors.500Body': { ar: 'جرّب تاني بعد شوية. لو الموضوع اتكرر كلّمنا.', en: 'Try again in a moment. If it keeps happening, call us.' },
   'errors.403Title': { ar: 'مش مسموح', en: 'Not allowed' },
   'errors.403Body': { ar: 'الفورم ده انتهت صلاحيته. حدّث الصفحة وجرّب تاني.', en: 'This form expired. Refresh the page and try again.' },
+  'errors.forbidden': { ar: 'مش مسموح', en: 'Not allowed' },
+  'errors.forbiddenBody': { ar: 'الحساب ده مش من حقه يعمل التغيير ده.', en: 'This account is not allowed to make that change.' },
   'errors.goHome': { ar: 'الرئيسية', en: 'Go home' },
 
   'admin.brand': { ar: 'Store X — الإدارة', en: 'Store X admin' },

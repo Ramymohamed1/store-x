@@ -26,6 +26,36 @@ describe.skipIf(!run)('the shop over HTTP', () => {
     expect(response.text).toContain('٤٢');
   });
 
+  it('refuses every admin page to a session that is not signed in', async () => {
+    const agent = request.agent(app);
+    const adminPages = ['/admin', '/admin/orders', '/admin/orders/1', '/admin/products', '/admin/products/new'];
+
+    for (const path of adminPages) {
+      const response = await agent.get(path);
+      expect(response.status, path).toBe(302);
+      expect(response.headers.location, path).toBe('/admin/login');
+    }
+  });
+
+  it('refuses every admin write to a session that is not signed in', async () => {
+    const agent = request.agent(app);
+    const writes = [
+      '/admin/orders/1/status',
+      '/admin/products',
+      '/admin/products/1',
+      '/admin/products/1/variants',
+      '/admin/products/1/variants/1',
+    ];
+
+    for (const path of writes) {
+      const response = await agent.post(path).type('form').send({});
+      // Refused either by the CSRF layer or by the role guard; what matters is
+      // that nothing was changed and no admin page came back.
+      expect([302, 403], path).toContain(response.status);
+      expect(response.text, path).not.toContain('admin/dashboard');
+    }
+  });
+
   it('returns 404 for a product that does not exist', async () => {
     const response = await request(app).get('/p/does-not-exist');
     expect(response.status).toBe(404);
