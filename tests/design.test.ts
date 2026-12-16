@@ -40,6 +40,13 @@ describe('the dictionary', () => {
     expect(missing).toEqual([]);
   });
 
+  it('keeps every numeral Latin', () => {
+    // Prices, dates and counts all read with Latin digits; an Arabic-Indic digit
+    // in the copy would be the only one on the page.
+    const source = readFileSync(path.join(root, 'src/lib/i18n.ts'), 'utf8');
+    expect(source.match(/[\u0660-\u0669]/g)).toBeNull();
+  });
+
   it('has no duplicate keys', () => {
     const source = readFileSync(path.join(root, 'src/lib/i18n.ts'), 'utf8');
     const keys = [...source.matchAll(/^\s*'([\w.]+)':\s*\{/gm)].map((match) => match[1]!);
