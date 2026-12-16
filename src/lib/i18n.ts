@@ -101,6 +101,7 @@ const dict: Record<string, Entry> = {
   'common.sort.newest': { ar: 'الأحدث', en: 'Newest' },
   'common.sort.priceAsc': { ar: 'السعر: من الأقل', en: 'Price: low to high' },
   'common.sort.priceDesc': { ar: 'السعر: من الأعلى', en: 'Price: high to low' },
+  'common.sort.popular': { ar: 'الأكثر مبيعًا', en: 'Best selling' },
   'common.empty': { ar: 'مفيش حاجة هنا', en: 'Nothing here yet' },
   'common.all': { ar: 'الكل', en: 'All' },
   'common.search': { ar: 'بحث', en: 'Search' },
@@ -115,7 +116,8 @@ const dict: Record<string, Entry> = {
   },
   'home.heroCta': { ar: 'اتفرج على المنتجات', en: 'Browse the shop' },
   'home.categories': { ar: 'أقسام Store X', en: 'Shop by category' },
-  'home.featured': { ar: 'الأكثر طلبًا', en: 'Most ordered' },
+  'home.bestSellers': { ar: 'الأكثر مبيعًا', en: 'Best sellers' },
+  'home.newIn': { ar: 'وصل حديثًا', en: 'New in' },
   'home.whyTitle': { ar: 'ليه تشتري من Store X', en: 'Why buy from Store X' },
   'home.whyCodTitle': { ar: 'الدفع عند الاستلام', en: 'Cash on delivery' },
   'home.whyCodBody': {

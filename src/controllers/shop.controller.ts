@@ -1,6 +1,12 @@
 import type { Request, Response } from 'express';
 import { listCategories, findCategoryBySlug } from '../models/category.model.js';
-import { findProductBySlug, listFeaturedProducts, listProducts, type ProductSort } from '../models/product.model.js';
+import {
+  findProductBySlug,
+  listBestSellers,
+  listProducts,
+  listProductsByIds,
+  type ProductSort,
+} from '../models/product.model.js';
 import { findGovernorateById, listGovernorates } from '../models/governorate.model.js';
 import { getOrCreateCart, listCartItems } from '../models/cart.model.js';
 import { computeTotals } from '../services/pricing.service.js';
@@ -12,7 +18,7 @@ import { logger } from '../lib/logger.js';
 import { listApprovedReviews, ratingSummaries, ratingSummary } from '../models/review.model.js';
 
 function parseSort(value: unknown): ProductSort {
-  if (value === 'price_asc' || value === 'price_desc') return value;
+  if (value === 'price_asc' || value === 'price_desc' || value === 'popular') return value;
   return 'newest';
 }
 
@@ -41,15 +47,53 @@ async function cached<T>(key: string, ttlSeconds: number, load: () => Promise<T>
 }
 
 export async function home(req: Request, res: Response): Promise<void> {
-  const { categories, featured } = await cached(await catalogKey('home'), 120, async () => {
-    const [categories, featured] = await Promise.all([listCategories(), listFeaturedProducts(4)]);
-    return { categories, featured };
+  // Five minutes: the rows are the same for every visitor and only move when
+  // someone places an order or an admin edits the catalogue.
+  const { categories, bestSellers, newIn } = await cached(await catalogKey('home'), 300, async () => {
+    const [categories, bestSellerIds, newest] = await Promise.all([
+      listCategories(),
+      listBestSellers(4),
+      listProducts({ sort: 'newest', limit: 8, offset: 0 }),
+    ]);
+    const bestSellers = await listProductsByIds(bestSellerIds);
+    const shown = new Set(bestSellers.map((product) => product.id));
+    // A product that just sold well is also new; it appears once, in the row above.
+    return { categories, bestSellers, newIn: newest.items.filter((product) => !shown.has(product.id)).slice(0, 4) };
   });
+
   res.render('shop/home', {
     title: res.locals.t('nav.home'),
     categories,
-    featured,
-    ratings: await ratingSummaries(featured.map((product) => product.id)),
+    bestSellers,
+    newIn,
+    ratings: await ratingSummaries([...bestSellers, ...newIn].map((product) => product.id)),
+  });
+}
+
+/** Every product in the shop, with the same sort options as a category page. */
+export async function allProducts(req: Request, res: Response): Promise<void> {
+  const sort = parseSort(req.query.sort);
+  const page = parsePage(req.query.page);
+  const { items, total } = await cached(
+    await catalogKey(`all:${sort}:${page}`),
+    60,
+    () =>
+      listProducts({
+        sort,
+        limit: PRODUCTS_PER_PAGE,
+        offset: (page - 1) * PRODUCTS_PER_PAGE,
+      }),
+  );
+
+  res.render('shop/products', {
+    title: res.locals.t('nav.shop'),
+    category: null,
+    products: items,
+    ratings: await ratingSummaries(items.map((product) => product.id)),
+    pagination: buildPagination(total, page, PRODUCTS_PER_PAGE),
+    sort,
+    basePath: '/shop',
+    searchQuery: '',
   });
 }
 

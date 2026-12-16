@@ -12,6 +12,7 @@
       <label class="label" for="sort"><%= t('common.sortBy') %></label>
       <select class="select" id="sort" name="sort">
         <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>><%= t('common.sort.newest') %></option>
+        <option value="popular" <%= sort === 'popular' ? 'selected' : '' %>><%= t('common.sort.popular') %></option>
         <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>><%= t('common.sort.priceAsc') %></option>
         <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>><%= t('common.sort.priceDesc') %></option>
       </select>
