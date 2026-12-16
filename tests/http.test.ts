@@ -97,6 +97,23 @@ describe.skipIf(!run)('the shop over HTTP', () => {
     expect(cart.text).toContain('تيشيرت قطن رجالي');
   });
 
+
+  it('gives the product photograph a close-up the script can open', async () => {
+    const response = await request(app).get('/p/portable-speaker');
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('data-focus-open');
+    expect(response.text).toContain('role="dialog"');
+    // this product has a cut-out, so the close-up floats it rather than framing it
+    expect(response.text).toContain('data-focus-cut="true"');
+    expect(response.text).toContain('/img/cut/portable-speaker.png');
+  });
+
+  it('falls back to the photograph when a product has no cut-out', async () => {
+    const response = await request(app).get('/p/chino-trousers');
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('data-focus-cut="false"');
+  });
+
   it('renders the home page when the cache still holds the previous payload shape', async () => {
     // A deploy that changes a cached payload's shape leaves the old entry behind
     // for the rest of its life. The page has to rebuild it, not fail on it.

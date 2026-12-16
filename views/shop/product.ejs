@@ -2,17 +2,23 @@
 
 <% var initial = variants.find(function (v) { return v.stockQty > 0; }) || variants[0]; %>
 <% var base = product.imagePath.replace(/\.jpg$/, ''); %>
-<% var name = lang === 'ar' ? product.nameAr : product.nameEn; %>
-<% var categoryName = lang === 'ar' ? product.categoryNameAr : product.categoryNameEn; %>
+<% var name = nameOf(product); %>
+<% var categoryName = categoryNameOf(product); %>
 <% var saved = wishlistIds.indexOf(product.id) !== -1; %>
 
 <article class="page pdp">
-  <div class="pdp__media plate" data-parallax>
+  <%# Without the script this link opens the photograph itself; with it, the
+      script takes the click and opens the close-up. %>
+  <% var cutPath = cutImages.has(product.slug) ? '/img/cut/' + product.slug + '.png' : null; %>
+  <a class="pdp__media" href="<%= base %>.jpg" data-focus-open data-focus-src="<%= cutPath || (base + '.jpg') %>" data-focus-cut="<%= cutPath ? 'true' : 'false' %>" aria-haspopup="dialog" aria-controls="focus-panel" aria-label="<%= t('product.closeUp') %>">
     <picture>
       <source srcset="<%= base %>.webp" type="image/webp">
       <img src="<%= base %>.jpg" alt="<%= name %> — <%= categoryName %>" width="1200" height="900" fetchpriority="high" decoding="async">
+      <%# A second photograph for this product goes here as another source and
+          img. The close-up steps through whatever images it finds, so nothing
+          else changes when the catalogue grows. %>
     </picture>
-  </div>
+  </a>
 
   <div class="pdp__info">
     <nav class="crumbs" aria-label="<%= t('nav.home') %>">
@@ -22,7 +28,7 @@
     </nav>
 
     <h1 class="display-2"><%= name %></h1>
-    <p class="lede"><%= lang === 'ar' ? product.shortAr : product.shortEn %></p>
+    <p class="lede"><%= shortOf(product) %></p>
 
     <%# The formatter already appends the currency, and the variant script writes
         its own label into this node, so the template must not add a second one. %>
@@ -33,7 +39,7 @@
     <% if (variants.length === 0) { %>
       <p class="badge badge--danger"><%= t('common.outOfStock') %></p>
     <% } else { %>
-      <form action="/cart/items" method="post" class="pdp__form">
+      <form action="/cart/items" method="post" class="pdp__form" id="pdp-buy">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <input type="hidden" name="redirect" value="/p/<%= product.slug %>">
 
@@ -51,7 +57,7 @@
                   data-stock="<%= variant.stockQty %>"
                   <%= initial && variant.id === initial.id ? 'checked' : '' %>
                   <%= variant.stockQty === 0 ? 'disabled' : '' %>>
-                <span><%= lang === 'ar' ? variant.labelAr : variant.labelEn %></span>
+                <span><%= labelOf(variant) %></span>
               </label>
             <% }) %>
           </div>
@@ -88,10 +94,10 @@
 
     <p class="hint"><%= t('product.shipNote') %> <%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>
 
-    <% if (product.descriptionAr || product.descriptionEn) { %>
+    <% if (longOf(product)) { %>
       <section class="pdp__desc">
         <h2 class="display-3"><%= t('product.description') %></h2>
-        <p><%= lang === 'ar' ? product.descriptionAr : product.descriptionEn %></p>
+        <p><%= longOf(product) %></p>
       </section>
     <% } %>
   </div>
@@ -174,5 +180,28 @@
       <p class="hint"><%= t('review.buyersOnly') %></p>
     <% } %>
   </section>
+
+
+  <%# The close-up: the page blurs, the product floats, the panel takes the side.
+      Rendered for every visitor; the script opens it, and without the script the
+      page is unchanged because the button does nothing on its own. %>
+  <div class="veil" data-focus-close hidden></div>
+  <img class="focusimg" data-focus-image alt="" hidden>
+  <div class="panel" id="focus-panel" role="dialog" aria-modal="true" aria-labelledby="focus-panel-name" tabindex="-1" data-focus-panel hidden>
+    <button class="panel__close" type="button" data-focus-close aria-label="<%= t('common.close') %>">×</button>
+    <h2 class="panel__name" id="focus-panel-name"><%= name %></h2>
+    <p class="panel__price" data-focus-price><%= initial ? formatMoneyShort(initial.pricePiastres) : formatMoneyShort(product.minPrice) %></p>
+    <p class="panel__desc"><%= shortOf(product) %></p>
+    <% if (variants.length > 0) { %>
+      <p class="panel__label"><%= t('product.variants') %></p>
+      <div class="chips">
+        <% variants.forEach(function (variant) { %>
+          <button class="chip" type="button" data-focus-variant="<%= variant.id %>" aria-pressed="<%= initial && variant.id === initial.id ? 'true' : 'false' %>" <%= variant.stockQty === 0 ? 'disabled' : '' %>><%= labelOf(variant) %></button>
+        <% }) %>
+      </div>
+      <button class="btn" type="submit" form="pdp-buy"><%= t('common.addToCart') %></button>
+    <% } %>
+    <p class="panel__note"><%= t('product.shipNote') %></p>
+  </div>
 
 <%- include('../partials/foot') %>

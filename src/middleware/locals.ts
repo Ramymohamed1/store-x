@@ -65,6 +65,15 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   res.locals.searchQuery = typeof req.query.q === 'string' ? req.query.q : '';
   res.locals.formatMoney = (piastres: number) => formatEGP(piastres, lang);
   res.locals.formatMoneyShort = (piastres: number) => formatEGPCompact(piastres, lang);
+  // One place that decides which language a row's text comes from, so no
+  // template repeats the choice and a new field is added once.
+  res.locals.nameOf = (row: { nameAr: string; nameEn: string }) => (lang === 'ar' ? row.nameAr : row.nameEn);
+  res.locals.shortOf = (row: { shortAr: string; shortEn: string }) => (lang === 'ar' ? row.shortAr : row.shortEn);
+  res.locals.longOf = (row: { descriptionAr: string | null; descriptionEn: string | null }) =>
+    (lang === 'ar' ? row.descriptionAr : row.descriptionEn) ?? '';
+  res.locals.labelOf = (row: { labelAr: string; labelEn: string }) => (lang === 'ar' ? row.labelAr : row.labelEn);
+  res.locals.categoryNameOf = (row: { categoryNameAr: string; categoryNameEn: string }) =>
+    lang === 'ar' ? row.categoryNameAr : row.categoryNameEn;
   res.locals.formatDate = (date: Date | string) => dateFormatters[lang].format(new Date(date));
   res.locals.cutImages = cutSlugs;
   res.locals.freeShippingThreshold = formatEGPCompact(FREE_SHIPPING_THRESHOLD_PIASTRES, lang);

@@ -157,4 +157,138 @@
       });
     }
   }
+
+  /* ---------- the close-up on a product page ---------- */
+  var focusTrigger = document.querySelector('[data-focus-open]');
+  var veil = document.querySelector('.veil');
+  var focusImage = document.querySelector('[data-focus-image]');
+  var focusPanel = document.querySelector('[data-focus-panel]');
+
+  if (focusTrigger && veil && focusImage && focusPanel) {
+    var lastFocus = null;
+    var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var settle = function (fn) { if (reduced.matches) fn(); else window.setTimeout(fn, 220); };
+
+    // The product is centred in the part of the screen the panel leaves free,
+    // so it never sits behind the panel and never jumps between breakpoints.
+    function place() {
+      var source = focusTrigger.querySelector('img');
+      if (!source) return;
+      var box = source.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var wide = vw > 820;
+      var rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+      var panelBox = focusPanel.getBoundingClientRect();
+
+      var freeStart = wide ? (rtl ? 0 : panelBox.right) : 0;
+      var freeEnd = wide ? (rtl ? panelBox.left : vw) : vw;
+      var freeWidth = Math.max(freeEnd - freeStart, vw * 0.3);
+      var centreX = freeStart + freeWidth / 2;
+      var centreY = wide ? vh / 2 : vh * 0.34;
+      var scale = Math.min((freeWidth * 0.8) / box.width, ((wide ? vh * 0.74 : vh * 0.46)) / box.height);
+      var width = box.width * scale;
+      var height = box.height * scale;
+
+      focusImage.style.width = width + 'px';
+      focusImage.style.height = height + 'px';
+      focusImage.style.left = centreX - width / 2 + 'px';
+      focusImage.style.top = centreY - height / 2 + 'px';
+    }
+
+    function onKey(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      var items = Array.prototype.filter.call(
+        focusPanel.querySelectorAll(FOCUSABLE),
+        function (el) { return el.offsetParent !== null; }
+      );
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function open() {
+      var source = focusTrigger.querySelector('img');
+      lastFocus = document.activeElement;
+      // The cut-out floats on the blurred field; a plain photograph keeps its
+      // own background, so it gets no shadow.
+      var cut = focusTrigger.getAttribute('data-focus-cut') === 'true';
+      focusImage.src = focusTrigger.getAttribute('data-focus-src') || (source ? source.currentSrc || source.src : '');
+      focusImage.alt = source ? source.alt : '';
+      focusImage.setAttribute('data-cut', cut ? 'true' : 'false');
+
+      veil.hidden = false;
+      focusImage.hidden = false;
+      focusPanel.hidden = false;
+      document.documentElement.classList.add('focus-open');
+      place();
+      window.requestAnimationFrame(function () {
+        veil.setAttribute('data-open', 'true');
+        focusImage.setAttribute('data-open', 'true');
+        focusPanel.setAttribute('data-open', 'true');
+      });
+      focusPanel.focus();
+      document.addEventListener('keydown', onKey, true);
+      window.addEventListener('resize', place);
+    }
+
+    function close() {
+      veil.removeAttribute('data-open');
+      focusImage.removeAttribute('data-open');
+      focusPanel.removeAttribute('data-open');
+      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('resize', place);
+      document.documentElement.classList.remove('focus-open');
+      settle(function () {
+        veil.hidden = true;
+        focusImage.hidden = true;
+        focusPanel.hidden = true;
+        focusImage.removeAttribute('src');
+      });
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    focusTrigger.addEventListener('click', function (event) {
+      event.preventDefault();
+      open();
+    });
+    veil.addEventListener('click', close);
+    focusPanel.querySelectorAll('[data-focus-close]').forEach(function (button) {
+      button.addEventListener('click', close);
+    });
+
+    // The panel's chips are the same choice as the form's radios, so the price
+    // and the stock line stay in one place.
+    focusPanel.querySelectorAll('[data-focus-variant]').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var id = chip.getAttribute('data-focus-variant');
+        var radio = document.querySelector('#pdp-buy input[name="variantId"][value="' + id + '"]');
+        if (!radio) return;
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change', { bubbles: true }));
+        focusPanel.querySelectorAll('[data-focus-variant]').forEach(function (other) {
+          other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
+        });
+        var price = focusPanel.querySelector('[data-focus-price]');
+        if (price) price.textContent = radio.getAttribute('data-price-label') || '';
+      });
+    });
+  }
+
 })();
