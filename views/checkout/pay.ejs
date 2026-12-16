@@ -1,0 +1,23 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="page section">
+  <div class="section__head">
+    <h1 class="display-2"><%= t('payment.payByCard') %></h1>
+    <p class="hint"><%= order.orderNumber %> · <%= formatMoney(order.totalPiastres) %></p>
+    <p class="badge badge--warn"><%= t('payment.sandbox') %></p>
+  </div>
+
+  <div class="payframe">
+    <iframe
+      src="<%= session.redirectUrl %>"
+      title="<%= t('payment.payByCard') %>"
+      width="100%"
+      height="720"
+      loading="eager"
+      referrerpolicy="origin"></iframe>
+  </div>
+
+  <p class="hint"><a href="/orders/<%= order.orderNumber %>/paid"><%= t('common.back') %></a></p>
+</section>
+
+<%- include('../partials/foot') %>

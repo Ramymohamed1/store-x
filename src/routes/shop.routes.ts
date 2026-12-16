@@ -3,6 +3,7 @@ import * as shop from '../controllers/shop.controller.js';
 import * as cart from '../controllers/cart.controller.js';
 import * as wishlist from '../controllers/wishlist.controller.js';
 import * as review from '../controllers/review.controller.js';
+import * as payment from '../controllers/payment.controller.js';
 import * as checkout from '../controllers/checkout.controller.js';
 import * as order from '../controllers/order.controller.js';
 import { asyncHandler } from '../lib/async-handler.js';
@@ -32,6 +33,10 @@ shopRouter.get('/checkout', asyncHandler(checkout.showCheckout));
 shopRouter.post('/checkout', asyncHandler(checkout.submitCheckout));
 
 shopRouter.get('/orders/:orderNumber', asyncHandler(order.showOrder));
+shopRouter.get('/orders/:orderNumber/pay', asyncHandler(payment.startPayment));
+shopRouter.get('/orders/:orderNumber/paid', asyncHandler(payment.paymentReturn));
+shopRouter.post('/payments/paymob/callback', asyncHandler(payment.paymobCallback));
+
 shopRouter.get('/track', order.trackForm);
 shopRouter.post('/track', asyncHandler(order.trackSubmit));
 

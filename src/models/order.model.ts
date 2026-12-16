@@ -4,7 +4,7 @@ type Runner = Tx | typeof pool;
 
 export type OrderStatus = 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled' | 'returned';
 export type PaymentStatus = 'unpaid' | 'paid' | 'refunded';
-export type PaymentMethod = 'cod' | 'instapay';
+export type PaymentMethod = 'cod' | 'instapay' | 'card';
 
 export const ORDER_STATUSES: OrderStatus[] = [
   'pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned',
@@ -401,4 +401,27 @@ export async function findOrderByNumber(orderNumber: string, runner: Runner = po
   const row = rows[0];
   if (!row) return null;
   return loadDetail(row, runner);
+}
+
+/**
+ * Marks an order paid after a verified gateway callback. Guarded on the current
+ * payment status so a replayed callback cannot move an order twice.
+ */
+export async function markOrderPaid(
+  orderNumber: string,
+  providerReference: string,
+): Promise<{ id: number; alreadyPaid: boolean } | null> {
+  const { rows } = await pool.query<{ id: number; payment_status: string }>(
+    `SELECT id, payment_status FROM orders WHERE order_number = $1`,
+    [orderNumber],
+  );
+  const order = rows[0];
+  if (!order) return null;
+  if (order.payment_status === 'paid') return { id: order.id, alreadyPaid: true };
+
+  await pool.query(
+    `UPDATE orders SET payment_status = 'paid', payment_reference = $2, updated_at = now() WHERE id = $1`,
+    [order.id, providerReference],
+  );
+  return { id: order.id, alreadyPaid: false };
 }

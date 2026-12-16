@@ -80,6 +80,14 @@
         </span>
       </label>
 
+      <% if (cardAvailable) { %>
+        <label class="pay-option">
+          <input type="radio" name="paymentMethod" value="card" data-payment-option>
+          <span><%= t('payment.payByCard') %></span>
+          <em class="hint"><%= t('payment.sandbox') %></em>
+        </label>
+      <% } %>
+
       <div class="field <%= errors.paymentReference ? 'has-error' : '' %>" data-instapay-field <%= values.paymentMethod === 'instapay' ? '' : 'hidden' %>>
         <label for="paymentReference"><%= t('checkout.instapayRef') %></label>
         <input id="paymentReference" name="paymentReference" value="<%= values.paymentReference %>" maxlength="60">

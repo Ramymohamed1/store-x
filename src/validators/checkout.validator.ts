@@ -23,7 +23,7 @@ export const checkoutSchema = z
     city: z.string().trim().min(2, 'validation.cityShort').max(80, 'validation.cityShort'),
     addressLine: z.string().trim().min(10, 'validation.addressShort').max(300, 'validation.addressShort'),
     notes: z.string().trim().max(300, 'validation.notesLong').optional().default(''),
-    paymentMethod: z.enum(['cod', 'instapay'], { errorMap: () => ({ message: 'validation.required' }) }),
+    paymentMethod: z.enum(['cod', 'instapay', 'card'], { errorMap: () => ({ message: 'validation.required' }) }),
     paymentReference: z.string().trim().max(60).optional().default(''),
   })
   .superRefine((data, ctx) => {
@@ -45,7 +45,12 @@ export function checkoutEcho(raw: Record<string, unknown>) {
     city: text('city'),
     addressLine: text('addressLine'),
     notes: text('notes'),
-    paymentMethod: text('paymentMethod') === 'instapay' ? 'instapay' : 'cod',
+    paymentMethod:
+      text('paymentMethod') === 'instapay'
+        ? 'instapay'
+        : text('paymentMethod') === 'card'
+          ? 'card'
+          : 'cod',
     paymentReference: text('paymentReference'),
   };
 }
