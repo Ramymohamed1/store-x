@@ -136,7 +136,7 @@ const dict: Record<string, Entry> = {
   },
   'home.whyShipTitle': { ar: 'توصيل إلى جميع المحافظات', en: 'Delivery nationwide' },
   'home.whyShipBody': {
-    ar: '٢٧ محافظة، وتظهر تكلفة الشحن بدقة قبل تأكيد الطلب.',
+    ar: '27 محافظة، وتظهر تكلفة الشحن بدقة قبل تأكيد الطلب.',
     en: 'All 27 governorates, with the exact shipping cost shown before you confirm.',
   },
   'home.whyReturnTitle': { ar: 'استبدال المقاس خلال ١٤ يومًا', en: '14-day size exchange' },
@@ -349,7 +349,7 @@ const dict: Record<string, Entry> = {
   'account.securityNote': { ar: 'كلمة المرور محفوظة مشفّرة، ولا يستطيع أحد في المتجر قراءتها.', en: 'Your password is stored hashed; nobody at the shop can read it.' },
 
   'ship.freeOver': { ar: 'شحن مجاني فوق {{amount}}', en: 'Free shipping over {{amount}}' },
-  'ship.estimated': { ar: 'التوصيل خلال ٢ إلى ٤ أيام عمل', en: 'Delivery in 2-4 working days' },
+  'ship.estimated': { ar: 'التوصيل خلال 2 إلى 4 أيام عمل', en: 'Delivery in 2-4 working days' },
 };
 
 export const LANGS: Lang[] = ['ar', 'en'];

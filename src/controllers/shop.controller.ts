@@ -91,7 +91,7 @@ export async function home(req: Request, res: Response): Promise<void> {
   );
 
   res.render('shop/home', {
-    title: null,
+    title: res.locals.t('nav.home'),
     drop,
     sections,
     ratings: await ratingSummaries(sections.flatMap((section) => section.products.map((product) => product.id))),
