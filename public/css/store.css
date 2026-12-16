@@ -2114,6 +2114,10 @@ html.still .reveal {
 
   [data-theme="market"] .drop__media img {
     inline-size: min(460px, 100%);
+    /* On a phone the photograph was as tall as the screen, so the name and the
+       price sat below the fold and a slow connection showed only a photo. */
+    block-size: min(52vh, 420px);
+    object-fit: cover;
     margin-block: 0;
   }
 
