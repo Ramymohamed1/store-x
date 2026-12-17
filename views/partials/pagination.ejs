@@ -1,11 +1,11 @@
 <% if (pagination.totalPages > 1) { %>
   <nav class="pagination" aria-label="<%= t('common.page') %>">
     <% if (pagination.hasPrev) { %>
-      <a class="page-link" href="<%= basePath %>?page=<%= pagination.page - 1 %><%= sort ? '&sort=' + sort : '' %><%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %>"><%= t('common.previous') %></a>
+      <a class="page-link" href="<%= basePath %>?page=<%= pagination.page - 1 %><%= sort ? '&sort=' + sort : '' %><%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %><%= typeof extraQuery === 'undefined' ? '' : extraQuery %>"><%= t('common.previous') %></a>
     <% } %>
     <span class="page-status"><%= t('common.page') %> <%= pagination.page %> / <%= pagination.totalPages %></span>
     <% if (pagination.hasNext) { %>
-      <a class="page-link" href="<%= basePath %>?page=<%= pagination.page + 1 %><%= sort ? '&sort=' + sort : '' %><%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %>"><%= t('common.next') %></a>
+      <a class="page-link" href="<%= basePath %>?page=<%= pagination.page + 1 %><%= sort ? '&sort=' + sort : '' %><%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %><%= typeof extraQuery === 'undefined' ? '' : extraQuery %>"><%= t('common.next') %></a>
     <% } %>
   </nav>
 <% } %>

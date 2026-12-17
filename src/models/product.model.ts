@@ -116,6 +116,13 @@ export interface ListProductsOptions {
   limit: number;
   offset: number;
   includeInactive?: boolean;
+  /**
+   * A price window, in piastres, that the product has to meet. A product with
+   * variants on both sides of the window still counts: the shopper asked to see
+   * what can be bought at that price, not only what is sold exclusively there.
+   */
+  minPricePiastres?: number;
+  maxPricePiastres?: number;
 }
 
 /**
@@ -158,13 +165,38 @@ export async function listProducts(
     conditions.push(`(p.name_ar ILIKE $${i} OR p.name_en ILIKE $${i} OR p.short_ar ILIKE $${i} OR p.short_en ILIKE $${i})`);
   }
 
+  // Price lives on the variants, so the window is a condition on the group, not
+  // on a row: HAVING is what asks "does any active variant fall inside it".
+  const having: string[] = [];
+  if (options.minPricePiastres !== undefined) {
+    values.push(options.minPricePiastres);
+    having.push(`MAX(v.price_piastres) FILTER (WHERE v.is_active) >= $${values.length}`);
+  }
+  if (options.maxPricePiastres !== undefined) {
+    values.push(options.maxPricePiastres);
+    having.push(`MIN(v.price_piastres) FILTER (WHERE v.is_active) <= $${values.length}`);
+  }
+  const havingSql = having.length ? `HAVING ${having.join(' AND ')}` : '';
+
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
+  // The count has to agree with the list, so when a price window narrows the
+  // rows the count is taken over the same grouped query instead of a flat one.
   const countResult = await runner.query<{ count: string }>(
-    `SELECT COUNT(*)::text AS count
-       FROM products p
-       JOIN categories c ON c.id = p.category_id
-       ${where}`,
+    having.length
+      ? `SELECT COUNT(*)::text AS count FROM (
+           SELECT p.id
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             LEFT JOIN product_variants v ON v.product_id = p.id
+             ${where}
+            GROUP BY p.id
+            ${havingSql}
+         ) matching`
+      : `SELECT COUNT(*)::text AS count
+           FROM products p
+           JOIN categories c ON c.id = p.category_id
+           ${where}`,
     values,
   );
 
@@ -191,6 +223,7 @@ export async function listProducts(
        ${salesJoin}
        ${where}
       GROUP BY p.id, c.slug, c.name_ar, c.name_en${options.sort === 'popular' ? ', sold.qty' : ''}
+      ${havingSql}
       ORDER BY ${orderBy(options.sort)}
       LIMIT $${values.length - 1} OFFSET $${values.length}`,
     values,

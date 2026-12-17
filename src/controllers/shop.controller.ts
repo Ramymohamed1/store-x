@@ -19,10 +19,52 @@ import { logger } from '../lib/logger.js';
 import { hasReviewedProduct, listApprovedReviews, ratingSummaries, ratingSummary } from '../models/review.model.js';
 import { hasBoughtProduct } from '../models/customer.model.js';
 import { fromE164 } from '../lib/phone.js';
+import { toPiastres } from '../lib/money.js';
 
 function parseSort(value: unknown): ProductSort {
   if (value === 'price_asc' || value === 'price_desc' || value === 'popular') return value;
   return 'newest';
+}
+
+/**
+ * A price window from the query string, written the way prices are written in
+ * the shop ("250", "250.50"). Anything that is not a positive amount is treated
+ * as "no bound", and a window that was typed backwards is read the right way
+ * round rather than answered with nothing.
+ */
+export interface PriceFilter {
+  minPiastres?: number;
+  maxPiastres?: number;
+  /** What the boxes show back, and what the next page keeps in its links. */
+  minInput: string;
+  maxInput: string;
+  active: boolean;
+}
+
+function parsePriceFilter(query: Record<string, unknown>): PriceFilter {
+  const read = (value: unknown): number | undefined => {
+    if (typeof value !== 'string' || value.trim() === '') return undefined;
+    const piastres = toPiastres(value);
+    return piastres > 0 ? piastres : undefined;
+  };
+  let min = read(query.min);
+  let max = read(query.max);
+  if (min !== undefined && max !== undefined && min > max) [min, max] = [max, min];
+  return {
+    minPiastres: min,
+    maxPiastres: max,
+    minInput: min === undefined ? '' : String(min / 100),
+    maxInput: max === undefined ? '' : String(max / 100),
+    active: min !== undefined || max !== undefined,
+  };
+}
+
+/** The query a pagination link has to carry so the window survives the page. */
+function priceQuery(price: PriceFilter): string {
+  const parts: string[] = [];
+  if (price.minPiastres !== undefined) parts.push(`min=${price.minPiastres / 100}`);
+  if (price.maxPiastres !== undefined) parts.push(`max=${price.maxPiastres / 100}`);
+  return parts.length ? `&${parts.join('&')}` : '';
 }
 
 /**
@@ -120,12 +162,15 @@ export async function home(req: Request, res: Response): Promise<void> {
 export async function allProducts(req: Request, res: Response): Promise<void> {
   const sort = parseSort(req.query.sort);
   const page = parsePage(req.query.page);
+  const price = parsePriceFilter(req.query);
   const { items, total } = await cached(
-    await catalogKey(`all:${sort}:${page}`),
+    await catalogKey(`all:${sort}:${page}:${price.minPiastres ?? ''}-${price.maxPiastres ?? ''}`),
     60,
     () =>
       listProducts({
         sort,
+        minPricePiastres: price.minPiastres,
+        maxPricePiastres: price.maxPiastres,
         limit: PRODUCTS_PER_PAGE,
         offset: (page - 1) * PRODUCTS_PER_PAGE,
       }),
@@ -140,6 +185,8 @@ export async function allProducts(req: Request, res: Response): Promise<void> {
     sort,
     basePath: '/shop',
     searchQuery: '',
+    price,
+    priceQuery: priceQuery(price),
   });
 }
 
@@ -149,13 +196,18 @@ export async function categoryPage(req: Request, res: Response): Promise<void> {
 
   const sort = parseSort(req.query.sort);
   const page = parsePage(req.query.page);
+  const price = parsePriceFilter(req.query);
   const { items, total } = await cached(
-    await catalogKey(`category:${category.slug}:${sort}:${page}`),
+    await catalogKey(
+      `category:${category.slug}:${sort}:${page}:${price.minPiastres ?? ''}-${price.maxPiastres ?? ''}`,
+    ),
     60,
     () =>
       listProducts({
         categorySlug: category.slug,
         sort,
+        minPricePiastres: price.minPiastres,
+        maxPricePiastres: price.maxPiastres,
         limit: PRODUCTS_PER_PAGE,
         offset: (page - 1) * PRODUCTS_PER_PAGE,
       }),
@@ -169,6 +221,8 @@ export async function categoryPage(req: Request, res: Response): Promise<void> {
     pagination: buildPagination(total, page, PRODUCTS_PER_PAGE),
     sort,
     basePath: `/c/${category.slug}`,
+    price,
+    priceQuery: priceQuery(price),
   });
 }
 
@@ -188,6 +242,8 @@ export async function searchPage(req: Request, res: Response): Promise<void> {
     sort,
     basePath: '/search',
     searchQuery: query,
+    price: { minInput: '', maxInput: '', active: false },
+    priceQuery: '',
   });
 }
 
