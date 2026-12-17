@@ -1,4 +1,5 @@
 import { pool } from '../db/pool.js';
+import { escapeLike } from './product.model.js';
 
 export interface Customer {
   id: number;
@@ -140,4 +141,93 @@ export async function hasBoughtProduct(input: {
     [input.customerId, input.phoneLocal, input.productId, input.productSlug],
   );
   return rows.length > 0;
+}
+
+export interface CustomerSummary {
+  id: number;
+  phone: string;
+  name: string;
+  createdAt: Date;
+  /** Orders that were not cancelled: the ones the shop actually served. */
+  orderCount: number;
+  /** Money taken from orders confirmed or further along, in piastres. */
+  spentPiastres: number;
+  lastOrderAt: Date | null;
+}
+
+interface CustomerSummaryRow {
+  id: number;
+  phone: string;
+  name: string;
+  created_at: Date;
+  order_count: string;
+  spent_piastres: string;
+  last_order_at: Date | null;
+}
+
+export interface ListCustomersOptions {
+  search?: string;
+  limit: number;
+  offset: number;
+}
+
+/**
+ * The customer book, for the back office. A phone number is the account here, so
+ * the search takes it in whichever shape it was typed: "0101..." and
+ * "+20101..." are the same person, and comparing digits only is what makes that
+ * true without asking the admin to know the storage format.
+ */
+export async function listCustomers(
+  options: ListCustomersOptions,
+): Promise<{ items: CustomerSummary[]; total: number }> {
+  const conditions: string[] = [];
+  const values: unknown[] = [];
+
+  const search = options.search?.trim();
+  if (search) {
+    values.push(`%${escapeLike(search)}%`);
+    const like = values.length;
+    values.push(search.replace(/\D/g, ''));
+    const digits = values.length;
+    conditions.push(
+      `(c.name ILIKE $${like} OR c.phone ILIKE $${like}
+        OR ($${digits} <> '' AND regexp_replace(c.phone, '\\D', '', 'g') LIKE '%' || $${digits} || '%'))`,
+    );
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const countResult = await pool.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count FROM customers c ${where}`,
+    values,
+  );
+
+  values.push(options.limit, options.offset);
+  const { rows } = await pool.query<CustomerSummaryRow>(
+    `SELECT c.id, c.phone, c.name, c.created_at,
+            COUNT(o.id) FILTER (WHERE o.status <> 'cancelled')::text AS order_count,
+            COALESCE(SUM(o.total_piastres) FILTER (WHERE o.status IN ('confirmed', 'shipped', 'delivered')), 0)::text
+              AS spent_piastres,
+            MAX(o.placed_at) AS last_order_at
+       FROM customers c
+       LEFT JOIN orders o ON o.customer_id = c.id
+       ${where}
+      GROUP BY c.id
+      ORDER BY c.created_at DESC, c.id DESC
+      LIMIT $${values.length - 1} OFFSET $${values.length}`,
+    values,
+  );
+
+  return {
+    items: rows.map((row) => ({
+      id: row.id,
+      phone: row.phone,
+      name: row.name,
+      createdAt: row.created_at,
+      orderCount: Number(row.order_count),
+      spentPiastres: Number(row.spent_piastres),
+      lastOrderAt: row.last_order_at,
+    })),
+    total: Number(countResult.rows[0]?.count ?? 0),
+  };
 }

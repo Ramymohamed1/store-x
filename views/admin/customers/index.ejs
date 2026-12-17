@@ -1,0 +1,44 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('admin.customers') %></h1>
+  <form class="filter-form" action="/admin/customers" method="get">
+    <label class="sr-only" for="q"><%= t('admin.searchCustomers') %></label>
+    <input id="q" type="search" name="q" value="<%= search %>" placeholder="<%= t('admin.searchCustomers') %>">
+    <button class="btn btn-sm btn-ghost" type="submit"><%= t('common.search') %></button>
+  </form>
+</div>
+
+<section class="panel">
+  <% if (customers.length === 0) { %>
+    <p class="muted"><%= search ? t('admin.noCustomersMatch') : t('admin.noCustomers') %></p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('admin.customer') %></th>
+          <th><%= t('admin.customerPhone') %></th>
+          <th><%= t('admin.customerOrders') %></th>
+          <th><%= t('admin.customerSpent') %></th>
+          <th><%= t('admin.customerLastOrder') %></th>
+          <th><%= t('admin.customerJoined') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% customers.forEach(function (customer) { %>
+          <tr>
+            <td><%= customer.name %></td>
+            <td class="small" dir="ltr"><a href="/admin/orders?q=<%= encodeURIComponent(customer.phone) %>"><%= customer.phone %></a></td>
+            <td class="small"><%= customer.orderCount %></td>
+            <td class="small"><%= formatMoney(customer.spentPiastres) %></td>
+            <td class="small"><%= customer.lastOrderAt ? formatDate(customer.lastOrderAt) : '—' %></td>
+            <td class="small"><%= formatDate(customer.createdAt) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <%- include('../../partials/pagination', { pagination: pagination, basePath: '/admin/customers', sort: null, searchQuery: search }) %>
+  <% } %>
+</section>
+
+<%- include('../partials/foot') %>

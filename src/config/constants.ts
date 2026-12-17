@@ -15,6 +15,7 @@ export const LOW_STOCK_THRESHOLD = 5;
 
 export const PRODUCTS_PER_PAGE = 9;
 export const ADMIN_ORDERS_PER_PAGE = 20;
+export const ADMIN_CUSTOMERS_PER_PAGE = 25;
 
 export const CURRENCY_AR = 'ج.م';
 export const CURRENCY_EN = 'EGP';
