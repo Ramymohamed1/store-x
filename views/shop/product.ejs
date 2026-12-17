@@ -1,5 +1,5 @@
 <%
-  var cutPath = cutImages.has(product.slug) ? '/img/cut/' + product.slug + '.png' : null;
+  var cutPath = cutOut(product);
 %>
 <%- include('../partials/head', { title: title, preloadImage: cutPath }) %>
 

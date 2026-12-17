@@ -4,7 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { createTranslator, dirOf, isLang, type Lang } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
 import { asset } from '../lib/assets.js';
-import { imageSourcesFor } from '../lib/image-sources.js';
+import { cutOutFor, imageSourcesFor } from '../lib/image-sources.js';
 import { countItemsForSession } from '../models/cart.model.js';
 import { listCategories, type Category } from '../models/category.model.js';
 import { cache, catalogKey } from '../lib/cache.js';
@@ -107,6 +107,9 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   };
   res.locals.formatDate = (date: Date | string) => dateFormatters[lang].format(new Date(date));
   res.locals.cutImages = cutSlugs;
+  // One place that decides whether a product still shows the picture it shipped
+  // with, so the grid, the hero and the product page cannot disagree.
+  res.locals.cutOut = (product: { slug: string; imagePath: string }) => cutOutFor(product.slug, product.imagePath, cutSlugs);
   res.locals.freeShippingThreshold = formatEGPCompact(FREE_SHIPPING_THRESHOLD_PIASTRES, lang);
   res.locals.adminUser = req.session.admin ?? null;
   res.locals.customer = req.session.customer ?? null;

@@ -31,3 +31,21 @@ export function imageSourcesFor(imagePath: string): ImageSources {
     card: { webp: `${base}-card.webp`, jpg: `${base}-card.jpg` },
   };
 }
+
+/**
+ * The picture a card shows when a cut-out exists for it.
+ *
+ * A cut-out is the seeded photograph with its studio background removed: it
+ * belongs to the catalogue the shop shipped with, not to whatever a merchant
+ * uploads later. So the cut-out is used only while the product still carries the
+ * picture it was seeded with - a picture that is still a file in the repository
+ * under the product's own slug. Once the stored path is anything else, an upload
+ * on Cloudinary or a file someone else put there, the uploaded picture is what
+ * the card shows. Otherwise a merchant changes a photograph, sees it on the
+ * product page, and finds the old one still on every grid.
+ */
+export function cutOutFor(slug: string, imagePath: string, available: ReadonlySet<string>): string | null {
+  const seeded = `/img/products/${slug}.jpg`;
+  if (imagePath !== seeded) return null;
+  return available.has(slug) ? `/img/cut/${slug}.png` : null;
+}

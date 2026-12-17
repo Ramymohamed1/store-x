@@ -40,6 +40,8 @@ function ensureViewLocals(req: Request, res: Response): void {
   res.locals.wishlistIds = [];
   res.locals.customer = null;
   res.locals.cutImages = new Set<string>();
+  // An error page never shows a cut-out: there is no product to show.
+  res.locals.cutOut = () => null;
   res.locals.currentUrl = req.originalUrl;
   res.locals.nameOf = (row: { nameAr: string; nameEn: string }) => (lang === 'ar' ? row.nameAr : row.nameEn);
 }
