@@ -4,6 +4,7 @@ import * as dashboard from '../controllers/admin/dashboard.controller.js';
 import * as orders from '../controllers/admin/orders.controller.js';
 import * as products from '../controllers/admin/products.controller.js';
 import * as reviews from '../controllers/admin/reviews.controller.js';
+import * as coupons from '../controllers/admin/coupons.controller.js';
 import { asyncHandler } from '../lib/async-handler.js';
 import { requireAdmin, requireRole, redirectIfSignedIn } from '../middleware/auth.js';
 import { adminAccountKey, loginKey, rateLimit } from '../middleware/rate-limit.js';
@@ -34,6 +35,13 @@ adminRouter.post('/orders/:id/status', adminOnly, asyncHandler(orders.updateOrde
 
 adminRouter.get('/reviews', asyncHandler(reviews.reviewList));
 adminRouter.post('/reviews/:id', adminOnly, asyncHandler(reviews.moderate));
+
+adminRouter.get('/coupons', asyncHandler(coupons.couponList));
+adminRouter.get('/coupons/new', asyncHandler(coupons.newCouponForm));
+adminRouter.post('/coupons', adminOnly, asyncHandler(coupons.createCouponAction));
+adminRouter.get('/coupons/:id/edit', asyncHandler(coupons.editCouponForm));
+adminRouter.post('/coupons/:id', adminOnly, asyncHandler(coupons.updateCouponAction));
+adminRouter.post('/coupons/:id/toggle', adminOnly, asyncHandler(coupons.toggleCouponAction));
 
 adminRouter.get('/products', asyncHandler(products.productList));
 adminRouter.get('/products/new', asyncHandler(products.newProductForm));

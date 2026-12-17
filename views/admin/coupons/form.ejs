@@ -1,0 +1,75 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= mode === 'create' ? t('admin.newCoupon') : t('admin.editCoupon') %></h1>
+  <div class="head-actions">
+    <a class="btn btn-ghost" href="/admin/coupons"><%= t('admin.backToCoupons') %></a>
+  </div>
+</div>
+
+<% var err = function (field) { return errors[field] ? t(errors[field]) : null; }; %>
+
+<form class="panel form" action="<%= mode === 'create' ? '/admin/coupons' : '/admin/coupons/' + coupon.id %>" method="post">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="field-grid">
+    <div class="field">
+      <label for="code"><%= t('coupon.label') %></label>
+      <input id="code" name="code" dir="ltr" value="<%= values.code %>" required maxlength="40">
+      <p class="hint"><%= t('admin.couponCodeHint') %></p>
+      <% if (err('code')) { %><p class="error"><%= err('code') %></p><% } %>
+    </div>
+
+    <div class="field">
+      <label for="kind"><%= t('admin.couponKind') %></label>
+      <select id="kind" name="kind">
+        <option value="percent" <%= values.kind === 'percent' ? 'selected' : '' %>><%= t('admin.couponKindPercent') %></option>
+        <option value="fixed" <%= values.kind === 'fixed' ? 'selected' : '' %>><%= t('admin.couponKindFixed') %></option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="value"><%= t('admin.couponValue') %></label>
+      <input id="value" name="value" inputmode="decimal" value="<%= values.value %>" required>
+      <p class="hint"><%= t('admin.couponValueHint') %></p>
+      <% if (err('value')) { %><p class="error"><%= err('value') %></p><% } %>
+    </div>
+
+    <div class="field">
+      <label for="minOrderEgp"><%= t('admin.couponMinimum') %></label>
+      <input id="minOrderEgp" name="minOrderEgp" inputmode="decimal" value="<%= values.minOrderEgp %>">
+      <% if (err('minOrderEgp')) { %><p class="error"><%= err('minOrderEgp') %></p><% } %>
+    </div>
+
+    <div class="field">
+      <label for="maxUses"><%= t('admin.couponUses') %></label>
+      <input id="maxUses" name="maxUses" inputmode="numeric" value="<%= values.maxUses %>">
+      <p class="hint"><%= t('admin.couponUsesHint') %></p>
+      <% if (err('maxUses')) { %><p class="error"><%= err('maxUses') %></p><% } %>
+    </div>
+
+    <div class="field">
+      <label for="startsAt"><%= t('admin.couponStarts') %></label>
+      <input id="startsAt" name="startsAt" type="datetime-local" value="<%= values.startsAt %>">
+      <% if (err('startsAt')) { %><p class="error"><%= err('startsAt') %></p><% } %>
+    </div>
+
+    <div class="field">
+      <label for="endsAt"><%= t('admin.couponEnds') %></label>
+      <input id="endsAt" name="endsAt" type="datetime-local" value="<%= values.endsAt %>">
+      <% if (err('endsAt')) { %><p class="error"><%= err('endsAt') %></p><% } %>
+    </div>
+  </div>
+
+  <label class="check"><input type="checkbox" name="isActive" <%= values.isActive ? 'checked' : '' %>> <%= t('admin.couponActive') %></label>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit"><%= t('common.save') %></button>
+  </div>
+
+  <% if (mode === 'edit') { %>
+    <p class="hint"><%= t('admin.couponUsed', { count: coupon.usedCount }) %></p>
+  <% } %>
+</form>
+
+<%- include('../partials/foot') %>

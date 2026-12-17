@@ -1,0 +1,60 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('admin.coupons') %></h1>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="/admin/coupons/new"><%= t('admin.newCoupon') %></a>
+  </div>
+</div>
+
+<section class="panel">
+  <% if (coupons.length === 0) { %>
+    <p class="muted"><%= t('admin.noCoupons') %></p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('admin.couponValue') %></th>
+          <th><%= t('admin.couponMinimum') %></th>
+          <th><%= t('admin.couponUses') %></th>
+          <th><%= t('admin.couponWindow') %></th>
+          <th><%= t('common.status') %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% coupons.forEach(function (coupon) { %>
+          <tr>
+            <td>
+              <a href="/admin/coupons/<%= coupon.id %>/edit"><%= coupon.code %></a>
+              <div class="muted small">
+                <%= coupon.kind === 'percent' ? t('admin.couponPercent', { value: coupon.value }) : formatMoney(coupon.value) %>
+              </div>
+            </td>
+            <td class="small"><%= coupon.minOrderPiastres === 0 ? t('admin.couponNoMinimum') : formatMoney(coupon.minOrderPiastres) %></td>
+            <td class="small"><%= coupon.usedCount %> / <%= coupon.maxUses === null ? '∞' : coupon.maxUses %></td>
+            <td class="small">
+              <%= coupon.startsAt ? formatDate(coupon.startsAt) : '—' %>
+              →
+              <%= coupon.endsAt ? formatDate(coupon.endsAt) : '—' %>
+            </td>
+            <td>
+              <span class="pill <%= coupon.isActive ? 'pill-delivered' : 'pill-cancelled' %>">
+                <%= coupon.isActive ? t('admin.active') : t('admin.inactive') %>
+              </span>
+            </td>
+            <td class="cell-actions">
+              <a class="btn btn-sm btn-ghost" href="/admin/coupons/<%= coupon.id %>/edit"><%= t('common.edit') %></a>
+              <form action="/admin/coupons/<%= coupon.id %>/toggle" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="link-danger" type="submit"><%= coupon.isActive ? t('admin.deactivate') : t('admin.activate') %></button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/foot') %>
