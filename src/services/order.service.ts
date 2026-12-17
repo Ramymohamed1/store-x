@@ -8,6 +8,8 @@ import { normalizeEgyptianMobile } from '../lib/phone.js';
 import { HttpError } from '../lib/http-error.js';
 import { logger } from '../lib/logger.js';
 import { computeTotals } from './pricing.service.js';
+import { evaluateCoupon } from './coupon.service.js';
+import { findCouponByCode, redeemCoupon } from '../models/coupon.model.js';
 
 export interface CheckoutInput {
   sessionId: string;
@@ -22,6 +24,8 @@ export interface CheckoutInput {
   notes: string;
   paymentMethod: PaymentMethod;
   paymentReference: string;
+  /** A code the shopper typed at checkout. Checked again here, never trusted. */
+  couponCode?: string | null;
 }
 
 export interface StockProblem {
@@ -33,7 +37,7 @@ export interface StockProblem {
   reason: 'out_of_stock' | 'unavailable';
 }
 
-export type CheckoutFailure = 'EMPTY_CART' | 'STOCK' | 'GOVERNORATE' | 'PAYMENT';
+export type CheckoutFailure = 'EMPTY_CART' | 'STOCK' | 'GOVERNORATE' | 'PAYMENT' | 'COUPON';
 
 export class CheckoutError extends Error {
   constructor(
@@ -172,10 +176,33 @@ async function placeOrderOnce(input: CheckoutInput): Promise<{ orderId: number; 
     }
     if (problems.length > 0) throw new CheckoutError('STOCK', problems);
 
+    // The code is read again from the database inside the transaction: the
+    // checkout page's figure is a preview, not a promise.
+    let coupon = null as Awaited<ReturnType<typeof findCouponByCode>>;
+    let discountPiastres = 0;
+    if (input.couponCode) {
+      coupon = await findCouponByCode(input.couponCode, tx);
+      const subtotalPreview = items.reduce(
+        (sum, item) => sum + locked.get(item.variantId)!.price_piastres * item.qty,
+        0,
+      );
+      const evaluation = evaluateCoupon(coupon, subtotalPreview);
+      if (!evaluation.ok) throw new CheckoutError('COUPON');
+      discountPiastres = evaluation.discountPiastres;
+    }
+
     const totals = computeTotals(
       items.map((item) => ({ unitPricePiastres: locked.get(item.variantId)!.price_piastres, qty: item.qty })),
       governorate.shippingPiastres,
+      discountPiastres,
     );
+
+    // Spending the code happens here, in the same transaction as the order: if
+    // the last use went a moment ago, the whole order rolls back rather than
+    // handing out a discount the shop no longer owes.
+    if (coupon && !(await redeemCoupon(tx, coupon.code))) {
+      throw new CheckoutError('COUPON');
+    }
 
     // Stock is spent with one conditional statement per line, before anything is
     // written. `WHERE stock_qty >= $2` is the check and the decrement in the same
@@ -223,6 +250,8 @@ async function placeOrderOnce(input: CheckoutInput): Promise<{ orderId: number; 
       paymentMethod: input.paymentMethod,
       paymentReference: input.paymentMethod === 'instapay' ? input.paymentReference : '',
       subtotalPiastres: totals.subtotalPiastres,
+      discountPiastres: totals.discountPiastres,
+      couponCode: coupon ? coupon.code : null,
       shippingPiastres: totals.shippingPiastres,
       totalPiastres: totals.totalPiastres,
     });

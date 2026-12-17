@@ -100,7 +100,7 @@
       <button class="btn checkout__submit" type="submit"><%= t('checkout.placeOrder') %></button>
     </form>
 
-    <aside class="cart__summary" data-summary data-subtotal="<%= cart.totals.subtotalPiastres %>" data-currency="<%= lang === 'ar' ? 'ج.م' : 'EGP' %>" data-lang="<%= lang %>" data-free-label="<%= t('common.free') %>">
+    <aside class="cart__summary" data-summary data-subtotal="<%= cart.totals.subtotalPiastres %>" data-discount="<%= coupon ? coupon.discountPiastres : 0 %>" data-currency="<%= lang === 'ar' ? 'ج.م' : 'EGP' %>" data-lang="<%= lang %>" data-free-label="<%= t('common.free') %>">
       <h2 class="cart__summary-title"><%= t('checkout.summary') %></h2>
 
       <ul class="checkout__items">
@@ -112,18 +112,49 @@
         <% }) %>
       </ul>
 
+      <%# A discount code is applied here, in its own form: it must not submit the
+          order, and it must survive a page that failed validation. %>
+      <div class="coupon">
+        <% if (coupon) { %>
+          <div class="coupon__applied">
+            <span class="coupon__code"><%= coupon.code %></span>
+            <span class="coupon__value">− <%= formatMoney(coupon.discountPiastres) %></span>
+            <form action="/checkout/coupon/remove" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="link-danger" type="submit"><%= t('coupon.remove') %></button>
+            </form>
+          </div>
+        <% } else { %>
+          <form class="coupon__form" action="/checkout/coupon" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="label" for="couponCode"><%= t('coupon.label') %></label>
+            <div class="coupon__row">
+              <input class="input" id="couponCode" name="code" dir="ltr" maxlength="40"
+                     autocomplete="off" placeholder="<%= t('coupon.placeholder') %>">
+              <button class="btn-ghost" type="submit"><%= t('coupon.apply') %></button>
+            </div>
+          </form>
+        <% } %>
+      </div>
+
       <dl class="cart__totals">
         <div>
           <dt><%= t('common.subtotal') %></dt>
           <dd><%= formatMoney(cart.totals.subtotalPiastres) %></dd>
         </div>
+        <% if (coupon) { %>
+          <div class="cart__discount">
+            <dt><%= t('coupon.discount') %></dt>
+            <dd data-discount-cell>− <%= formatMoney(coupon.discountPiastres) %></dd>
+          </div>
+        <% } %>
         <div>
           <dt><%= t('common.shipping') %></dt>
           <dd data-shipping-cell class="cart__note">—</dd>
         </div>
         <div class="cart__grand">
           <dt><%= t('common.total') %></dt>
-          <dd data-total-cell><%= formatMoney(cart.totals.subtotalPiastres) %></dd>
+          <dd data-total-cell><%= formatMoney(cart.totals.subtotalPiastres - (coupon ? coupon.discountPiastres : 0)) %></dd>
         </div>
       </dl>
       <p class="hint" data-shipping-note><%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>

@@ -45,6 +45,12 @@
 
     <dl class="totals">
       <div><dt><%= t('common.subtotal') %></dt><dd><%= formatMoney(order.subtotalPiastres) %></dd></div>
+      <% if (order.discountPiastres > 0) { %>
+        <div class="totals__discount">
+          <dt><%= t('coupon.discount') %><% if (order.couponCode) { %> <span class="totals__code"><%= order.couponCode %></span><% } %></dt>
+          <dd>− <%= formatMoney(order.discountPiastres) %></dd>
+        </div>
+      <% } %>
       <div><dt><%= t('common.shipping') %></dt><dd><%= order.shippingPiastres === 0 ? t('common.free') : formatMoney(order.shippingPiastres) %></dd></div>
       <div class="total-row"><dt><%= t('common.total') %></dt><dd><%= formatMoney(order.totalPiastres) %></dd></div>
     </dl>
