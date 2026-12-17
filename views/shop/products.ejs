@@ -7,6 +7,8 @@
       <p class="hint"><%= t('common.results', { count: pagination.total }) %></p>
     </div>
 
+    <%# One form, because sort and the price window are two answers to the same
+        question and leaving either out of the submit would silently drop it. %>
     <form class="sort" action="<%= basePath %>" method="get">
       <% if (searchQuery) { %><input type="hidden" name="q" value="<%= searchQuery %>"><% } %>
       <label class="label" for="sort"><%= t('common.sortBy') %></label>
@@ -16,15 +18,31 @@
         <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>><%= t('common.sort.priceAsc') %></option>
         <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>><%= t('common.sort.priceDesc') %></option>
       </select>
+
+      <span class="sort__price">
+        <label class="label" for="min"><%= t('filter.price') %></label>
+        <input class="input sort__amount" id="min" name="min" inputmode="decimal" value="<%= price.minInput %>" placeholder="<%= t('filter.priceFrom') %>" aria-label="<%= t('filter.priceFrom') %>">
+        <input class="input sort__amount" id="max" name="max" inputmode="decimal" value="<%= price.maxInput %>" placeholder="<%= t('filter.priceTo') %>" aria-label="<%= t('filter.priceTo') %>">
+      </span>
+
       <button class="btn-ghost btn" type="submit"><%= t('common.apply') %></button>
+      <% if (price.active) { %>
+        <a class="btn-ghost btn" href="<%= basePath %><%= searchQuery ? '?q=' + encodeURIComponent(searchQuery) : '' %>"><%= t('filter.clear') %></a>
+      <% } %>
     </form>
   </div>
 
   <% if (products.length === 0) { %>
     <div class="empty">
-      <h2><%= t('common.empty') %></h2>
-      <p><%= t('wishlist.emptyBody') %></p>
-      <a class="btn" href="/"><%= t('errors.goHome') %></a>
+      <% if (price.active) { %>
+        <h2><%= t('filter.empty') %></h2>
+        <p><%= t('filter.emptyBody') %></p>
+        <a class="btn" href="<%= basePath %><%= searchQuery ? '?q=' + encodeURIComponent(searchQuery) : '' %>"><%= t('filter.clear') %></a>
+      <% } else { %>
+        <h2><%= t('common.empty') %></h2>
+        <p><%= t('wishlist.emptyBody') %></p>
+        <a class="btn" href="/"><%= t('errors.goHome') %></a>
+      <% } %>
     </div>
   <% } else { %>
     <div class="grid">
@@ -32,7 +50,7 @@
         <%- include('../partials/product-card', { product: product }) %>
       <% }) %>
     </div>
-    <%- include('../partials/pagination', { pagination: pagination, basePath: basePath, sort: sort, searchQuery: searchQuery }) %>
+    <%- include('../partials/pagination', { pagination: pagination, basePath: basePath, sort: sort, searchQuery: searchQuery, extraQuery: priceQuery }) %>
   <% } %>
 </section>
 

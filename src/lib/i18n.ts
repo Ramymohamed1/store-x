@@ -306,6 +306,15 @@ const dict: Record<string, Entry> = {
   'validation.couponWindow': { ar: 'تاريخ البداية بعد تاريخ النهاية.', en: 'The start is after the end.' },
   'validation.date': { ar: 'التاريخ غير صحيح.', en: 'That date is not valid.' },
 
+  'filter.price': { ar: 'السعر', en: 'Price' },
+  'filter.priceFrom': { ar: 'من', en: 'From' },
+  'filter.priceTo': { ar: 'إلى', en: 'To' },
+  'filter.clear': { ar: 'إزالة الفلتر', en: 'Clear filter' },
+  'filter.empty': { ar: 'لا يوجد منتج في هذا النطاق', en: 'Nothing in that price range' },
+  'filter.emptyBody': {
+    ar: 'جرّب نطاقًا أوسع، أو أزل الفلتر لترى كل ما في هذا القسم.',
+    en: 'Try a wider range, or clear the filter to see everything here.',
+  },
   'coupon.label': { ar: 'كود الخصم', en: 'Discount code' },
   'coupon.placeholder': { ar: 'أدخل الكود', en: 'Enter a code' },
   'coupon.apply': { ar: 'تطبيق', en: 'Apply' },

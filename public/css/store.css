@@ -1319,9 +1319,22 @@ html.still .reveal {
 
 .sort {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
+}
+
+/* The price window sits in the same row as the sort, so the two answers to
+   "which products" are given in one place. */
+.sort__price {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sort__amount {
+  inline-size: 6.5rem;
 }
 
 .sort .select {
