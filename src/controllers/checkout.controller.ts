@@ -7,6 +7,61 @@ import { fieldErrors } from '../validators/errors.js';
 import { setFlash } from '../middleware/flash.js';
 import { payments } from '../services/payments/index.js';
 import { fromE164 } from '../lib/phone.js';
+import { findCouponByCode } from '../models/coupon.model.js';
+import { couponMessageKey, evaluateCoupon } from '../services/coupon.service.js';
+
+/**
+ * What the code in this session is worth against a basket of this size. The
+ * session carries the code only; the discount is worked out here every time, so
+ * a coupon that expired, ran out or was switched off stops applying at once.
+ */
+async function appliedCoupon(req: Request, res: Response, subtotalPiastres: number) {
+  const code = req.session.coupon;
+  if (!code) return null;
+
+  const coupon = await findCouponByCode(code);
+  const evaluation = evaluateCoupon(coupon, subtotalPiastres);
+  if (!coupon || !evaluation.ok) {
+    delete req.session.coupon;
+    setFlash(req, { type: 'error', text: res.locals.t(couponMessageKey(evaluation.reason ?? 'unknown')) });
+    return null;
+  }
+  return { code: coupon.code, discountPiastres: evaluation.discountPiastres };
+}
+
+export async function applyCoupon(req: Request, res: Response): Promise<void> {
+  const raw = typeof req.body.code === 'string' ? req.body.code : '';
+  const cart = await loadCart(req.sessionID);
+
+  if (raw.trim() === '') {
+    delete req.session.coupon;
+    res.redirect('/checkout');
+    return;
+  }
+
+  const coupon = await findCouponByCode(raw);
+  const evaluation = evaluateCoupon(coupon, cart.totals.subtotalPiastres);
+
+  if (!evaluation.ok) {
+    delete req.session.coupon;
+    const key = couponMessageKey(evaluation.reason ?? 'unknown');
+    const text = evaluation.reason === 'below_minimum' && coupon
+      ? res.locals.t(key, { amount: res.locals.formatMoneyShort(coupon.minOrderPiastres) })
+      : res.locals.t(key);
+    setFlash(req, { type: 'error', text });
+    res.redirect('/checkout');
+    return;
+  }
+
+  req.session.coupon = coupon!.code;
+  setFlash(req, { type: 'success', text: res.locals.t('coupon.applied', { code: coupon!.code }) });
+  res.redirect('/checkout');
+}
+
+export async function removeCoupon(req: Request, res: Response): Promise<void> {
+  delete req.session.coupon;
+  res.redirect('/checkout');
+}
 
 export async function showCheckout(req: Request, res: Response): Promise<void> {
   const governorates = await listGovernorates();
@@ -25,11 +80,14 @@ export async function showCheckout(req: Request, res: Response): Promise<void> {
     ? checkoutEcho({ customerName: account.name, customerPhone: fromE164(account.phone) ?? '' })
     : checkoutEcho({});
 
+  const coupon = await appliedCoupon(req, res, cart.totals.subtotalPiastres);
+
   res.render('checkout/index', {
     title: res.locals.t('checkout.title'),
     cart,
     governorates,
     cardAvailable: payments.isConfigured,
+    coupon,
     values,
     errors: {},
   });
@@ -51,6 +109,8 @@ export async function submitCheckout(req: Request, res: Response): Promise<void>
       title: res.locals.t('checkout.title'),
       cart,
       governorates,
+      cardAvailable: payments.isConfigured,
+      coupon: await appliedCoupon(req, res, cart.totals.subtotalPiastres),
       values: checkoutEcho(req.body as Record<string, unknown>),
       errors: fieldErrors(parsed.error),
     });
@@ -63,6 +123,8 @@ export async function submitCheckout(req: Request, res: Response): Promise<void>
       title: res.locals.t('checkout.title'),
       cart,
       governorates,
+      cardAvailable: payments.isConfigured,
+      coupon: await appliedCoupon(req, res, cart.totals.subtotalPiastres),
       values: checkoutEcho(req.body as Record<string, unknown>),
       errors: { governorateId: 'validation.governorate' },
     });
@@ -82,7 +144,10 @@ export async function submitCheckout(req: Request, res: Response): Promise<void>
       notes: parsed.data.notes ?? '',
       paymentMethod: parsed.data.paymentMethod,
       paymentReference: parsed.data.paymentReference ?? '',
+      couponCode: req.session.coupon ?? null,
     });
+
+    delete req.session.coupon;
 
     req.session.orderAccess = [...(req.session.orderAccess ?? []), orderNumber];
     setFlash(req, { type: 'success', text: res.locals.t('flash.orderPlaced') });
@@ -111,7 +176,12 @@ export async function submitCheckout(req: Request, res: Response): Promise<void>
           ? 'checkout.codHint'
           : error.code === 'EMPTY_CART'
             ? 'cart.empty'
-            : 'validation.governorate';
+            : error.code === 'COUPON'
+              ? 'coupon.error.gone'
+              : 'validation.governorate';
+      // A coupon that stopped being valid between the page and the submit is
+      // dropped from the session, so the next attempt is priced without it.
+      if (error.code === 'COUPON') delete req.session.coupon;
       setFlash(req, { type: 'error', text: res.locals.t(messageKey) });
       res.redirect('/checkout');
       return;

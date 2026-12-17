@@ -90,7 +90,11 @@
 
     if (!payload || !payload.ok) {
       if (shippingCell) shippingCell.textContent = '—';
-      if (totalCell) totalCell.textContent = money(Number(summary.getAttribute('data-subtotal')) || 0);
+      if (totalCell) {
+        var bare = Number(summary.getAttribute('data-subtotal')) || 0;
+        var off = Number(summary.getAttribute('data-discount')) || 0;
+        totalCell.textContent = money(bare - off);
+      }
       return;
     }
 

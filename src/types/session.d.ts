@@ -32,5 +32,11 @@ declare module 'express-session' {
     customer?: CustomerSession;
     /** Order numbers this browser is allowed to view, so the confirmation page works without a phone in the URL. */
     orderAccess?: string[];
+    /**
+     * The coupon code this browser has applied at checkout. Only a code: what it
+     * is worth is worked out again from the database on every page and again when
+     * the order is placed.
+     */
+    coupon?: string;
   }
 }
