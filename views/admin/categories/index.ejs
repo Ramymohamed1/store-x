@@ -1,0 +1,45 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('admin.categories') %></h1>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="/admin/categories/new"><%= t('admin.newCategory') %></a>
+  </div>
+</div>
+
+<section class="panel">
+  <% if (categories.length === 0) { %>
+    <p class="muted"><%= t('admin.noCategories') %></p>
+  <% } else { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('admin.categoryName') %></th>
+          <th><%= t('admin.categorySlug') %></th>
+          <th><%= t('admin.categoryOrder') %></th>
+          <th><%= t('admin.categoryProducts') %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% categories.forEach(function (category) { %>
+          <tr>
+            <td>
+              <a href="/admin/categories/<%= category.id %>/edit"><%= category.nameAr %></a>
+              <div class="muted small" dir="ltr"><%= category.nameEn %></div>
+            </td>
+            <td class="small" dir="ltr">/c/<%= category.slug %></td>
+            <td class="small"><%= category.sortOrder %></td>
+            <td class="small"><%= category.productCount %></td>
+            <td class="cell-actions">
+              <a class="btn btn-sm btn-ghost" href="/admin/categories/<%= category.id %>/edit"><%= t('common.edit') %></a>
+              <a class="btn btn-sm btn-ghost" href="/c/<%= category.slug %>" target="_blank" rel="noopener"><%= t('admin.viewCategory') %></a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/foot') %>

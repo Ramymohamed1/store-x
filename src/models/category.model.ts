@@ -62,3 +62,52 @@ export async function findCategoryById(id: number, runner: Runner = pool): Promi
   );
   return rows[0] ? map(rows[0]) : null;
 }
+
+/** True when another category already owns this slug. */
+export async function slugExists(slug: string, exceptId?: number, runner: Runner = pool): Promise<boolean> {
+  const { rows } = await runner.query<{ id: number }>(
+    `SELECT id FROM categories WHERE slug = $1 AND ($2::int IS NULL OR id <> $2)`,
+    [slug, exceptId ?? null],
+  );
+  return rows.length > 0;
+}
+
+/**
+ * How many products point at a category, active or not. A category that still
+ * holds products is not deleted: the products would lose the shelf they sit on,
+ * and a foreign key would refuse the delete anyway.
+ */
+export async function countCategoryProducts(id: number, runner: Runner = pool): Promise<number> {
+  const { rows } = await runner.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count FROM products WHERE category_id = $1`,
+    [id],
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
+export interface CategoryInput {
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  sortOrder: number;
+}
+
+export async function createCategory(input: CategoryInput, runner: Runner = pool): Promise<number> {
+  const { rows } = await runner.query<{ id: number }>(
+    `INSERT INTO categories (slug, name_ar, name_en, sort_order)
+     VALUES ($1, $2, $3, $4) RETURNING id`,
+    [input.slug, input.nameAr, input.nameEn, input.sortOrder],
+  );
+  return rows[0]!.id;
+}
+
+export async function updateCategory(id: number, input: CategoryInput, runner: Runner = pool): Promise<void> {
+  await runner.query(
+    `UPDATE categories SET slug = $2, name_ar = $3, name_en = $4, sort_order = $5 WHERE id = $1`,
+    [id, input.slug, input.nameAr, input.nameEn, input.sortOrder],
+  );
+}
+
+export async function deleteCategory(id: number, runner: Runner = pool): Promise<void> {
+  await runner.query(`DELETE FROM categories WHERE id = $1`, [id]);
+}

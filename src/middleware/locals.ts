@@ -6,6 +6,8 @@ import { formatEGP, formatEGPCompact } from '../lib/money.js';
 import { asset } from '../lib/assets.js';
 import { imageSourcesFor } from '../lib/image-sources.js';
 import { countItemsForSession } from '../models/cart.model.js';
+import { listCategories, type Category } from '../models/category.model.js';
+import { cache, catalogKey } from '../lib/cache.js';
 import { wishlistOwner, wishlistProductIds } from '../models/wishlist.model.js';
 import { logger } from '../lib/logger.js';
 import { FREE_SHIPPING_THRESHOLD_PIASTRES } from '../config/constants.js';
@@ -126,6 +128,27 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
     logger.warn('could not read the wish list', error);
     res.locals.wishlistIds = [];
     res.locals.wishlistCount = 0;
+  }
+
+  // The shop's own shelves, in the order the back office set. They are cached
+  // with the rest of the catalogue, so every page does not pay for the query and
+  // a category written in the admin shows up without a deploy.
+  res.locals.navCategories = [] as Category[];
+  if (!req.path.startsWith('/admin')) {
+    try {
+      const key = await catalogKey('nav:categories');
+      const hit = await cache.get<Category[]>(key);
+      if (hit) {
+        res.locals.navCategories = hit;
+      } else {
+        const categories = await listCategories();
+        res.locals.navCategories = categories;
+        await cache.set(key, categories, 300);
+      }
+    } catch (error) {
+      // A missing nav is a page that still works; the shop keeps selling.
+      logger.warn('could not read the category list', error);
+    }
   }
 
   try {
