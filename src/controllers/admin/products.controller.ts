@@ -19,7 +19,7 @@ import { toPiastres } from '../../lib/money.js';
 import { notFound } from '../../lib/http-error.js'
 import { invalidateCatalog } from '../../lib/cache.js';
 import { buildPagination, parsePage } from '../../lib/pagination.js';
-import { storeProductImage } from '../../services/product-image.service.js';
+import { imageStorage } from '../../services/image-storage/index.js';
 import { logger } from '../../lib/logger.js';
 import { uploadedImage } from '../../middleware/upload.js';
 import { forgetAsset } from '../../lib/assets.js';
@@ -331,7 +331,7 @@ export async function uploadProductImageAction(req: Request, res: Response): Pro
   }
 
   try {
-    const { imagePath, files } = await storeProductImage(product.slug, file.buffer);
+    const { imagePath, files } = await imageStorage.store(product.slug, file.buffer);
     // The picture changed while the process is running, so its cached hash has to
     // go with it or every page would keep asking for the old one.
     for (const written of files) forgetAsset(written.replace(/^.*public/, ''));

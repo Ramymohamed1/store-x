@@ -22,6 +22,13 @@ const schema = z.object({
   PAYMOB_IFRAME_ID: z.string().default(''),
   PAYMOB_HMAC_SECRET: z.string().default(''),
   PAYMOB_BASE_URL: z.string().url().default('https://accept.paymob.com'),
+
+  // Cloudinary, optional. Without all three values a product picture is written to
+  // the app's own filesystem, which is not durable on a hosted shop - so these are
+  // what an operator should set. No credential ever lives in the repository.
+  CLOUDINARY_CLOUD_NAME: z.string().default(''),
+  CLOUDINARY_API_KEY: z.string().default(''),
+  CLOUDINARY_API_SECRET: z.string().default(''),
 });
 
 const parsed = schema.safeParse(process.env);
