@@ -7,7 +7,9 @@ import { setFlash } from '../middleware/flash.js';
 import { safeRedirectPath } from '../lib/async-handler.js';
 import { moveCartToSession } from '../models/cart.model.js';
 import { mergeGuestWishlist } from '../models/wishlist.model.js';
-import { findCustomerById, listCustomerOrders } from '../models/customer.model.js';
+import { findCustomerById, listCustomerOrders, updateCustomerEmail } from '../models/customer.model.js';
+import { forgotSchema, resetSchema, customerEmailSchema } from '../validators/password-reset.validator.js';
+import { requestPasswordReset, resetPassword } from '../services/password-reset.service.js';
 import { formatEgyptianMobile, fromE164 } from '../lib/phone.js';
 import type { Customer } from '../models/customer.model.js';
 
@@ -133,6 +135,93 @@ export async function login(req: Request, res: Response): Promise<void> {
   res.redirect(redirectAfter(req));
 }
 
+/**
+ * The reset request. The answer is the same whether the account exists, has no
+ * email, or is not there at all: a form that tells you which is a form that
+ * tells a stranger who shops here.
+ */
+export async function forgotForm(req: Request, res: Response): Promise<void> {
+  res.render('account/forgot', {
+    title: res.locals.t('account.forgotTitle'),
+    values: { handle: '' },
+    errors: {},
+    sent: false,
+  });
+}
+
+export async function requestReset(req: Request, res: Response): Promise<void> {
+  const values = { handle: String(req.body.handle ?? '') };
+  const parsed = forgotSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(422).render('account/forgot', {
+      title: res.locals.t('account.forgotTitle'),
+      values,
+      errors: fieldErrors(parsed.error),
+      sent: false,
+    });
+    return;
+  }
+
+  await requestPasswordReset(parsed.data.handle, `${req.protocol}://${req.get('host') ?? ''}`);
+
+  res.render('account/forgot', {
+    title: res.locals.t('account.forgotTitle'),
+    values: { handle: '' },
+    errors: {},
+    sent: true,
+  });
+}
+
+export async function resetForm(req: Request, res: Response): Promise<void> {
+  res.render('account/reset', {
+    title: res.locals.t('account.resetTitle'),
+    token: String(req.params.token ?? ''),
+    errors: {},
+  });
+}
+
+export async function resetPasswordAction(req: Request, res: Response): Promise<void> {
+  const token = String(req.params.token ?? '');
+  const parsed = resetSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(422).render('account/reset', {
+      title: res.locals.t('account.resetTitle'),
+      token,
+      errors: fieldErrors(parsed.error),
+    });
+    return;
+  }
+
+  const result = await resetPassword(token, parsed.data.password);
+  if (result === 'invalid') {
+    res.status(410).render('account/reset', {
+      title: res.locals.t('account.resetTitle'),
+      token,
+      errors: { _form: 'account.resetExpired' },
+    });
+    return;
+  }
+
+  setFlash(req, { type: 'success', text: res.locals.t('account.resetDone') });
+  res.redirect('/account/login');
+}
+
+/** Saves the optional address a reset link would be sent to. */
+export async function saveEmail(req: Request, res: Response): Promise<void> {
+  const parsed = customerEmailSchema.safeParse(req.body);
+  if (!parsed.success) {
+    setFlash(req, { type: 'error', text: res.locals.t(fieldErrors(parsed.error).email ?? 'validation.email') });
+    res.redirect('/account');
+    return;
+  }
+
+  await updateCustomerEmail(req.session.customer!.id, parsed.data.email === '' ? null : parsed.data.email);
+  setFlash(req, { type: 'success', text: res.locals.t('account.emailSaved') });
+  res.redirect('/account');
+}
+
 export function logout(req: Request, res: Response): void {
   req.session.destroy(() => {
     res.clearCookie('storex.sid');
@@ -158,7 +247,7 @@ export async function dashboard(req: Request, res: Response): Promise<void> {
 
   res.render('account/index', {
     title: res.locals.t('account.title'),
-    account: { name: account.name, phone: account.phone },
+    account: { name: account.name, phone: account.phone, email: account.email },
     phoneDisplay: formatEgyptianMobile(phoneLocal),
     memberSince: account.createdAt,
     orders,

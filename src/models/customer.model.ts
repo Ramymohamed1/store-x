@@ -6,6 +6,11 @@ export interface Customer {
   /** E.164, e.g. +201012345678. */
   phone: string;
   name: string;
+  /**
+   * Optional, and the only place a reset link can be sent. An account without
+   * one works exactly as before; it simply cannot be reset by email yet.
+   */
+  email: string | null;
   passwordHash: string;
   /** Null until an SMS code confirms the number. Nothing gates on it yet. */
   phoneVerifiedAt: Date | null;
@@ -16,6 +21,7 @@ interface CustomerRow {
   id: number;
   phone: string;
   name: string;
+  email: string | null;
   password_hash: string;
   phone_verified_at: Date | null;
   created_at: Date;
@@ -25,13 +31,14 @@ const mapCustomer = (row: CustomerRow): Customer => ({
   id: row.id,
   phone: row.phone,
   name: row.name,
+  email: row.email,
   passwordHash: row.password_hash,
   phoneVerifiedAt: row.phone_verified_at,
   createdAt: row.created_at,
 });
 
 const SELECT_CUSTOMER = `
-  SELECT id, phone, name, password_hash, phone_verified_at, created_at
+  SELECT id, phone, name, email, password_hash, phone_verified_at, created_at
     FROM customers`;
 
 export async function findCustomerByPhone(phone: string): Promise<Customer | null> {
@@ -58,6 +65,20 @@ export async function insertCustomer(input: {
     [input.phone, input.name, input.passwordHash],
   );
   return mapCustomer(rows[0]!);
+}
+
+/** The account that owns an inbox, if any. Case does not matter to an email. */
+export async function findCustomerByEmail(email: string): Promise<Customer | null> {
+  const { rows } = await pool.query<CustomerRow>(
+    `${SELECT_CUSTOMER} WHERE lower(email) = lower($1) LIMIT 1`,
+    [email],
+  );
+  const row = rows[0];
+  return row ? mapCustomer(row) : null;
+}
+
+export async function updateCustomerEmail(id: number, email: string | null): Promise<void> {
+  await pool.query(`UPDATE customers SET email = $2, updated_at = now() WHERE id = $1`, [id, email]);
 }
 
 export async function updateCustomerPasswordHash(id: number, passwordHash: string): Promise<void> {

@@ -46,6 +46,20 @@
     </ul>
   <% } %>
 
+  <%# The address a reset link can reach. Optional, and said plainly: an account
+      without one works, it just cannot be reset by mail. %>
+  <section class="account__email">
+    <h2 class="account__subtitle"><%= t('account.email') %></h2>
+    <form class="account__email-form" action="/account/email" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="visually-hidden" for="email"><%= t('account.email') %></label>
+      <input class="input" id="email" name="email" type="email" dir="ltr" autocomplete="email" maxlength="120"
+             value="<%= account.email || '' %>" placeholder="you@example.com">
+      <button class="btn-ghost" type="submit"><%= t('account.saveEmail') %></button>
+    </form>
+    <p class="account__note"><%= t('account.emailHint') %></p>
+  </section>
+
   <p class="account__note"><%= t('account.securityNote') %></p>
 </div>
 

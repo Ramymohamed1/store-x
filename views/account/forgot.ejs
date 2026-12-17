@@ -1,0 +1,36 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page auth">
+  <section class="auth__panel">
+    <header class="auth__head">
+      <p class="auth__kicker"><%= t('brand.name') %></p>
+      <h1 class="display-2 auth__title"><%= t('account.forgotTitle') %></h1>
+      <p class="lede auth__lede"><%= t('account.forgotIntro') %></p>
+    </header>
+
+    <% if (sent) { %>
+      <%# The same words whatever the answer was: this page must not become a way
+          to find out whether a number or an address has an account. %>
+      <div class="flash flash--success auth__flash" role="status"><%= t('account.forgotSent') %></div>
+      <p class="auth__foot"><a href="/account/login"><%= t('account.backToSignIn') %></a></p>
+    <% } else { %>
+      <form class="auth__form" action="/account/forgot" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="field<%= errors.handle ? ' has-error' : '' %>">
+          <label class="label" for="handle"><%= t('account.handle') %></label>
+          <input class="input" id="handle" name="handle" value="<%= values.handle %>" required maxlength="120"
+                 autocomplete="username"<% if (errors.handle) { %> aria-invalid="true" aria-describedby="handle-error"<% } %>>
+          <p class="field-hint"><%= t('account.handleHint') %></p>
+          <% if (errors.handle) { %><p class="field-error" id="handle-error"><%= t(errors.handle) %></p><% } %>
+        </div>
+
+        <button class="btn auth__submit" type="submit"><%= t('account.sendResetLink') %></button>
+      </form>
+
+      <p class="auth__foot"><a href="/account/login"><%= t('account.backToSignIn') %></a></p>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/foot') %>
