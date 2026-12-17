@@ -23,9 +23,9 @@
       </summary>
       <nav class="nav-menu__panel" aria-label="<%= t('nav.menu') %>">
         <a href="/"><%= t('nav.home') %></a>
-        <a href="/c/clothing"><%= lang === 'ar' ? 'ملابس' : 'Clothing' %></a>
-        <a href="/c/footwear"><%= lang === 'ar' ? 'أحذية' : 'Footwear' %></a>
-        <a href="/c/electronics"><%= lang === 'ar' ? 'إلكترونيات' : 'Electronics' %></a>
+        <% navCategories.forEach(function (category) { %>
+          <a href="/c/<%= category.slug %>"><%= nameOf(category) %></a>
+        <% }) %>
         <a href="/track"><%= t('nav.track') %></a>
         <a href="/wishlist"><%= t('nav.wishlist') %> <b><%= wishlistCount %></b></a>
         <a href="/lang/<%= otherLang %>" hreflang="<%= otherLang %>"><%= otherLang === 'en' ? 'English' : 'العربية' %></a>
@@ -34,9 +34,9 @@
 
     <div class="nav-links">
       <a href="/"><%= t('nav.home') %></a>
-      <a href="/c/clothing"><%= lang === 'ar' ? 'ملابس' : 'Clothing' %></a>
-      <a href="/c/footwear"><%= lang === 'ar' ? 'أحذية' : 'Footwear' %></a>
-      <a href="/c/electronics"><%= lang === 'ar' ? 'إلكترونيات' : 'Electronics' %></a>
+      <% navCategories.forEach(function (category) { %>
+        <a href="/c/<%= category.slug %>"><%= nameOf(category) %></a>
+      <% }) %>
       <a href="/track"><%= t('nav.track') %></a>
     </div>
 

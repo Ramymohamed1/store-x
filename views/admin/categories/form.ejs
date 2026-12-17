@@ -1,0 +1,65 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= mode === 'create' ? t('admin.newCategory') : t('admin.editCategory') %></h1>
+  <div class="head-actions">
+    <a class="btn btn-ghost" href="/admin/categories"><%= t('admin.backToCategories') %></a>
+  </div>
+</div>
+
+<% var err = function (field) { return errors[field] ? t(errors[field]) : null; }; %>
+
+<form class="panel form" action="<%= mode === 'create' ? '/admin/categories' : '/admin/categories/' + category.id %>" method="post">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="field-grid">
+    <div class="field">
+      <label for="nameAr"><%= t('admin.categoryNameAr') %></label>
+      <input id="nameAr" name="nameAr" value="<%= values.nameAr %>" required maxlength="80">
+      <% if (err('nameAr')) { %><p class="error"><%= err('nameAr') %></p><% } %>
+    </div>
+
+    <div class="field">
+      <label for="nameEn"><%= t('admin.categoryNameEn') %></label>
+      <input id="nameEn" name="nameEn" dir="ltr" value="<%= values.nameEn %>" required maxlength="80">
+      <% if (err('nameEn')) { %><p class="error"><%= err('nameEn') %></p><% } %>
+    </div>
+
+    <div class="field">
+      <label for="slug"><%= t('admin.categorySlug') %></label>
+      <input id="slug" name="slug" dir="ltr" value="<%= values.slug %>" required maxlength="60">
+      <p class="hint"><%= t('admin.categorySlugHint') %></p>
+      <% if (err('slug')) { %><p class="error"><%= err('slug') %></p><% } %>
+    </div>
+
+    <div class="field">
+      <label for="sortOrder"><%= t('admin.categoryOrder') %></label>
+      <input id="sortOrder" name="sortOrder" inputmode="numeric" value="<%= values.sortOrder %>" required>
+      <p class="hint"><%= t('admin.categoryOrderHint') %></p>
+      <% if (err('sortOrder')) { %><p class="error"><%= err('sortOrder') %></p><% } %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit"><%= t('common.save') %></button>
+  </div>
+
+  <% if (mode === 'edit') { %>
+    <p class="hint"><%= t('admin.categoryProductCount', { count: productCount }) %></p>
+  <% } %>
+</form>
+
+<% if (mode === 'edit') { %>
+  <%# Deleting is behind a disclosure, like a product: the first click opens the
+      warning, the second one inside it is the act. %>
+  <details class="danger-zone">
+    <summary><%= t('admin.deleteCategory') %></summary>
+    <p class="muted small"><%= t('admin.deleteCategoryWarn') %></p>
+    <form action="/admin/categories/<%= category.id %>/delete" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-danger" type="submit"><%= t('admin.deleteCategoryConfirm') %></button>
+    </form>
+  </details>
+<% } %>
+
+<%- include('../partials/foot') %>
