@@ -27,6 +27,8 @@ export interface Order {
   paymentStatus: PaymentStatus;
   status: OrderStatus;
   subtotalPiastres: number;
+  discountPiastres: number;
+  couponCode: string | null;
   shippingPiastres: number;
   totalPiastres: number;
   placedAt: Date;
@@ -77,6 +79,8 @@ interface OrderRow {
   payment_status: PaymentStatus;
   status: OrderStatus;
   subtotal_piastres: number;
+  discount_piastres: number;
+  coupon_code: string | null;
   shipping_piastres: number;
   total_piastres: number;
   placed_at: Date;
@@ -100,6 +104,8 @@ const mapOrder = (row: OrderRow): Order => ({
   paymentStatus: row.payment_status,
   status: row.status,
   subtotalPiastres: row.subtotal_piastres,
+  discountPiastres: row.discount_piastres,
+  couponCode: row.coupon_code,
   shippingPiastres: row.shipping_piastres,
   totalPiastres: row.total_piastres,
   placedAt: row.placed_at,
@@ -110,8 +116,8 @@ const ORDER_SELECT = `
   SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.customer_email,
          o.governorate_id, g.name_ar AS governorate_name_ar, g.name_en AS governorate_name_en,
          o.city, o.address_line, o.notes, o.payment_method, o.payment_reference,
-         o.payment_status, o.status, o.subtotal_piastres, o.shipping_piastres,
-         o.total_piastres, o.placed_at, o.updated_at
+         o.payment_status, o.status, o.subtotal_piastres, o.discount_piastres, o.coupon_code,
+         o.shipping_piastres, o.total_piastres, o.placed_at, o.updated_at
     FROM orders o
     JOIN governorates g ON g.id = o.governorate_id
 `;
@@ -130,6 +136,8 @@ export interface NewOrder {
   paymentMethod: PaymentMethod;
   paymentReference: string;
   subtotalPiastres: number;
+  discountPiastres: number;
+  couponCode: string | null;
   shippingPiastres: number;
   totalPiastres: number;
 }
@@ -139,14 +147,15 @@ export async function insertOrder(tx: Tx, input: NewOrder): Promise<number> {
     `INSERT INTO orders
        (order_number, customer_id, customer_name, customer_phone, customer_email, governorate_id, city,
         address_line, notes, payment_method, payment_reference,
-        subtotal_piastres, shipping_piastres, total_piastres)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+        subtotal_piastres, discount_piastres, coupon_code, shipping_piastres, total_piastres)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
      RETURNING id`,
     [
       input.orderNumber, input.customerId, input.customerName, input.customerPhone, input.customerEmail,
       input.governorateId, input.city, input.addressLine, input.notes,
       input.paymentMethod, input.paymentReference,
-      input.subtotalPiastres, input.shippingPiastres, input.totalPiastres,
+      input.subtotalPiastres, input.discountPiastres, input.couponCode,
+      input.shippingPiastres, input.totalPiastres,
     ],
   );
   return rows[0]!.id;
@@ -281,6 +290,8 @@ export interface ListOrdersOptions {
   offset: number;
 }
 
+import { escapeLike } from './product.model.js';
+
 export async function listOrders(
   options: ListOrdersOptions,
   runner: Runner = pool,
@@ -293,7 +304,7 @@ export async function listOrders(
     conditions.push(`o.status = $${values.length}`);
   }
   if (options.search) {
-    values.push(`%${options.search}%`);
+    values.push(`%${escapeLike(options.search)}%`);
     const i = values.length;
     conditions.push(`(o.order_number ILIKE $${i} OR o.customer_phone LIKE $${i} OR o.customer_name ILIKE $${i})`);
   }
@@ -413,6 +424,27 @@ export async function listTopProducts(limit = 5, runner: Runner = pool): Promise
     units: Number(row.units),
     revenuePiastres: Number(row.revenue),
   }));
+}
+
+export async function setPaymobOrderId(orderNumber: string, paymobOrderId: string): Promise<void> {
+  await pool.query(`UPDATE orders SET paymob_order_id = $2, updated_at = now() WHERE order_number = $1`, [
+    orderNumber,
+    paymobOrderId,
+  ]);
+}
+
+export async function findOrderByPaymobOrderId(paymobOrderId: string): Promise<Order | null> {
+  const { rows } = await pool.query<OrderRow>(
+    `SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.customer_email,
+            g.name_ar AS governorate_name_ar, g.name_en AS governorate_name_en,
+            o.city, o.address_line, o.notes, o.payment_method, o.payment_reference,
+            o.payment_status, o.status, o.subtotal_piastres, o.discount_piastres, o.coupon_code,
+            o.shipping_piastres, o.total_piastres, o.placed_at, o.updated_at
+       FROM orders o JOIN governorates g ON g.id = o.governorate_id
+      WHERE o.paymob_order_id = $1`,
+    [paymobOrderId],
+  );
+  return rows[0] ? mapOrder(rows[0]) : null;
 }
 
 export async function findOrderByNumber(orderNumber: string, runner: Runner = pool): Promise<OrderDetail | null> {

@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import { env } from '../config/env.js';
 import { payments } from '../services/payments/index.js';
-import { findOrderByNumber, markOrderPaid } from '../models/order.model.js';
+import { findOrderByPaymobOrderId, markOrderPaid, setPaymobOrderId } from '../models/order.model.js';
+import { visibleOrder } from '../services/order-access.js';
 import { changeOrderStatus } from '../services/order.service.js';
 import { setFlash } from '../middleware/flash.js';
 import { logger } from '../lib/logger.js';
@@ -12,7 +13,9 @@ import { logger } from '../lib/logger.js';
  * pending order rather than an orphan payment.
  */
 export async function startPayment(req: Request, res: Response): Promise<void> {
-  const order = await findOrderByNumber(String(req.params.orderNumber));
+  // The same rule as the order page: a payment page carries the buyer's name,
+  // phone and address, so the order number alone must not open it.
+  const order = await visibleOrder(req, req.params.orderNumber);
   if (!order) {
     res.status(404).render('errors/404', { title: res.locals.t('order.notFound') });
     return;
@@ -33,6 +36,11 @@ export async function startPayment(req: Request, res: Response): Promise<void> {
       customerEmail: order.customerEmail,
       city: order.city,
     });
+
+    // The gateway's order id is stored now, so its callback can be matched to
+    // this order from the signed part of the callback rather than from a field
+    // the signature does not cover.
+    await setPaymobOrderId(order.orderNumber, session.providerOrderId);
 
     res.render('checkout/pay', {
       title: res.locals.t('payment.payByCard'),
@@ -67,8 +75,14 @@ export async function paymobCallback(req: Request, res: Response): Promise<void>
     return;
   }
 
-  const order = await findOrderByNumber(callback.orderNumber);
+  // Resolved from the provider's own order id, which is inside the signed
+  // string. merchant_order_id is not signed, so it is only ever logged.
+  const order = await findOrderByPaymobOrderId(callback.providerOrderId);
   if (!order) {
+    logger.warn('paymob callback for an order we do not know', {
+      providerOrderId: callback.providerOrderId,
+      claimedOrderNumber: callback.orderNumber,
+    });
     res.status(404).json({ ok: false, reason: 'unknown order' });
     return;
   }
@@ -102,7 +116,7 @@ export async function paymobCallback(req: Request, res: Response): Promise<void>
 
 /** The browser's return trip after the iframe finishes. Never trusted for state. */
 export async function paymentReturn(req: Request, res: Response): Promise<void> {
-  const order = await findOrderByNumber(String(req.params.orderNumber));
+  const order = await visibleOrder(req, req.params.orderNumber);
   if (!order) {
     res.status(404).render('errors/404', { title: res.locals.t('order.notFound') });
     return;

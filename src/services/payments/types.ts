@@ -20,9 +20,16 @@ export interface PaymentSession {
   redirectUrl: string;
   /** The provider's reference for this attempt. */
   providerReference: string;
+  /** The provider's own order id, stored so a callback can be matched to us. */
+  providerOrderId: string;
 }
 
 export interface PaymentCallback {
+  /**
+   * The provider's order id, taken from the signed part of the callback. This is
+   * what the order is resolved by; `orderNumber` is only carried for logging.
+   */
+  providerOrderId: string;
   orderNumber: string;
   success: boolean;
   providerReference: string;

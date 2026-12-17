@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
-import { findOrderByNumber, orderBelongsToCustomer } from '../models/order.model.js';
 import { findOrderForCustomer } from '../services/order.service.js';
+import { visibleOrder } from '../services/order-access.js';
 import { trackSchema } from '../validators/auth.validator.js';
 import { fieldErrors } from '../validators/errors.js';
 import { fromE164, normalizeEgyptianMobile } from '../lib/phone.js';
@@ -12,24 +12,7 @@ import { fromE164, normalizeEgyptianMobile } from '../lib/phone.js';
  */
 export async function showOrder(req: Request, res: Response): Promise<void> {
   const orderNumber = String(req.params.orderNumber ?? '').toUpperCase();
-  const remembered = (req.session.orderAccess ?? []).map((entry) => entry.toUpperCase());
-
-  let order = null;
-  if (remembered.includes(orderNumber)) {
-    order = await findOrderByNumber(orderNumber);
-  } else if (
-    req.session.customer &&
-    (await orderBelongsToCustomer(
-      orderNumber,
-      req.session.customer.id,
-      fromE164(req.session.customer.phone) ?? '',
-    ))
-  ) {
-    // Signed in: the order list on the account page links straight here.
-    order = await findOrderByNumber(orderNumber);
-  } else if (typeof req.query.phone === 'string' && req.query.phone.trim().length > 0) {
-    order = await findOrderForCustomer(orderNumber, req.query.phone);
-  }
+  const order = await visibleOrder(req, orderNumber);
 
   if (!order) {
     res.status(404).render('orders/track', {
@@ -76,7 +59,8 @@ export async function trackSubmit(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  const normalizedPhone = normalizeEgyptianMobile(parsed.data.phone) ?? parsed.data.phone;
+  // The session now remembers this order, so the phone number stays out of the
+  // URL - out of browser history, the access log and any referrer.
   req.session.orderAccess = [...(req.session.orderAccess ?? []), order.orderNumber];
-  res.redirect(`/orders/${order.orderNumber}?phone=${encodeURIComponent(normalizedPhone)}`);
+  res.redirect(`/orders/${order.orderNumber}`);
 }

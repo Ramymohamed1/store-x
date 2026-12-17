@@ -31,9 +31,37 @@ export function rateLimit(options: { windowMs: number; max: number; key: (req: R
   };
 }
 
+/**
+ * The visitor's own address, not the proxy's.
+ *
+ * The chain is client -> Cloudflare -> Render -> app. `trust proxy` is set to
+ * match that, and Cloudflare's own header is preferred when it is present: it is
+ * the only hop that sees the client directly. Reading it here keeps every key in
+ * this file on the same address, and the resolved address is logged once per
+ * request in development so it can be seen rather than assumed.
+ */
+export function clientIp(req: Request): string {
+  const cf = req.get('cf-connecting-ip');
+  if (cf && cf.trim() !== '') return cf.trim();
+  return req.ip ?? 'unknown';
+}
+
+/** Counts a request and answers 429 itself, for routes that are not forms. */
+export function rateLimitGuard(options: { windowMs: number; max: number; key: (req: Request) => string }) {
+  const counter = rateLimit(options);
+  return async function guard(req: Request, res: Response, next: NextFunction): Promise<void> {
+    await counter(req, res, () => undefined);
+    if (res.locals.rateLimited) {
+      res.status(429).render('errors/429', { title: res.locals.t('errors.429Title') });
+      return;
+    }
+    next();
+  };
+}
+
 export function loginKey(req: Request): string {
   const email = typeof req.body?.email === 'string' ? req.body.email.toLowerCase() : '';
-  return `${req.ip ?? 'unknown'}:${email}`;
+  return `${clientIp(req)}:${email}`;
 }
 
 /**
@@ -43,5 +71,33 @@ export function loginKey(req: Request): string {
  */
 export function customerLoginKey(req: Request): string {
   const phone = typeof req.body?.phone === 'string' ? req.body.phone.replace(/\D/g, '') : '';
-  return `customer:${req.ip ?? 'unknown'}:${phone}`;
+  return `customer:${clientIp(req)}:${phone}`;
+}
+
+/**
+ * The same attempt counted on the account alone, from any address, with a wider
+ * ceiling. The per-IP counter stops one machine spraying; this one stops one
+ * account being sprayed from many machines, and - just as important - it means a
+ * stranger's failures from a shared address cannot lock the owner out of his own
+ * account, because the address counter and the account counter are separate.
+ */
+export function adminAccountKey(req: Request): string {
+  const email = typeof req.body?.email === 'string' ? req.body.email.toLowerCase() : '';
+  return `admin-account:${email}`;
+}
+
+export function customerAccountKey(req: Request): string {
+  const phone = typeof req.body?.phone === 'string' ? req.body.phone.replace(/\D/g, '') : '';
+  return `customer-account:${phone}`;
+}
+
+/** Order lookups: by address, and by the order number being asked about. */
+export function orderLookupKey(req: Request): string {
+  const number = String(req.params.orderNumber ?? req.body?.orderNumber ?? '').toUpperCase();
+  return `order:${clientIp(req)}:${number}`;
+}
+
+/** Writes that create rows: cart, wish list, reviews, checkout. */
+export function writeKey(scope: string) {
+  return (req: Request): string => `write:${scope}:${clientIp(req)}`;
 }

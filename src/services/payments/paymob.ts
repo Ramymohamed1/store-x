@@ -75,6 +75,7 @@ export class PaymobGateway implements PaymentGateway {
     return {
       redirectUrl: `${env.PAYMOB_BASE_URL}/api/acceptance/iframes/${env.PAYMOB_IFRAME_ID}?payment_token=${key.token}`,
       providerReference: String(order.id),
+      providerOrderId: String(order.id),
     };
   }
 
@@ -126,7 +127,10 @@ export class PaymobGateway implements PaymentGateway {
     if (!timingSafeEqual(expectedBuffer, receivedBuffer)) return null;
 
     return {
-      orderNumber: field('merchant_order_id') || field('order'),
+      // `order` is inside the signed string; `merchant_order_id` is not, so it is
+      // carried for the log only and never decides which order is being paid.
+      providerOrderId: field('order'),
+      orderNumber: field('merchant_order_id'),
       success: field('success') === 'true',
       providerReference: field('id'),
       amountPiastres: Number(field('amount_cents') || 0),

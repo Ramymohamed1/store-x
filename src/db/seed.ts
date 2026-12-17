@@ -1,4 +1,6 @@
 import { pool, withTransaction, type Tx } from './pool.js';
+
+type Runner = Tx | typeof pool;
 import { env } from '../config/env.js';
 import { hashPassword } from '../services/auth.service.js';
 import { logger } from '../lib/logger.js';
@@ -674,13 +676,7 @@ export async function seed(): Promise<void> {
 
     await insertCatalog(tx);
 
-    const passwordHash = hashPassword(env.ADMIN_PASSWORD);
-    await tx.query(
-      `INSERT INTO admin_users (email, name, password_hash, role)
-       VALUES ($1, 'رامي', $2, 'admin')
-       ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
-      [env.ADMIN_EMAIL, passwordHash],
-    );
+    await ensureAdmin(tx);
 
     await insertSampleReviews(tx);
     await insertDemoOrders(tx);
@@ -688,7 +684,23 @@ export async function seed(): Promise<void> {
   });
 
   logger.info(`seeded ${PRODUCTS.length} products, ${GOVERNORATES.length} governorates, ${SAMPLE_ORDERS.length} sample orders`);
-  logger.info(`admin login: ${env.ADMIN_EMAIL} / ${env.ADMIN_PASSWORD}`);
+  logger.info(`admin login ready for ${env.ADMIN_EMAIL}`);
+}
+
+/**
+ * The admin account follows the environment on every boot, not only on the first
+ * one. Rotating ADMIN_PASSWORD in the dashboard has to change the login that
+ * actually works; the seed only runs on an empty database, so it cannot be the
+ * place that owns this.
+ */
+export async function ensureAdmin(runner: Runner = pool): Promise<void> {
+  const passwordHash = hashPassword(env.ADMIN_PASSWORD);
+  await runner.query(
+    `INSERT INTO admin_users (email, name, password_hash, role)
+     VALUES ($1, 'رامي', $2, 'admin')
+     ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
+    [env.ADMIN_EMAIL, passwordHash],
+  );
 }
 
 // Allow `npm run db:seed` on its own.
