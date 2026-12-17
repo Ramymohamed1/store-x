@@ -59,6 +59,14 @@ shopRouter.post('/account/signup', accountLimiter, asyncHandler(account.signup))
 shopRouter.get('/account/login', redirectIfCustomerSignedIn, account.loginForm);
 shopRouter.post('/account/login', accountLimiter, accountWideLimiter, asyncHandler(account.login));
 shopRouter.post('/account/logout', account.logout);
+shopRouter.post('/account/email', requireCustomer, asyncHandler(account.saveEmail));
+
+// A forgotten password: ask for a link, then spend it. Both are rate limited on
+// the same key as sign-in, because both are a way to guess at an account.
+shopRouter.get('/account/forgot', account.forgotForm);
+shopRouter.post('/account/forgot', accountLimiter, accountWideLimiter, asyncHandler(account.requestReset));
+shopRouter.get('/account/reset/:token', account.resetForm);
+shopRouter.post('/account/reset/:token', accountLimiter, asyncHandler(account.resetPasswordAction));
 
 shopRouter.get('/wishlist', asyncHandler(wishlist.showWishlist));
 shopRouter.post('/wishlist/items', writeLimiter, asyncHandler(wishlist.toggleItem));

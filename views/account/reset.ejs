@@ -1,0 +1,32 @@
+<%- include('../partials/head', { title: title }) %>
+
+<div class="page auth">
+  <section class="auth__panel">
+    <header class="auth__head">
+      <p class="auth__kicker"><%= t('brand.name') %></p>
+      <h1 class="display-2 auth__title"><%= t('account.resetTitle') %></h1>
+      <p class="lede auth__lede"><%= t('account.resetIntro') %></p>
+    </header>
+
+    <% if (errors._form) { %>
+      <div class="flash flash--error auth__flash" role="alert"><%= t(errors._form) %></div>
+      <p class="auth__foot"><a href="/account/forgot"><%= t('account.forgotTitle') %></a></p>
+    <% } else { %>
+      <form class="auth__form" action="/account/reset/<%= token %>" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="field<%= errors.password ? ' has-error' : '' %>">
+          <label class="label" for="password"><%= t('account.newPassword') %></label>
+          <input class="input" id="password" name="password" type="password" required minlength="8" maxlength="200"
+                 autocomplete="new-password"<% if (errors.password) { %> aria-invalid="true" aria-describedby="password-error"<% } %>>
+          <p class="field-hint"><%= t('account.passwordHint') %></p>
+          <% if (errors.password) { %><p class="field-error" id="password-error"><%= t(errors.password) %></p><% } %>
+        </div>
+
+        <button class="btn auth__submit" type="submit"><%= t('account.savePassword') %></button>
+      </form>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/foot') %>

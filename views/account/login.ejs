@@ -33,6 +33,8 @@
       <button class="btn auth__submit" type="submit"><%= t('account.signIn') %></button>
     </form>
 
+    <p class="auth__foot"><a href="/account/forgot"><%= t('account.forgotLink') %></a></p>
+
     <p class="auth__foot">
       <%= t('account.noAccount') %>
       <a href="/account/signup<% if (redirect) { %>?redirect=<%= encodeURIComponent(redirect) %><% } %>"><%= t('account.createOne') %></a>
