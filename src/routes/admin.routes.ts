@@ -27,6 +27,7 @@ adminRouter.use(requireAdmin);
 // Reading the shop is staff work. Changing it is not.
 const adminOnly = requireRole('admin');
 
+
 adminRouter.get('/', asyncHandler(dashboard.dashboard));
 
 adminRouter.get('/orders', asyncHandler(orders.orderList));
@@ -48,5 +49,7 @@ adminRouter.get('/products/new', asyncHandler(products.newProductForm));
 adminRouter.post('/products', adminOnly, asyncHandler(products.createProductAction));
 adminRouter.get('/products/:id/edit', asyncHandler(products.editProductForm));
 adminRouter.post('/products/:id', adminOnly, asyncHandler(products.updateProductAction));
+adminRouter.post('/products/:id/delete', adminOnly, asyncHandler(products.deleteProductAction));
+adminRouter.post('/products/:id/image', adminOnly, asyncHandler(products.uploadProductImageAction));
 adminRouter.post('/products/:id/variants', adminOnly, asyncHandler(products.addVariantAction));
 adminRouter.post('/products/:id/variants/:variantId', adminOnly, asyncHandler(products.updateVariantAction));

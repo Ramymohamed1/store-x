@@ -637,3 +637,50 @@ p { margin: 0 0 0.75rem; }
   .field-grid { grid-template-columns: 1fr; }
   .table { font-size: 0.85rem; }
 }
+
+/* ---- the destructive corner of the product form ------------------------- */
+
+.danger-zone {
+  margin-block-start: 32px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--line));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--danger) 4%, #fff);
+}
+
+.danger-zone summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.danger-zone p {
+  margin: 10px 0 14px;
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: color-mix(in srgb, var(--danger) 85%, #000);
+  border-color: color-mix(in srgb, var(--danger) 85%, #000);
+}
+
+/* the picture on the product form: what it looks like, and the way to replace it */
+.product-image {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.product-image img {
+  inline-size: 160px;
+  block-size: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--sand-2);
+}

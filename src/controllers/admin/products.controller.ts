@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express';
 import {
+  countOrderLinesForProduct,
   createProduct,
+  deleteProduct,
   createVariant,
   findProductById,
   listProducts,
@@ -17,6 +19,10 @@ import { toPiastres } from '../../lib/money.js';
 import { notFound } from '../../lib/http-error.js'
 import { invalidateCatalog } from '../../lib/cache.js';
 import { buildPagination, parsePage } from '../../lib/pagination.js';
+import { storeProductImage } from '../../services/product-image.service.js';
+import { logger } from '../../lib/logger.js';
+import { uploadedImage } from '../../middleware/upload.js';
+import { forgetAsset } from '../../lib/assets.js';
 
 const PER_PAGE = 30;
 const PLACEHOLDER = '/img/products/placeholder.jpg';
@@ -277,4 +283,77 @@ export async function updateVariantAction(req: Request, res: Response): Promise<
 
   setFlash(req, { type: 'success', text: res.locals.t('admin.stockUpdated') });
   res.redirect(`/admin/products/${productId}/edit`);
+}
+
+/**
+ * Deleting a product is a two-step on purpose: the form on the edit page sits
+ * behind a disclosure, and the controller checks the product is really there. The
+ * order lines that mention it are counted first so the page can say what will
+ * happen to them - they keep their own copy of the name and the price.
+ */
+export async function deleteProductAction(req: Request, res: Response): Promise<void> {
+  const id = Number(req.params.id);
+  const product = await findProductById(id);
+  if (!product) throw notFound('Product not found');
+
+  const orderLines = await countOrderLinesForProduct(id);
+  await deleteProduct(id);
+  await invalidateCatalog();
+
+  setFlash(req, {
+    type: 'success',
+    text:
+      orderLines > 0
+        ? res.locals.t('admin.productDeletedWithOrders', { count: orderLines })
+        : res.locals.t('admin.productDeleted'),
+  });
+  res.redirect('/admin/products');
+}
+
+/**
+ * Replaces a product's photograph with an uploaded one.
+ *
+ * One upload becomes the four files the shop serves (full and card, jpg and
+ * webp), so the card grid and the product page stay in step with the new picture
+ * instead of pointing at the old one. The bytes are checked by the image library
+ * before anything is written: a renamed text file is refused rather than stored.
+ */
+export async function uploadProductImageAction(req: Request, res: Response): Promise<void> {
+  const id = Number(req.params.id);
+  const product = await findProductById(id);
+  if (!product) throw notFound('Product not found');
+
+  const file = uploadedImage(req);
+  if (!file || file.size === 0) {
+    setFlash(req, { type: 'error', text: res.locals.t('admin.imageMissing') });
+    res.redirect(`/admin/products/${id}/edit`);
+    return;
+  }
+
+  try {
+    const { imagePath, files } = await storeProductImage(product.slug, file.buffer);
+    // The picture changed while the process is running, so its cached hash has to
+    // go with it or every page would keep asking for the old one.
+    for (const written of files) forgetAsset(written.replace(/^.*public/, ''));
+    await updateProduct(id, {
+      categoryId: product.categoryId,
+      slug: product.slug,
+      nameAr: product.nameAr,
+      nameEn: product.nameEn,
+      shortAr: product.shortAr,
+      shortEn: product.shortEn,
+      descriptionAr: product.descriptionAr,
+      descriptionEn: product.descriptionEn,
+      imagePath,
+      isActive: product.isActive,
+      isFeatured: product.isFeatured,
+    });
+    await invalidateCatalog();
+    setFlash(req, { type: 'success', text: res.locals.t('admin.imageSaved') });
+  } catch (error) {
+    logger.error('could not store an uploaded product image', error);
+    setFlash(req, { type: 'error', text: res.locals.t('admin.imageFailed') });
+  }
+
+  res.redirect(`/admin/products/${id}/edit`);
 }
