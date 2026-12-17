@@ -38,7 +38,10 @@ export const sessionMiddleware = session({
   name: 'storex.sid',
   secret: env.SESSION_SECRET,
   resave: false,
-  saveUninitialized: true, // an anonymous visitor needs a session id to own a cart
+  // A session is written when something is actually put in it - a cart line, a
+  // flash, a CSRF token on a form page - not for every anonymous request. A bot
+  // hitting the home page used to create a row and a cookie each time.
+  saveUninitialized: false,
   rolling: true,
   cookie: {
     httpOnly: true,

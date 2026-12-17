@@ -5,6 +5,7 @@ import { isProduction } from '../config/env.js';
 import { createTranslator, dirOf } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
 import { FREE_SHIPPING_THRESHOLD_PIASTRES } from '../config/constants.js';
+import { asset } from '../lib/assets.js';
 import { resolveLang } from './locals.js';
 
 /**
@@ -30,6 +31,17 @@ function ensureViewLocals(req: Request, res: Response): void {
   res.locals.formatMoneyShort = (piastres: number) => formatEGPCompact(piastres, lang);
   res.locals.formatDate = (value: Date | string) => new Date(value).toISOString().slice(0, 10);
   res.locals.freeShippingThreshold = formatEGPCompact(FREE_SHIPPING_THRESHOLD_PIASTRES, lang);
+  // head.ejs reads all of these, so a failure raised before attachLocals (a CSRF
+  // rejection, an oversized body) still renders the shop's own error page instead
+  // of Express's bare text.
+  res.locals.asset = asset;
+  res.locals.theme = 'market';
+  res.locals.wishlistCount = 0;
+  res.locals.wishlistIds = [];
+  res.locals.customer = null;
+  res.locals.cutImages = new Set<string>();
+  res.locals.currentUrl = req.originalUrl;
+  res.locals.nameOf = (row: { nameAr: string; nameEn: string }) => (lang === 'ar' ? row.nameAr : row.nameEn);
 }
 
 export function errorHandler(error: unknown, req: Request, res: Response, next: NextFunction): void {

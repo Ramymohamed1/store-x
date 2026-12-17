@@ -215,6 +215,26 @@ const dict: Record<string, Entry> = {
   },
   'order.paymentMethod': { ar: 'طريقة الدفع', en: 'Payment method' },
 
+  'coupon.label': { ar: 'كود الخصم', en: 'Discount code' },
+  'coupon.placeholder': { ar: 'أدخل الكود', en: 'Enter a code' },
+  'coupon.apply': { ar: 'تطبيق', en: 'Apply' },
+  'coupon.remove': { ar: 'إزالة', en: 'Remove' },
+  'coupon.discount': { ar: 'الخصم', en: 'Discount' },
+  'coupon.applied': { ar: 'تم تطبيق الكود {code}.', en: 'Code {code} applied.' },
+  'coupon.error.unknown': { ar: 'هذا الكود غير صحيح.', en: 'That code is not valid.' },
+  'coupon.error.inactive': { ar: 'هذا الكود غير مفعّل.', en: 'That code is switched off.' },
+  'coupon.error.not_started': { ar: 'هذا الكود لم يبدأ بعد.', en: 'That code is not active yet.' },
+  'coupon.error.expired': { ar: 'انتهت صلاحية هذا الكود.', en: 'That code has expired.' },
+  'coupon.error.exhausted': { ar: 'تم استهلاك هذا الكود بالكامل.', en: 'That code has been used up.' },
+  'coupon.error.below_minimum': {
+    ar: 'هذا الكود يعمل على الطلبات من {amount} فأكثر.',
+    en: 'This code needs a basket of {amount} or more.',
+  },
+  'coupon.error.gone': {
+    ar: 'انتهت صلاحية كود الخصم قبل إتمام الطلب. أعد المحاولة دون الكود أو أدخل كودًا آخر.',
+    en: 'The discount code stopped being valid before the order went through. Try again without it, or with another code.',
+  },
+
   'status.pending': { ar: 'قيد المراجعة', en: 'Pending' },
   'status.confirmed': { ar: 'تم التأكيد', en: 'Confirmed' },
   'status.shipped': { ar: 'تم الشحن', en: 'Shipped' },
@@ -226,6 +246,11 @@ const dict: Record<string, Entry> = {
   'payment.paid': { ar: 'مدفوع', en: 'Paid' },
   'payment.refunded': { ar: 'مسترد', en: 'Refunded' },
 
+  'errors.429Title': { ar: 'محاولات كثيرة في وقت قصير', en: 'Too many attempts' },
+  'errors.429Body': {
+    ar: 'توقفنا هنا لحماية الحساب. انتظر عشر دقائق ثم حاول مرة أخرى.',
+    en: 'We stopped here to protect the account. Wait ten minutes, then try again.',
+  },
   'errors.404Title': { ar: 'الصفحة غير موجودة', en: 'Page not found' },
   'errors.404Body': { ar: 'قد يكون الرابط قديمًا أو تمت إزالة المنتج.', en: 'The link may be old, or the product is gone.' },
   'errors.500Title': { ar: 'حدث خطأ من جانبنا', en: 'Something broke on our side' },

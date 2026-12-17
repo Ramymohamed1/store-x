@@ -118,6 +118,14 @@ export interface ListProductsOptions {
   includeInactive?: boolean;
 }
 
+/**
+ * A visitor's search is text, never syntax: % and _ are escaped so a query
+ * cannot turn into a full-table scan by asking for "%%%%".
+ */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
+}
+
 function orderBy(sort: ProductSort | undefined): string {
   switch (sort) {
     case 'price_asc':
@@ -145,7 +153,7 @@ export async function listProducts(
     conditions.push(`c.slug = $${values.length}`);
   }
   if (options.search) {
-    values.push(`%${options.search}%`);
+    values.push(`%${escapeLike(options.search)}%`);
     const i = values.length;
     conditions.push(`(p.name_ar ILIKE $${i} OR p.name_en ILIKE $${i} OR p.short_ar ILIKE $${i} OR p.short_en ILIKE $${i})`);
   }

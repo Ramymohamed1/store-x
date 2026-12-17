@@ -36,7 +36,14 @@ function readCookie(req: Request, name: string): string | undefined {
   if (!header) return undefined;
   for (const part of header.split(';')) {
     const [key, ...rest] = part.trim().split('=');
-    if (key === name) return decodeURIComponent(rest.join('='));
+    if (key !== name) continue;
+    try {
+      return decodeURIComponent(rest.join('='));
+    } catch {
+      // A cookie the browser mangled is not a reason to fail the page: the
+      // defaults below decide what happens instead.
+      return undefined;
+    }
   }
   return undefined;
 }

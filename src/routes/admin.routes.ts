@@ -6,16 +6,19 @@ import * as products from '../controllers/admin/products.controller.js';
 import * as reviews from '../controllers/admin/reviews.controller.js';
 import { asyncHandler } from '../lib/async-handler.js';
 import { requireAdmin, requireRole, redirectIfSignedIn } from '../middleware/auth.js';
-import { loginKey, rateLimit } from '../middleware/rate-limit.js';
+import { adminAccountKey, loginKey, rateLimit } from '../middleware/rate-limit.js';
 
 export const adminRouter = Router();
 
 // Five attempts per IP+email per quarter of an hour: enough for a typo, useless
 // for guessing.
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, key: loginKey });
+// And on the account alone, from any address, so one machine cannot be used to
+// lock the owner out of his own back office.
+const loginAccountLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 15, key: adminAccountKey });
 
 adminRouter.get('/login', redirectIfSignedIn, auth.loginForm);
-adminRouter.post('/login', loginLimiter, asyncHandler(auth.login));
+adminRouter.post('/login', loginLimiter, loginAccountLimiter, asyncHandler(auth.login));
 adminRouter.post('/logout', auth.logout);
 
 adminRouter.use(requireAdmin);

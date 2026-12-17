@@ -24,9 +24,21 @@ export function createApp(): Express {
   app.disable('x-powered-by');
   app.set('view engine', 'ejs');
   app.set('views', path.join(projectRoot, 'views'));
-  app.set('trust proxy', 1);
+  // client -> Cloudflare -> Render's proxy -> this app. Two hops, so `req.ip`
+  // resolves to the visitor and not to the proxy in front of us; the rate limiter
+  // prefers CF-Connecting-IP where it exists.
+  app.set('trust proxy', 2);
 
   app.use(securityHeaders);
+
+  // One line, in development only: the address the limiter is keying on, so it is
+  // never a guess about which hop `req.ip` resolved to.
+  if (process.env.NODE_ENV !== 'production') {
+    app.use((req, _res, next) => {
+      logger.info(`request ${req.method} ${req.path} from ${req.ip ?? 'unknown'}`);
+      next();
+    });
+  }
 
   // A stylesheet or script asked for with its version is immutable: the version
   // is the file's own hash, so the bytes behind that URL can never change. Asked
@@ -53,8 +65,10 @@ export function createApp(): Express {
 
   // Everything below is HTML rendered for this request. It revalidates on every
   // visit, because the page is what points at the new asset URLs.
-  app.use((_req, res, next) => {
-    res.setHeader('Cache-Control', 'no-cache');
+  app.use((req, res, next) => {
+    // The back office never keeps a page: it is staff data behind a login. Every
+    // other page revalidates, because it is what points at the new asset URLs.
+    res.setHeader('Cache-Control', req.path.startsWith('/admin') ? 'no-store' : 'no-cache');
     next();
   });
   // Server-rendered forms only, so nothing nested and no JSON bodies to parse here.

@@ -2,8 +2,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from './pool.js';
-import { seed } from './seed.js';
+import { ensureAdmin, seed } from './seed.js';
 import { logger } from '../lib/logger.js';
+import { env } from '../config/env.js';
 
 const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../db/migrations');
 
@@ -52,6 +53,12 @@ async function main(): Promise<void> {
   }
 
   await migrate();
+
+  // Before anything else: the admin login must match ADMIN_EMAIL / ADMIN_PASSWORD
+  // in the environment on every boot. It used to be written only by the seed, so
+  // rotating the password in the dashboard changed nothing on a live database.
+  await ensureAdmin();
+  logger.info(`admin account synced for ${env.ADMIN_EMAIL}`);
 
   const { rows } = await pool.query<{ count: string }>('SELECT COUNT(*)::text AS count FROM products');
   const isEmpty = Number(rows[0]?.count ?? 0) === 0;
