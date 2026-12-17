@@ -85,7 +85,7 @@
     <section class="panel">
       <h2><%= t('admin.image') %></h2>
       <div class="product-image">
-        <img src="<%= asset(product.imagePath) %>" alt="" width="160" height="120">
+        <img src="<%= /^https?:\/\//.test(product.imagePath) ? imageSources(product.imagePath).card.jpg : asset(product.imagePath) %>" alt="" width="160" height="120">
         <form action="/admin/products/<%= product.id %>/image" method="post" enctype="multipart/form-data">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="field">

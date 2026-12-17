@@ -4,6 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { createTranslator, dirOf, isLang, type Lang } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
 import { asset } from '../lib/assets.js';
+import { imageSourcesFor } from '../lib/image-sources.js';
 import { countItemsForSession } from '../models/cart.model.js';
 import { wishlistOwner, wishlistProductIds } from '../models/wishlist.model.js';
 import { logger } from '../lib/logger.js';
@@ -91,13 +92,7 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
     lang === 'ar' ? row.categoryNameAr : row.categoryNameEn;
   /* A photograph is stored once and served in two formats and two sizes; where
      those files live is derived here so no template repeats the naming. */
-  res.locals.imageSources = (imagePath: string) => {
-    const base = imagePath.replace(/\.jpg$/, '');
-    return {
-      full: { webp: `${base}.webp`, jpg: `${base}.jpg` },
-      card: { webp: `${base}-card.webp`, jpg: `${base}-card.jpg` },
-    };
-  };
+  res.locals.imageSources = imageSourcesFor;
   /* The identity screen writes the shop's name with its last word in the accent
      colour. Where that word starts is a fact about the name, not about the
      markup, so it is split here and the template only places the two parts. */
