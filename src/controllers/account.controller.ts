@@ -33,7 +33,12 @@ async function signIn(req: Request, customer: Customer): Promise<void> {
 
   if (carriedLang) req.session.lang = carriedLang;
   if (carriedOrders) req.session.orderAccess = carriedOrders;
-  req.session.customer = { id: customer.id, name: customer.name, phone: customer.phone };
+  req.session.customer = {
+    id: customer.id,
+    name: customer.name,
+    phone: customer.phone,
+    epoch: customer.sessionEpoch,
+  };
   // A token minted before sign-in must not survive it either.
   req.session.csrfToken = randomBytes(32).toString('hex');
 

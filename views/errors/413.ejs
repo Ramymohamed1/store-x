@@ -1,0 +1,11 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="page section">
+  <div class="empty">
+    <h1 class="display-2"><%= t('errors.tooLargeTitle') %></h1>
+    <p><%= t('errors.tooLargeBody') %></p>
+    <a class="btn" href="/"><%= t('errors.goHome') %></a>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

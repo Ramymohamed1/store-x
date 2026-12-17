@@ -154,6 +154,13 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
     }
   }
 
+  // Where this browser was, for the language switch: a referrer is not always
+  // sent, and "/" is a poor guess when the reader was three pages in. Only for a
+  // session that already exists, so an anonymous first visit still writes no row.
+  if (req.method === 'GET' && req.session.csrfToken && !req.path.startsWith('/lang/') && !req.path.startsWith('/admin')) {
+    req.session.lastPath = req.originalUrl;
+  }
+
   try {
     res.locals.cartCount = await countItemsForSession(req.sessionID);
   } catch (error) {
