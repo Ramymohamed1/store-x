@@ -10,6 +10,11 @@ export interface CustomerSession {
   name: string;
   /** E.164, as stored on the account. */
   phone: string;
+  /**
+   * The account's session epoch at sign-in. A password change moves the account's
+   * epoch, so a session still carrying the old one is no longer the account's.
+   */
+  epoch: number;
 }
 
 export interface AdminSession {
@@ -38,5 +43,10 @@ declare module 'express-session' {
      * the order is placed.
      */
     coupon?: string;
+    /**
+     * The last shop page this browser looked at, so the language switch can put
+     * the reader back where they were even when the referrer is missing.
+     */
+    lastPath?: string;
   }
 }

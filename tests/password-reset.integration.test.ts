@@ -131,9 +131,11 @@ describe.skipIf(!run)('a forgotten password', () => {
     expect(done.status).toBe(302);
     expect(done.headers.location).toBe('/account/login');
 
-    // The old password is gone and the new one signs in.
-    const signOut = await agent.post('/account/logout').type('form').send({ _csrf: csrfToken((await agent.get('/account')).text) });
-    expect(signOut.status).toBe(302);
+    // Changing the password ends the sessions that were open with the old one:
+    // the tab that made the change is signed out too, and has to sign in again.
+    const afterReset = await agent.get('/account');
+    expect(afterReset.status).toBe(302);
+    expect(afterReset.headers.location).toBe('/account/login');
 
     const fresh = request.agent(app);
     const loginPage = await fresh.get('/account/login');

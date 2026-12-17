@@ -19,12 +19,16 @@ export function rateLimit(options: { windowMs: number; max: number; key: (req: R
 
     try {
       const count = await cache.incr(key, ttlSeconds);
-      res.locals.attemptCount = count;
-      res.locals.rateLimited = count > options.max;
+      res.locals.attemptCount = Math.max(Number(res.locals.attemptCount ?? 0), count);
+      // Two limiters are chained on the login routes - one per address, one per
+      // account - and either of them saying "too many" has to stick. Assigning
+      // here would let the second, wider counter overwrite the first verdict and
+      // quietly hand the per-address ceiling back to the attacker.
+      res.locals.rateLimited = count > options.max || res.locals.rateLimited === true;
     } catch (error) {
-      // Never block a request because the counter failed.
+      // Never block a request because the counter failed, but never undo a
+      // verdict another limiter in the chain has already reached either.
       logger.warn('rate limit counter unavailable, allowing the request', error);
-      res.locals.rateLimited = false;
     }
 
     next();

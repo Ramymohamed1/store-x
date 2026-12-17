@@ -74,8 +74,11 @@ shopRouter.post('/wishlist/items/:productId/remove', writeLimiter, asyncHandler(
 shopRouter.post('/wishlist/items/:productId/move', writeLimiter, asyncHandler(wishlist.moveToCart));
 
 shopRouter.get('/checkout', asyncHandler(checkout.showCheckout));
-shopRouter.post('/checkout/coupon', asyncHandler(checkout.applyCoupon));
-shopRouter.post('/checkout/coupon/remove', asyncHandler(checkout.removeCoupon));
+// A coupon code is short and worth guessing at, so both the attempt to apply one
+// and the attempt to remove one are counted per address.
+const couponLimiter = rateLimitGuard({ windowMs: 10 * 60 * 1000, max: 12, key: writeKey('coupon') });
+shopRouter.post('/checkout/coupon', couponLimiter, asyncHandler(checkout.applyCoupon));
+shopRouter.post('/checkout/coupon/remove', couponLimiter, asyncHandler(checkout.removeCoupon));
 shopRouter.post('/checkout', checkoutLimiter, asyncHandler(checkout.submitCheckout));
 
 shopRouter.get('/orders/:orderNumber', orderLookupLimiter, asyncHandler(order.showOrder));
@@ -94,7 +97,19 @@ shopRouter.get('/lang/:lang', (req, res) => {
   }
   // safeRedirectPath refuses //host as well as absolute URLs, so this cannot be
   // used to bounce a visitor to another site.
-  res.redirect(safeRedirectPath(req.get('referer'), '/'));
+  // Back to the page they were reading. A referrer arrives as a full URL, which
+  // safeRedirectPath refuses on purpose, so its path is taken first; when there is
+  // no referrer at all, the last page this session looked at; and only then home.
+  const refererPath = (() => {
+    try {
+      const url = new URL(String(req.get('referer') ?? ''));
+      return `${url.pathname}${url.search}`;
+    } catch {
+      return '';
+    }
+  })();
+  const back = safeRedirectPath(refererPath, '') || safeRedirectPath(req.session.lastPath, '/');
+  res.redirect(back);
 });
 
 shopRouter.get('/healthz', (_req, res) => {

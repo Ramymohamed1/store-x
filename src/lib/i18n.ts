@@ -359,6 +359,11 @@ const dict: Record<string, Entry> = {
   'errors.403Body': { ar: 'انتهت صلاحية هذا النموذج. حدّث الصفحة وحاول مرة أخرى.', en: 'This form expired. Refresh the page and try again.' },
   'errors.forbidden': { ar: 'غير مسموح', en: 'Not allowed' },
   'errors.forbiddenBody': { ar: 'هذا الحساب غير مخوّل بإجراء هذا التغيير.', en: 'This account is not allowed to make that change.' },
+  'errors.tooLargeTitle': { ar: 'الملف أكبر من الحد المسموح', en: 'That file is too large' },
+  'errors.tooLargeBody': {
+    ar: 'أقصى حجم للصورة 8 ميجابايت. اختر صورة أصغر ثم أعد المحاولة.',
+    en: 'A picture can be at most 8MB. Choose a smaller one and try again.',
+  },
   'errors.goHome': { ar: 'الرئيسية', en: 'Go home' },
 
   'admin.brand': { ar: 'Store X — الإدارة', en: 'Store X admin' },

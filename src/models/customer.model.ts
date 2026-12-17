@@ -15,6 +15,8 @@ export interface Customer {
   /** Null until an SMS code confirms the number. Nothing gates on it yet. */
   phoneVerifiedAt: Date | null;
   createdAt: Date;
+  /** Bumped when the password changes, so older sessions stop being valid. */
+  sessionEpoch: number;
 }
 
 interface CustomerRow {
@@ -25,6 +27,7 @@ interface CustomerRow {
   password_hash: string;
   phone_verified_at: Date | null;
   created_at: Date;
+  session_epoch: number;
 }
 
 const mapCustomer = (row: CustomerRow): Customer => ({
@@ -35,10 +38,11 @@ const mapCustomer = (row: CustomerRow): Customer => ({
   passwordHash: row.password_hash,
   phoneVerifiedAt: row.phone_verified_at,
   createdAt: row.created_at,
+  sessionEpoch: row.session_epoch,
 });
 
 const SELECT_CUSTOMER = `
-  SELECT id, phone, name, email, password_hash, phone_verified_at, created_at
+  SELECT id, phone, name, email, password_hash, phone_verified_at, created_at, session_epoch
     FROM customers`;
 
 export async function findCustomerByPhone(phone: string): Promise<Customer | null> {
@@ -81,8 +85,28 @@ export async function updateCustomerEmail(id: number, email: string | null): Pro
   await pool.query(`UPDATE customers SET email = $2, updated_at = now() WHERE id = $1`, [id, email]);
 }
 
+/**
+ * Changes the password and ends every session opened with the old one: the epoch
+ * moves, and a session that carries the old number is refused on its next
+ * request. One statement, so a password cannot change without its sessions
+ * ending.
+ */
 export async function updateCustomerPasswordHash(id: number, passwordHash: string): Promise<void> {
-  await pool.query(`UPDATE customers SET password_hash = $2, updated_at = now() WHERE id = $1`, [id, passwordHash]);
+  await pool.query(
+    `UPDATE customers
+        SET password_hash = $2, session_epoch = session_epoch + 1, updated_at = now()
+      WHERE id = $1`,
+    [id, passwordHash],
+  );
+}
+
+/** The account's current epoch, for a session that has to prove it is current. */
+export async function customerSessionEpoch(id: number): Promise<number | null> {
+  const { rows } = await pool.query<{ session_epoch: number }>(
+    `SELECT session_epoch FROM customers WHERE id = $1`,
+    [id],
+  );
+  return rows[0]?.session_epoch ?? null;
 }
 
 export interface CustomerOrderSummary {

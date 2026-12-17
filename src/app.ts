@@ -2,10 +2,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Express } from 'express';
 import { shopRouter } from './routes/shop.routes.js';
-import { adminRouter } from './routes/admin.routes.js';
+import { adminRouter, adminUploadRouter } from './routes/admin.routes.js';
 import { sessionMiddleware } from './middleware/session.js';
 import { csrfProtection } from './middleware/csrf.js';
-import { multipartBody } from './middleware/upload.js';
 import { flashMessages } from './middleware/flash.js';
 import { attachLocals } from './middleware/locals.js';
 import { securityHeaders } from './middleware/security.js';
@@ -99,10 +98,12 @@ export function createApp(): Express {
 
   app.use(sessionMiddleware);
   app.use(flashMessages);
+  // The one multipart route is mounted before the global CSRF check, because its
+  // body has to be read before the token inside it can be checked; it carries its
+  // own check, after the admin guard, so no unauthenticated body is ever buffered.
+  app.use(adminUploadRouter);
+
   // CSRF needs the parsed body, so it sits after urlencoded() and the session.
-  // Before the CSRF check, so a multipart form's token is in req.body like every
-  // other form's.
-  app.use(multipartBody);
   app.use(csrfProtection);
   app.use(asyncHandler(attachLocals));
 

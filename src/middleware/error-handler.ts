@@ -40,6 +40,10 @@ function ensureViewLocals(req: Request, res: Response): void {
   res.locals.wishlistIds = [];
   res.locals.customer = null;
   res.locals.cutImages = new Set<string>();
+  // head.ejs renders the shop's shelves in its navigation, so an error page needs
+  // the list too: an empty one is honest, a missing one throws while rendering
+  // the very page that was meant to explain the failure.
+  res.locals.navCategories = [];
   // An error page never shows a cut-out: there is no product to show.
   res.locals.cutOut = () => null;
   res.locals.currentUrl = req.originalUrl;
@@ -66,6 +70,13 @@ export function errorHandler(error: unknown, req: Request, res: Response, next: 
 
   if (status === 403) {
     res.status(403).render('errors/403', { title: translate('errors.403Title') });
+    return;
+  }
+
+  // An upload over the limit is a refusal with a status of its own, not a crash:
+  // multer reports it as an error with a code, not as an HttpError.
+  if ((error as { code?: string } | null)?.code === 'LIMIT_FILE_SIZE') {
+    res.status(413).render('errors/413', { title: translate('errors.tooLargeTitle') });
     return;
   }
 

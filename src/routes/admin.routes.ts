@@ -10,6 +10,29 @@ import * as customers from '../controllers/admin/customers.controller.js';
 import { asyncHandler } from '../lib/async-handler.js';
 import { requireAdmin, requireRole, redirectIfSignedIn } from '../middleware/auth.js';
 import { adminAccountKey, loginKey, rateLimit } from '../middleware/rate-limit.js';
+import { multipartBody } from '../middleware/upload.js';
+import { csrfProtection } from '../middleware/csrf.js';
+import { attachLocals } from '../middleware/locals.js';
+
+/**
+ * The one route that takes a file, mounted ahead of the app's CSRF check.
+ *
+ * A multipart body has to be read before the token inside it can be compared, so
+ * this route carries its own CSRF check after the body is parsed. It sits after
+ * requireAdmin on purpose: an unauthenticated request is turned away before a
+ * single byte of its body is buffered, which is what the app-wide parser used to
+ * do for anyone who asked.
+ */
+export const adminUploadRouter = Router();
+adminUploadRouter.post(
+  '/admin/products/:id/image',
+  requireAdmin,
+  requireRole('admin'),
+  asyncHandler(attachLocals),
+  multipartBody,
+  csrfProtection,
+  asyncHandler(products.uploadProductImageAction),
+);
 
 export const adminRouter = Router();
 
@@ -61,6 +84,5 @@ adminRouter.post('/products', adminOnly, asyncHandler(products.createProductActi
 adminRouter.get('/products/:id/edit', asyncHandler(products.editProductForm));
 adminRouter.post('/products/:id', adminOnly, asyncHandler(products.updateProductAction));
 adminRouter.post('/products/:id/delete', adminOnly, asyncHandler(products.deleteProductAction));
-adminRouter.post('/products/:id/image', adminOnly, asyncHandler(products.uploadProductImageAction));
 adminRouter.post('/products/:id/variants', adminOnly, asyncHandler(products.addVariantAction));
 adminRouter.post('/products/:id/variants/:variantId', adminOnly, asyncHandler(products.updateVariantAction));
