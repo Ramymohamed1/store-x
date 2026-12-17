@@ -29,6 +29,12 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().default(''),
   CLOUDINARY_API_KEY: z.string().default(''),
   CLOUDINARY_API_SECRET: z.string().default(''),
+
+  // Email, optional. Without both values a message is written to the log instead
+  // of being delivered, and the back office says so. No credential ever lives in
+  // the repository.
+  RESEND_API_KEY: z.string().default(''),
+  MAIL_FROM: z.string().default(''),
 });
 
 const parsed = schema.safeParse(process.env);
