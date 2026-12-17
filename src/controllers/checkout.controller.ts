@@ -9,6 +9,9 @@ import { payments } from '../services/payments/index.js';
 import { fromE164 } from '../lib/phone.js';
 import { findCouponByCode } from '../models/coupon.model.js';
 import { couponMessageKey, evaluateCoupon } from '../services/coupon.service.js';
+import { findOrderByNumber } from '../models/order.model.js';
+import { sendMail } from '../services/mail/index.js';
+import { orderConfirmation } from '../services/mail/messages.js';
 
 /**
  * What the code in this session is worth against a basket of this size. The
@@ -150,6 +153,19 @@ export async function submitCheckout(req: Request, res: Response): Promise<void>
     delete req.session.coupon;
 
     req.session.orderAccess = [...(req.session.orderAccess ?? []), orderNumber];
+
+    // The confirmation goes out after the order exists, and only when the shopper
+    // left an address to send it to. A mail provider having a bad minute must not
+    // turn a placed order into an error page, so the send never raises.
+    if (parsed.data.customerEmail) {
+      const placed = await findOrderByNumber(orderNumber);
+      if (placed) {
+        await sendMail(
+          orderConfirmation(placed, `${req.protocol}://${req.get('host') ?? ''}`),
+          `order ${orderNumber}`,
+        );
+      }
+    }
     setFlash(req, { type: 'success', text: res.locals.t('flash.orderPlaced') });
 
     // A card order goes straight to the gateway; cash and transfer go to the
