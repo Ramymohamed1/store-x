@@ -9,8 +9,10 @@ import { projectRoot } from '../app.js';
  * the old CSS for as long as their browser cached it - the stylesheet path never
  * moves - and the new markup arrives wearing last week's clothes.
  *
- * The hash is read once per process: a deploy restarts the process, which is the
- * only moment the files can change.
+ * The hash is read once per process, because a deploy restarts the process. The
+ * one thing that changes a file without a restart is an uploaded product picture,
+ * so that upload forgets the picture's entry (forgetAsset) and the next page asks
+ * for the new bytes.
  */
 const versions = new Map<string, string>();
 
@@ -27,6 +29,11 @@ export function assetVersion(urlPath: string): string {
   }
   versions.set(urlPath, version);
   return version;
+}
+
+/** Forget one file's hash, after something wrote it while the process was running. */
+export function forgetAsset(urlPath: string): void {
+  versions.delete(urlPath);
 }
 
 /** The URL to link: the path itself, plus the version that belongs to this build. */

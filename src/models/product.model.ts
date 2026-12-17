@@ -340,6 +340,28 @@ export async function updateProduct(id: number, input: ProductInput, runner: Run
   );
 }
 
+/**
+ * Removes a product for good. Its variants, its reviews and its wish-list rows go
+ * with it (the schema cascades), while the lines of past orders keep the name,
+ * the variant label and the price they were sold at - those were copied onto the
+ * order when it was placed, and the foreign key there is ON DELETE SET NULL.
+ */
+export async function deleteProduct(id: number, runner: Runner = pool): Promise<void> {
+  await runner.query(`DELETE FROM products WHERE id = $1`, [id]);
+}
+
+/** How many order lines mention this product, so a delete can say what it touches. */
+export async function countOrderLinesForProduct(id: number, runner: Runner = pool): Promise<number> {
+  const { rows } = await runner.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count
+       FROM order_items oi
+       JOIN product_variants v ON v.id = oi.variant_id
+      WHERE v.product_id = $1`,
+    [id],
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
 export async function createVariant(
   input: { productId: number; sku: string; labelAr: string; labelEn: string; pricePiastres: number; stockQty: number },
   runner: Runner = pool,

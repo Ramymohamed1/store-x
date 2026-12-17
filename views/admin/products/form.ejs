@@ -70,6 +70,7 @@
     <div class="field">
       <label for="imagePath"><%= t('admin.imagePath') %></label>
       <input id="imagePath" name="imagePath" value="<%= values.imagePath %>" dir="ltr" maxlength="200">
+      <p class="field-hint"><%= t('admin.imageHint') %></p>
     </div>
 
     <div class="check-row">
@@ -79,6 +80,23 @@
 
     <button class="btn btn-primary" type="submit"><%= t('admin.saveProduct') %></button>
   </form>
+
+  <% if (mode === 'edit') { %>
+    <section class="panel">
+      <h2><%= t('admin.image') %></h2>
+      <div class="product-image">
+        <img src="<%= asset(product.imagePath) %>" alt="" width="160" height="120">
+        <form action="/admin/products/<%= product.id %>/image" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field">
+            <label for="image"><%= t('admin.imageUpload') %></label>
+            <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+          </div>
+          <button class="btn" type="submit"><%= t('admin.imageUpload') %></button>
+        </form>
+      </div>
+    </section>
+  <% } %>
 
   <% if (mode === 'edit') { %>
     <div class="admin-stack">
@@ -157,6 +175,17 @@
         </form>
       </section>
     </div>
+
+    <%# Deleting is behind a disclosure on purpose: the first click opens the
+        warning, the second one inside it is the act. %>
+    <details class="danger-zone">
+      <summary><%= t('admin.deleteProduct') %></summary>
+      <p class="muted small"><%= t('admin.deleteProductWarn') %></p>
+      <form action="/admin/products/<%= product.id %>/delete" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-danger" type="submit"><%= t('admin.deleteProductConfirm') %></button>
+      </form>
+    </details>
   <% } %>
 </div>
 
