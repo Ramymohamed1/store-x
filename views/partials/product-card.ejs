@@ -2,7 +2,7 @@
   var img = imageSources(product.imagePath);
   // A cut-out is the same photograph with its studio background removed, so the
   // product floats on the wall the way the design shows it.
-  var cut = typeof cutImages !== 'undefined' && cutImages.has(product.slug) ? '/img/cut/' + product.slug + '.png' : null;
+  var cut = cutOut(product);
   var name = lang === 'ar' ? product.nameAr : product.nameEn;
   var short = lang === 'ar' ? product.shortAr : product.shortEn;
   var categoryName = lang === 'ar' ? product.categoryNameAr : product.categoryNameEn;
