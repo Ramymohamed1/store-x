@@ -11,9 +11,10 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
   ADMIN_EMAIL: z.string().email().default('admin@store-x.test'),
-  // Optional here, then required by the check below when NODE_ENV is production.
-  // The development default is for `npm run dev` on a laptop and nowhere else.
-  ADMIN_PASSWORD: z.string().min(8).optional(),
+  // Required in every environment, with no fallback: a password that lives in the
+  // repository is not a password. The check after the parse also refuses the value
+  // .env.example used to ship, so copying the example is not enough.
+  ADMIN_PASSWORD: z.string().min(8, 'ADMIN_PASSWORD must be at least 8 characters'),
 
   // Paymob, optional. Without all three of the first values the card option is
   // simply not offered; the shop still runs on cash on delivery.
@@ -41,25 +42,39 @@ const parsed = schema.safeParse(process.env);
 
 if (!parsed.success) {
   const details = parsed.error.issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`).join('\n');
-  console.error(`Invalid environment configuration:\n${details}\n\nCopy .env.example to .env and try again.`);
-  process.exit(1);
-}
-
-/** The admin password a laptop may fall back to. Never used in production. */
-const DEVELOPMENT_ADMIN_PASSWORD = 'storex12345';
-
-const isProductionEnv = parsed.data.NODE_ENV === 'production';
-if (isProductionEnv && !parsed.data.ADMIN_PASSWORD) {
   console.error(
-    'Invalid environment configuration:\n  - ADMIN_PASSWORD: required when NODE_ENV is production\n\n' +
-      'Set it on the host. The development default is not used in production.',
+    `Invalid environment configuration:\n${details}\n\nCopy .env.example to .env and fill in the two secrets it asks for.`,
   );
   process.exit(1);
 }
 
-export const env = {
-  ...parsed.data,
-  ADMIN_PASSWORD: parsed.data.ADMIN_PASSWORD ?? DEVELOPMENT_ADMIN_PASSWORD,
-};
+/**
+ * Values that have already been published: the session secret .env.example used
+ * to ship, and the development admin password that used to live in this file. A
+ * deployment that keeps one of them has no secret at all - anyone reading the
+ * repository could sign a session cookie, or open the back office with a password
+ * printed in the README - so both are refused in every environment. Refusing them
+ * only in production left the door open for a deployment that forgot NODE_ENV,
+ * which then defaulted to development.
+ */
+const PUBLISHED_SESSION_SECRETS = new Set(['dev-only-change-me-0123456789abcdef0123456789abcdef']);
+const PUBLISHED_ADMIN_PASSWORDS = new Set(['storex12345']);
+
+const published: string[] = [];
+if (PUBLISHED_SESSION_SECRETS.has(parsed.data.SESSION_SECRET)) {
+  published.push(
+    'SESSION_SECRET: this is a value that was published in .env.example. Generate your own with: ' +
+      `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`,
+  );
+}
+if (PUBLISHED_ADMIN_PASSWORDS.has(parsed.data.ADMIN_PASSWORD)) {
+  published.push('ADMIN_PASSWORD: this is a value that was published in this repository. Choose one of your own.');
+}
+if (published.length > 0) {
+  console.error(['Invalid environment configuration:', ...published.map((problem) => `  - ${problem}`), ''].join('\n'));
+  process.exit(1);
+}
+
+export const env = { ...parsed.data };
 export const isProduction = env.NODE_ENV === 'production';
 export const isTest = env.NODE_ENV === 'test';

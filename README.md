@@ -86,12 +86,12 @@ Node 20 or newer, npm, and a PostgreSQL 14+ database. `docker compose up -d` sta
 ```bash
 npm install
 docker compose up -d          # PostgreSQL 16 on localhost:5432
-cp .env.example .env
+cp .env.example .env          # then fill in SESSION_SECRET and ADMIN_PASSWORD
 npm run db:setup              # applies migrations, seeds if the database is empty
 npm run dev                   # http://localhost:3000
 ```
 
-Admin: http://localhost:3000/admin with `admin@store-x.test` / `storex12345` as configured in `.env`. The seed only creates that account if it does not already exist. That password is a development default: when `NODE_ENV=production` the process refuses to start unless `ADMIN_PASSWORD` is set in the environment.
+Admin: http://localhost:3000/admin with `admin@store-x.test` and the `ADMIN_PASSWORD` you set in `.env`. There is no default: the process refuses to start without it, and it refuses the value this repository used to publish. The seed only creates that account if it does not already exist.
 
 If Docker is not available, set `DATABASE_URL` to any PostgreSQL instance and run `npm run db:setup` against it.
 
@@ -231,7 +231,7 @@ A request goes `routes` → `controllers` → `validators` → `services` → `m
 
 - CSRF: per-session token in every form, checked on every non-GET request (`src/middleware/csrf.ts`). `csurf` is deprecated, so this is a small synchroniser-token implementation.
 - SQL: parameterised queries throughout.
-- Passwords: `scrypt` with a per-user salt, compared with `timingSafeEqual`. An unknown email still runs a hash so the response time does not reveal whether the account exists.
+- Passwords: `bcrypt` at twelve rounds (`src/services/auth.service.ts`). Hashes written by the first version, which used `scrypt` with a per-user salt, are still verified with `timingSafeEqual` and replaced with a bcrypt hash the next time that account signs in. An unknown email still runs a hash so the response time does not reveal whether the account exists.
 - Sessions: stored in PostgreSQL (or Redis when `REDIS_URL` is set), regenerated on sign-in, `httpOnly`, `SameSite=Lax`, `Secure` when `NODE_ENV=production`.
 - Rate limiting: the counters live in the same shared cache, so two instances cannot be played against each other. Sign-in is counted per address and per account separately - 5 attempts per address and email per quarter of an hour for the admin, 10 per address and number for a shopper - and a verdict from either counter stands. Discount codes are counted per address, and every order number looked up is counted too. Without `REDIS_URL` the counters are per process, which is weaker across instances but never fails a request.
 - Headers: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and a CSP with no inline script or style (`src/middleware/security.ts`).

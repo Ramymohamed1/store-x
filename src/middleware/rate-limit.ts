@@ -36,18 +36,140 @@ export function rateLimit(options: { windowMs: number; max: number; key: (req: R
 }
 
 /**
- * The visitor's own address, not the proxy's.
+ * The visitor's own address, not the proxy's, and never one the caller chose.
  *
- * The chain is client -> Cloudflare -> Render -> app. `trust proxy` is set to
- * match that, and Cloudflare's own header is preferred when it is present: it is
- * the only hop that sees the client directly. Reading it here keeps every key in
- * this file on the same address, and the resolved address is logged once per
- * request in development so it can be seen rather than assumed.
+ * The chain is client -> Cloudflare -> Render -> app. Two headers claim to name
+ * the visitor and neither can be trusted on its own:
+ *
+ *   - X-Forwarded-For is a list, and everything left of its last entry was
+ *     written by the caller. With `trust proxy` set to the two real hops, `req.ip`
+ *     resolves to that leftmost entry, which is the part a caller controls.
+ *   - CF-Connecting-IP is set by Cloudflare at the edge, but it is also just a
+ *     header: a request that reaches the Render hostname directly can carry any
+ *     value it likes, and a fresh value on every attempt would hand the caller a
+ *     fresh rate-limit counter on every attempt.
+ *
+ * So the key is built from the address appended by the proxy immediately in front
+ * of this app (the last X-Forwarded-For entry, or the socket peer when there is no
+ * header). That value is written by the hop that accepted the connection, so the
+ * caller cannot choose it. Cloudflare's header is honoured only when that hop is a
+ * Cloudflare address, which is the one case where the edge is speaking.
  */
 export function clientIp(req: Request): string {
-  const cf = req.get('cf-connecting-ip');
-  if (cf && cf.trim() !== '') return cf.trim();
-  return req.ip ?? 'unknown';
+  const forwarded = req.get('x-forwarded-for');
+  const hops = forwarded
+    ? forwarded
+        .split(',')
+        .map((hop) => hop.trim())
+        .filter((hop) => hop !== '')
+    : [];
+  // The last entry is what the nearest proxy saw; earlier entries are the caller's claim.
+  const peer = normalizeIp(hops.length > 0 ? hops[hops.length - 1]! : (req.socket.remoteAddress ?? ''));
+
+  const cloudflare = normalizeIp(req.get('cf-connecting-ip') ?? '');
+  if (cloudflare !== '' && isCloudflareAddress(peer)) return cloudflare;
+
+  return peer === '' ? 'unknown' : peer;
+}
+
+/** `::ffff:203.0.113.7` is the same visitor as `203.0.113.7`. */
+function normalizeIp(value: string): string {
+  const trimmed = value.trim();
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(trimmed);
+  return mapped ? mapped[1]! : trimmed;
+}
+
+/**
+ * Cloudflare's published edge ranges, from https://www.cloudflare.com/ips/
+ * (ips-v4 and ips-v6). A stale entry fails safe: an address that is no longer
+ * matched here is treated as not-Cloudflare, so the CF-Connecting-IP header is
+ * ignored and the key falls back to the hop address.
+ */
+const CLOUDFLARE_PUBLISHED: ReadonlyArray<readonly [string, number]> = [
+  ['173.245.48.0', 20],
+  ['103.21.244.0', 22],
+  ['103.22.200.0', 22],
+  ['103.31.4.0', 22],
+  ['141.101.64.0', 18],
+  ['108.162.192.0', 18],
+  ['190.93.240.0', 20],
+  ['188.114.96.0', 20],
+  ['197.234.240.0', 22],
+  ['198.41.128.0', 17],
+  ['162.158.0.0', 15],
+  ['104.16.0.0', 13],
+  ['104.24.0.0', 14],
+  ['172.64.0.0', 13],
+  ['131.0.72.0', 22],
+  ['2400:cb00::', 32],
+  ['2606:4700::', 32],
+  ['2803:f800::', 32],
+  ['2405:b500::', 32],
+  ['2405:8100::', 32],
+  ['2a06:98c0::', 29],
+  ['2c0f:f248::', 32],
+];
+
+const CLOUDFLARE_CIDRS: ReadonlyArray<{ bytes: number[]; bits: number }> = CLOUDFLARE_PUBLISHED.map(
+  ([network, bits]) => ({ bytes: ipBytes(network) ?? [], bits }),
+);
+
+function isCloudflareAddress(address: string): boolean {
+  const bytes = ipBytes(address);
+  if (bytes === null) return false;
+  return CLOUDFLARE_CIDRS.some(
+    (cidr) => cidr.bytes.length === bytes.length && matchesPrefix(bytes, cidr.bytes, cidr.bits),
+  );
+}
+
+/** The bytes of an IPv4 or IPv6 address, or null when it is not one. */
+function ipBytes(address: string): number[] | null {
+  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(address);
+  if (ipv4) {
+    const bytes = ipv4.slice(1, 5).map((part) => Number(part));
+    return bytes.every((byte) => byte <= 255) ? bytes : null;
+  }
+
+  const [head, tail, extra] = address.split('::');
+  if (extra !== undefined) return null;
+
+  const groupsOf = (part: string | undefined): number[] | null => {
+    if (part === undefined || part === '') return [];
+    const groups: number[] = [];
+    for (const group of part.split(':')) {
+      if (!/^[0-9a-fA-F]{1,4}$/.test(group)) return null;
+      groups.push(parseInt(group, 16));
+    }
+    return groups;
+  };
+
+  const headGroups = groupsOf(head);
+  const tailGroups = groupsOf(tail);
+  if (headGroups === null || tailGroups === null) return null;
+
+  const compressed = tail !== undefined;
+  if (!compressed && headGroups.length !== 8) return null;
+  const fill = 8 - headGroups.length - tailGroups.length;
+  if (compressed && fill < 1) return null;
+
+  const groups = [...headGroups, ...new Array<number>(Math.max(fill, 0)).fill(0), ...tailGroups];
+  if (groups.length !== 8) return null;
+
+  const bytes: number[] = [];
+  for (const group of groups) bytes.push((group >> 8) & 0xff, group & 0xff);
+  return bytes;
+}
+
+/** Whether the first `bits` bits of two addresses of the same width agree. */
+function matchesPrefix(bytes: number[], network: number[], bits: number): boolean {
+  let remaining = bits;
+  for (let index = 0; index < bytes.length && remaining > 0; index += 1) {
+    const width = Math.min(8, remaining);
+    const mask = (0xff << (8 - width)) & 0xff;
+    if (((bytes[index]! ^ network[index]!) & mask) !== 0) return false;
+    remaining -= width;
+  }
+  return true;
 }
 
 /** Counts a request and answers 429 itself, for routes that are not forms. */
