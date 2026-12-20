@@ -8,19 +8,49 @@
 <% var name = nameOf(product); %>
 <% var categoryName = categoryNameOf(product); %>
 <% var saved = wishlistIds.indexOf(product.id) !== -1; %>
+<% var gallery = (product.images && product.images.length > 0) ? product.images : [product.imagePath]; %>
+<%# Colour groups in the order the merchant arranged the variants. A catalogue with
+    no colour axis (the general shop) falls through to the flat variant list. %>
+<% var colorGroups = [];
+   variants.forEach(function (v) {
+     if (!v.colorEn) return;
+     var group = colorGroups.find(function (g) { return g.name === v.colorAr; });
+     if (!group) {
+       group = { name: v.colorAr, hex: v.colorHex, key: (v.colorEn || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'), variants: [] };
+       colorGroups.push(group);
+     }
+     group.variants.push(v);
+   }); %>
 
 <article class="page pdp">
   <%# Without the script this link opens the photograph itself; with it, the
       script takes the click and opens the close-up. %>
-  <a class="pdp__media" href="<%= img.full.jpg %>" data-focus-open data-focus-src="<%= cutPath || img.full.jpg %>" data-focus-cut="<%= cutPath ? 'true' : 'false' %>" aria-haspopup="dialog" aria-controls="focus-panel" aria-label="<%= t('product.closeUp') %>">
-    <picture>
-      <source srcset="<%= img.full.webp %>" type="image/webp">
-      <img src="<%= img.full.jpg %>" alt="<%= name %> — <%= categoryName %>" width="1200" height="900" fetchpriority="high" decoding="async">
-      <%# A second photograph for this product goes here as another source and
-          img. The close-up steps through whatever images it finds, so nothing
-          else changes when the catalogue grows. %>
-    </picture>
-  </a>
+  <div class="pdp__gallery">
+    <a class="pdp__media" href="<%= img.full.jpg %>" data-focus-open data-focus-src="<%= cutPath || img.full.jpg %>" data-focus-cut="<%= cutPath ? 'true' : 'false' %>" aria-haspopup="dialog" aria-controls="focus-panel" aria-label="<%= t('product.closeUp') %>">
+      <picture>
+        <source srcset="<%= img.full.webp %>" type="image/webp">
+        <img src="<%= img.full.jpg %>" alt="<%= name %> — <%= categoryName %>" width="1200" height="900" fetchpriority="high" decoding="async">
+      </picture>
+    </a>
+
+    <%# The rest of the gallery. Each picture is the same garment, so the shopper
+        sees the fabric and the colourway rather than one flattering angle. %>
+    <% if (gallery.length > 1) { %>
+      <ul class="gallery__strip">
+        <% gallery.slice(1).forEach(function (path) { %>
+          <% var g = imageSources(path); %>
+          <li>
+            <a class="gallery__thumb" href="<%= g.full.jpg %>" data-focus-open data-focus-src="<%= g.full.jpg %>" data-focus-cut="false" aria-haspopup="dialog" aria-controls="focus-panel">
+              <picture>
+                <source srcset="<%= g.card.webp %>" type="image/webp">
+                <img src="<%= g.card.jpg %>" alt="<%= name %> — <%= t('product.morePhotos') %>" width="800" height="600" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </div>
 
   <div class="pdp__info">
     <nav class="crumbs" aria-label="<%= t('nav.home') %>">
@@ -45,25 +75,58 @@
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <input type="hidden" name="redirect" value="/p/<%= product.slug %>">
 
-        <fieldset class="variants">
-          <legend class="label"><%= t('product.variants') %></legend>
-          <div class="variants__list">
-            <% variants.forEach(function (variant) { %>
-              <label class="variant">
-                <input
-                  type="radio"
-                  name="variantId"
-                  value="<%= variant.id %>"
-                  data-price="<%= variant.pricePiastres %>"
-                  data-price-label="<%= formatMoneyShort(variant.pricePiastres) %>"
-                  data-stock="<%= variant.stockQty %>"
-                  <%= initial && variant.id === initial.id ? 'checked' : '' %>
-                  <%= variant.stockQty === 0 ? 'disabled' : '' %>>
-                <span><%= labelOf(variant) %></span>
-              </label>
+        <% if (colorGroups.length > 0) { %>
+          <%# Colour first, then the sizes that exist in that colour. Each button is
+              a real combination with its own shelf count, so a sold-out size is
+              visibly sold out instead of failing at the cart. %>
+          <fieldset class="colors">
+            <legend class="label"><%= t('product.color') %></legend>
+            <% colorGroups.forEach(function (group) { %>
+              <div class="colors__row">
+                <p class="colors__name">
+                  <span class="swatch swatch--<%= group.key %>" aria-hidden="true"></span>
+                  <%= group.name %>
+                </p>
+                <div class="sizes">
+                  <% group.variants.forEach(function (variant) { %>
+                    <label class="size-chip<%= variant.stockQty === 0 ? ' size-chip--out' : '' %>">
+                      <input
+                        type="radio"
+                        name="variantId"
+                        value="<%= variant.id %>"
+                        data-price="<%= variant.pricePiastres %>"
+                        data-price-label="<%= formatMoneyShort(variant.pricePiastres) %>"
+                        data-stock="<%= variant.stockQty %>"
+                        <%= initial && variant.id === initial.id ? 'checked' : '' %>
+                        <%= variant.stockQty === 0 ? 'disabled' : '' %>>
+                      <span><%= variant.sizeAr || labelOf(variant) %></span>
+                    </label>
+                  <% }) %>
+                </div>
+              </div>
             <% }) %>
-          </div>
-        </fieldset>
+          </fieldset>
+        <% } else { %>
+          <fieldset class="variants">
+            <legend class="label"><%= t('product.variants') %></legend>
+            <div class="variants__list">
+              <% variants.forEach(function (variant) { %>
+                <label class="variant">
+                  <input
+                    type="radio"
+                    name="variantId"
+                    value="<%= variant.id %>"
+                    data-price="<%= variant.pricePiastres %>"
+                    data-price-label="<%= formatMoneyShort(variant.pricePiastres) %>"
+                    data-stock="<%= variant.stockQty %>"
+                    <%= initial && variant.id === initial.id ? 'checked' : '' %>
+                    <%= variant.stockQty === 0 ? 'disabled' : '' %>>
+                  <span><%= labelOf(variant) %></span>
+                </label>
+              <% }) %>
+            </div>
+          </fieldset>
+        <% } %>
 
         <div class="pdp__buy">
           <div class="qty" data-qty-stepper>
@@ -92,6 +155,33 @@
           <%= saved ? t('wishlist.saved') : t('wishlist.save') %>
         </button>
       </form>
+    <% } %>
+
+    <% if (product.sizeGuide && product.sizeGuide.length > 0) { %>
+      <section class="size-guide">
+        <h2 class="display-3"><%= t('product.sizeGuide') %></h2>
+        <table class="size-guide__table">
+          <caption class="hint"><%= t('product.sizeGuideNote') %></caption>
+          <thead>
+            <tr>
+              <th scope="col"><%= t('product.size') %></th>
+              <th scope="col"><%= t('product.chest') %></th>
+              <th scope="col"><%= t('product.waist') %></th>
+              <th scope="col"><%= t('product.length') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% product.sizeGuide.forEach(function (row) { %>
+              <tr>
+                <th scope="row"><%= row.size %></th>
+                <td><%= row.chestCm === null ? '—' : row.chestCm + ' ' + t('product.cm') %></td>
+                <td><%= row.waistCm === null ? '—' : row.waistCm + ' ' + t('product.cm') %></td>
+                <td><%= row.lengthCm === null ? '—' : row.lengthCm + ' ' + t('product.cm') %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </section>
     <% } %>
 
     <p class="hint"><%= t('product.shipNote') %> <%= t('ship.freeOver', { amount: freeShippingThreshold }) %></p>

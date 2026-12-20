@@ -16,6 +16,25 @@ const schema = z.object({
   // .env.example used to ship, so copying the example is not enough.
   ADMIN_PASSWORD: z.string().min(8, 'ADMIN_PASSWORD must be at least 8 characters'),
 
+  // Which catalogue an empty database is seeded with. 'general' is the shop this
+  // app started as; 'clothing' is the garment demo. An existing database is never
+  // re-seeded, so this only decides the first boot.
+  STORE_PROFILE: z.enum(['general', 'clothing']).default('general'),
+
+  // The shop's own name, so one codebase can present any retailer. The default is
+  // the name the app shipped under.
+  STORE_NAME_AR: z.string().default('Store X'),
+  STORE_NAME_EN: z.string().default('Store X'),
+
+  // The theme a first-time visitor lands on. 'market' is the dark palette the shop
+  // shipped with; 'light' is the paper one.
+  DEFAULT_THEME: z.enum(['market', 'light']).default('market'),
+
+  // Optional: where a placed order is announced, as a JSON POST. A WhatsApp gateway
+  // or an automation platform both take this shape. Without it the back office still
+  // offers a one-tap WhatsApp message to the customer.
+  WHATSAPP_ORDER_WEBHOOK: z.string().default(''),
+
   // Paymob, optional. Without all three of the first values the card option is
   // simply not offered; the shop still runs on cash on delivery.
   PAYMOB_API_KEY: z.string().default(''),

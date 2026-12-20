@@ -291,7 +291,7 @@ const PRODUCTS: SeedProduct[] = [
  * 27 governorates in four shipping bands. The rates are sample values for a demo
  * store, kept in one place so a real shop can change them without touching code.
  */
-const GOVERNORATES: Array<{ slug: string; nameAr: string; nameEn: string; band: 1 | 2 | 3 | 4 }> = [
+export const GOVERNORATES: Array<{ slug: string; nameAr: string; nameEn: string; band: 1 | 2 | 3 | 4 }> = [
   { slug: 'cairo', nameAr: 'القاهرة', nameEn: 'Cairo', band: 1 },
   { slug: 'giza', nameAr: 'الجيزة', nameEn: 'Giza', band: 1 },
   { slug: 'qalyubia', nameAr: 'القليوبية', nameEn: 'Qalyubia', band: 1 },
@@ -321,7 +321,7 @@ const GOVERNORATES: Array<{ slug: string; nameAr: string; nameEn: string; band: 
   { slug: 'south-sinai', nameAr: 'جنوب سيناء', nameEn: 'South Sinai', band: 4 },
 ];
 
-const BAND_SHIPPING: Record<1 | 2 | 3 | 4, number> = { 1: 4500, 2: 5500, 3: 7000, 4: 9000 };
+export const BAND_SHIPPING: Record<1 | 2 | 3 | 4, number> = { 1: 4500, 2: 5500, 3: 7000, 4: 9000 };
 
 async function insertCatalog(tx: Tx): Promise<void> {
   const categoryIds = new Map<string, number>();

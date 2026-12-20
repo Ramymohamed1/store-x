@@ -3870,3 +3870,311 @@ html.still .reveal {
 [data-theme="light"] .toast {
   box-shadow: 0 18px 42px -24px rgba(26, 22, 38, 0.45);
 }
+
+/* ------------------------------------------------- clothing product page */
+/* A garment is bought by colour and size, so the page shows the colourways as
+   rows of size buttons: each button is one shelf, and a sold-out one says so
+   before the shopper tries to add it. */
+.pdp__gallery {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.gallery__strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--sp-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.gallery__thumb {
+  display: block;
+  border-radius: var(--r-3);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.gallery__thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform var(--dur-2) var(--ease);
+}
+
+.gallery__thumb:hover img,
+.gallery__thumb:focus-visible img {
+  transform: scale(1.03);
+}
+
+.colors {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--sp-4);
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.colors__row {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.colors__name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.swatch--cream { --swatch: #efe6d8; }
+.swatch--white { --swatch: #f7f7f5; }
+.swatch--black { --swatch: #1c1c1e; }
+.swatch--grey { --swatch: #8b8b8f; }
+.swatch--beige { --swatch: #cbb79a; }
+.swatch--brown { --swatch: #7a5230; }
+.swatch--blue { --swatch: #41618c; }
+.swatch--light-blue { --swatch: #8fb2d6; }
+.swatch--indigo { --swatch: #2b3a52; }
+.swatch--navy { --swatch: #26364f; }
+.swatch--teal { --swatch: #1f5d5a; }
+.swatch--pink { --swatch: #d8a7a7; }
+.swatch--blue-floral { --swatch: #7f9dc4; }
+.swatch--pink-floral { --swatch: #d9a3ae; }
+.swatch--olive { --swatch: #6b6a4b; }
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--swatch, #d8d2c8);
+  border: 1px solid color-mix(in oklab, var(--swatch, #d8d2c8) 70%, #000 12%);
+  flex: none;
+}
+
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.size-chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.size-chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.size-chip span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  padding: 10px 14px;
+  border-radius: var(--r-2);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--ink-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+
+.size-chip input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent-soft, var(--surface-2));
+  color: var(--accent-ink, var(--ink-1));
+}
+
+.size-chip input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.size-chip--out span {
+  color: var(--ink-3);
+  border-style: dashed;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.size-guide {
+  margin-top: var(--sp-5);
+}
+
+.size-guide__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--sp-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.size-guide__table caption {
+  text-align: start;
+  margin-bottom: var(--sp-2);
+}
+
+.size-guide__table th,
+.size-guide__table td {
+  text-align: start;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.size-guide__table thead th {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  text-transform: none;
+  border-bottom-color: var(--line-strong);
+}
+
+/* ============================================ clothing storefront (profile) */
+/* A garment shop is a neutral room. The palette is warm paper, charcoal ink and
+   one clay accent that marks what is clickable; the clothes carry the colour, the
+   interface does not. Scoped to the clothing profile so the general shop keeps the
+   palette it shipped with. */
+[data-store="clothing"][data-theme="light"] {
+  --c-bg: #f6f4ef;
+  --c-bg-raised: #ffffff;
+  --c-bg-sunken: #efece5;
+  --c-paper: #ffffff;
+  --c-paper-ink: #191817;
+  --c-paper-surface: #f3f0ea;
+  --c-paper-muted: #6d6862;
+  --c-text: #1b1a18;
+  --c-text-muted: #6b6660;
+  --c-line: rgba(27, 26, 24, 0.14);
+  --c-accent: #9c5f3a;
+  --c-on-accent: #ffffff;
+  --c-accent-soft: rgba(156, 95, 58, 0.12);
+  --c-accent-ink: #8a5130;
+  --c-masthead: #fbfaf6;
+  --c-on-masthead: #1b1a18;
+  --c-action: #201f1d;
+  --c-action-hover: #35332f;
+  --c-price: #1b1a18;
+  --c-panel: #ffffff;
+  --c-panel-line: rgba(27, 26, 24, 0.12);
+  --hero-ground: #efece5;
+  --hero-ink: #1b1a18;
+  --hero-cta: #201f1d;
+  --hero-cta-ink: #ffffff;
+  --hero-cta-glow: none;
+  --hero-dot: rgba(27, 26, 24, 0.16);
+  --hero-shadow: rgba(27, 26, 24, 0.12);
+  --radius-1: 8px;
+  --radius-2: 8px;
+  --shadow-1: 0 1px 2px rgba(27, 26, 24, 0.05);
+  --shadow-2: 0 8px 20px -16px rgba(27, 26, 24, 0.35);
+}
+
+[data-store="clothing"] .lookbook {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  background: var(--c-bg);
+}
+
+[data-store="clothing"] .lookbook__media {
+  display: block;
+  overflow: hidden;
+  background: #e9e5dd;
+}
+
+[data-store="clothing"] .lookbook__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+
+[data-store="clothing"] .lookbook__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: clamp(28px, 5vw, 72px);
+}
+
+[data-store="clothing"] .lookbook__title {
+  margin: 0;
+  font-size: clamp(26px, 3.4vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
+}
+
+[data-store="clothing"] .lookbook__lede {
+  margin: 0;
+  max-inline-size: 42ch;
+  color: var(--c-text-muted);
+  line-height: 1.75;
+}
+
+[data-store="clothing"] .lookbook__cta {
+  align-self: start;
+  background: var(--c-action);
+  color: var(--hero-cta-ink);
+  border-radius: 6px;
+  padding: 14px 26px;
+  font-weight: 600;
+}
+
+[data-store="clothing"] .lookbook__cta:hover {
+  background: var(--c-action-hover);
+}
+
+@media (max-width: 760px) {
+  [data-store="clothing"] .lookbook {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-store="clothing"] .lookbook__media img {
+    max-block-size: 58svh;
+    object-position: 60% 22%;
+  }
+}
+
+/* Cards: one photograph at one ratio, a name, a price. No heavy shadow, no big
+   radius - a catalogue page, not a deck of cards. */
+[data-store="clothing"] .card {
+  border-radius: 6px;
+  box-shadow: none;
+  border: 1px solid var(--c-line);
+  background: var(--c-bg-raised);
+}
+
+[data-store="clothing"] .card__media {
+  aspect-ratio: 3 / 4;
+  border-radius: 6px 6px 0 0;
+}
+
+[data-store="clothing"] .card__media img {
+  border-radius: 6px 6px 0 0;
+}
+
+[data-store="clothing"] .card__swatches {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+[data-store="clothing"] .card__swatches span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(27, 26, 24, 0.18);
+}

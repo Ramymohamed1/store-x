@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 export type Lang = 'ar' | 'en';
 
 type Entry = { ar: string; en: string };
@@ -11,10 +12,16 @@ type Entry = { ar: string; en: string };
  * translated like everything else instead of leaking English to an Arabic page.
  */
 const dict: Record<string, Entry> = {
-  'brand.name': { ar: 'Store X', en: 'Store X' },
-  'brand.tagline': { ar: 'ملابس · أحذية · إلكترونيات', en: 'Clothing, footwear and electronics' },
+  'brand.name': { ar: env.STORE_NAME_AR, en: env.STORE_NAME_EN },
+  'brand.tagline':
+    env.STORE_PROFILE === 'clothing'
+      ? { ar: 'ملابس رجالي وحريمي · مقاسات من S إلى XL', en: "Men's and women's clothing · sizes S to XL" }
+      : { ar: 'ملابس · أحذية · إلكترونيات', en: 'Clothing, footwear and electronics' },
   'brand.position': {
-    ar: 'ملابس وأحذية وإلكترونيات مختارة بكميات محدودة، بأسعار السوق، وتوصيل لكل محافظات مصر.',
+    ar:
+      env.STORE_PROFILE === 'clothing'
+        ? 'هدوم رجالي وحريمي بمقاسات من S لـ XL وألوان متعددة، بأسعار السوق، وتوصيل لكل محافظات مصر.'
+        : 'ملابس وأحذية وإلكترونيات مختارة بكميات محدودة، بأسعار السوق، وتوصيل لكل محافظات مصر.',
     en: 'Clothing, footwear and electronics in limited quantities, at market prices, delivered across Egypt.',
   },
 
@@ -128,9 +135,15 @@ const dict: Record<string, Entry> = {
   'common.previous': { ar: 'السابق', en: 'Previous' },
   'common.next': { ar: 'التالي', en: 'Next' },
 
-  'home.heroTitle': { ar: 'ملابس وأحذية وإلكترونيات بأسعار السوق', en: 'Clothing, shoes and electronics at market prices' },
+  'home.heroTitle':
+    env.STORE_PROFILE === 'clothing'
+      ? { ar: 'هدوم رجالي وحريمي بمقاسات وألوان كاملة', en: 'Men’s and women’s clothing in every size and colour' }
+      : { ar: 'ملابس وأحذية وإلكترونيات بأسعار السوق', en: 'Clothing, shoes and electronics at market prices' },
   'home.heroSubtitle': {
-    ar: 'قطع مختارة بكميات محدودة من كل مقاس، مع التوصيل إلى جميع محافظات مصر. الدفع نقدًا عند استلام الطلب.',
+    ar:
+      env.STORE_PROFILE === 'clothing'
+        ? 'قطع مختارة بمقاسات من S إلى XL وألوان متعددة، مع التوصيل إلى جميع محافظات مصر. الدفع نقدًا عند استلام الطلب.'
+        : 'قطع مختارة بكميات محدودة من كل مقاس، مع التوصيل إلى جميع محافظات مصر. الدفع نقدًا عند استلام الطلب.',
     en: 'Picked pieces in limited quantities per size, delivered to every governorate. Pay cash when it arrives.',
   },
   'home.heroCta': { ar: 'تصفح المنتجات', en: 'Browse the shop' },
@@ -157,6 +170,18 @@ const dict: Record<string, Entry> = {
   },
 
   'product.description': { ar: 'التفاصيل', en: 'Details' },
+  'product.color': { ar: 'اللون', en: 'Colour' },
+  'product.size': { ar: 'المقاس', en: 'Size' },
+  'product.sizeGuide': { ar: 'دليل المقاسات', en: 'Size guide' },
+  'product.sizeGuideNote': {
+    ar: 'القياسات دي بتاعة القطعة نفسها بالسنتيمتر، مش مقاسات الجسم. لو بين مقاسين خد الأكبر.',
+    en: 'These are the garment’s own measurements in centimetres, not the body’s. Between two sizes, take the larger.',
+  },
+  'product.chest': { ar: 'محيط الصدر', en: 'Chest' },
+  'product.waist': { ar: 'محيط الوسط', en: 'Waist' },
+  'product.length': { ar: 'الطول', en: 'Length' },
+  'product.cm': { ar: 'سم', en: 'cm' },
+  'product.morePhotos': { ar: 'صورة تانية', en: 'another photo' },
   'product.variants': { ar: 'الاختيارات المتاحة', en: 'Available options' },
   'product.sku': { ar: 'رمز المنتج', en: 'SKU' },
   'product.added': { ar: 'تمت إضافة المنتج إلى السلة', en: 'Added to your cart' },

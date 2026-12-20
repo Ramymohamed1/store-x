@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from './pool.js';
 import { ensureAdmin, seed } from './seed.js';
+import { seedClothing } from './seed-clothing.js';
 import { logger } from '../lib/logger.js';
 import { env } from '../config/env.js';
 
@@ -64,8 +65,17 @@ async function main(): Promise<void> {
   const isEmpty = Number(rows[0]?.count ?? 0) === 0;
 
   if (isEmpty || reset) {
-    await seed();
-    logger.info('seed data written');
+    // Two catalogues ship with this app: the general shop it started as, and the
+    // clothing shop a garment retailer demos. STORE_PROFILE picks one for an empty
+    // database; an existing database is never re-seeded, so switching the variable
+    // cannot overwrite a live catalogue.
+    if (env.STORE_PROFILE === 'clothing') {
+      await seedClothing();
+      logger.info('clothing catalogue written');
+    } else {
+      await seed();
+      logger.info('seed data written');
+    }
   } else {
     logger.info('products already exist, skipping seed (use npm run db:reset to start over)');
   }

@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 /**
  * Business constants that are the same for every store. Anything a shop owner
  * would want to change per-store lives in the database instead (shipping rates
@@ -28,11 +29,20 @@ export const CURRENCY_EN = 'EGP';
  *
  * The first one is also the product the page leads with further down.
  */
-export const IDENTITY_PRODUCTS = [
-  { slug: 'denim-jacket', place: 'centre' },
-  { slug: 'wireless-earbuds', place: 'upper' },
-  { slug: 'leather-loafers', place: 'lower' },
-] as const;
+export const IDENTITY_PRODUCTS =
+  env.STORE_PROFILE === 'clothing'
+    ? ([
+        // The garment the shop opens on, then two that say "we sell clothes" at a
+        // glance: a dress and a pair of jeans, not accessories.
+        { slug: 'dress-floral', place: 'centre' },
+        { slug: 'blazer-brown', place: 'upper' },
+        { slug: 'jeans-slim', place: 'lower' },
+      ] as const)
+    : ([
+        { slug: 'denim-jacket', place: 'centre' },
+        { slug: 'wireless-earbuds', place: 'upper' },
+        { slug: 'leather-loafers', place: 'lower' },
+      ] as const);
 
 /**
  * The product the home page leads with, by slug. It is the first thing that

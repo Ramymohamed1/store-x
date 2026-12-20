@@ -4,6 +4,25 @@
     products from three categories arriving on it - jacket in the middle, buds
     upper right, loafers lower left. The three are named in the constants, not
     here, so changing them is a one-line job and never a redesign. %>
+<% if (storeProfile === 'clothing') { %>
+<%# A garment shop opens on one look: the model wears the clothes, the paper beside
+    her says what the shop is and gives one way in. No floating cards, no wordmark
+    over the picture - the name lives in the bar where a shopper looks for it. %>
+<section class="lookbook">
+  <a class="lookbook__media" href="#shop" aria-label="<%= t('home.shopNow') %>">
+    <picture>
+      <source media="(max-width: 760px)" srcset="/img/hero/lookbook-narrow.webp" type="image/webp">
+      <source srcset="/img/hero/lookbook.webp" type="image/webp">
+      <img src="/img/hero/lookbook.jpg" alt="<%= t('home.heroTitle') %>" width="1200" height="1500" fetchpriority="high" decoding="async">
+    </picture>
+  </a>
+  <div class="lookbook__copy">
+    <h1 class="lookbook__title"><%= t('home.heroTitle') %></h1>
+    <p class="lookbook__lede"><%= t('brand.position') %></p>
+    <a class="btn lookbook__cta" href="#shop"><%= t('home.shopNow') %></a>
+  </div>
+</section>
+<% } else { %>
 <section class="hero">
   <div class="hero__dots" data-hero-dots aria-hidden="true"></div>
 
@@ -22,6 +41,8 @@
     <a class="hero__cta" href="#shop" data-open-shop><%= t('home.shopNow') %></a>
   </div>
 </section>
+
+<% } %>
 
 <% if (drop) { %>
 <section class="page drop" id="shop">

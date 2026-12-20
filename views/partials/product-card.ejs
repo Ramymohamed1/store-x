@@ -43,6 +43,13 @@
   <div class="card__body">
     <p class="eyebrow"><%= categoryName %></p>
     <h3 class="card__name"><a href="/p/<%= product.slug %>"><%= name %></a></h3>
+  <% if (product.colorNames && product.colorNames.length > 0) { %>
+    <p class="card__swatches" aria-label="<%= t('product.color') %>">
+      <% product.colorNames.forEach(function (colorName) { %>
+        <span class="swatch swatch--<%= String(colorName).toLowerCase().replace(/[^a-z0-9]+/g, '-') %>"></span>
+      <% }) %>
+    </p>
+  <% } %>
     <p class="card__meta"><%= short %></p>
     <% var summary = typeof ratings !== 'undefined' && ratings ? ratings.get(product.id) : null; %>
     <% if (summary && summary.count > 0) { %>

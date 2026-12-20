@@ -5,6 +5,7 @@ import { createTranslator, dirOf, isLang, type Lang } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
 import { asset } from '../lib/assets.js';
 import { cutOutFor, imageSourcesFor } from '../lib/image-sources.js';
+import { env } from '../config/env.js';
 import { countItemsForSession } from '../models/cart.model.js';
 import { listCategories, type Category } from '../models/category.model.js';
 import { cache, catalogKey } from '../lib/cache.js';
@@ -131,8 +132,11 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   // switch. Two are offered: the shop's own dark one (market) and the light one
   // (light). Anything else in the cookie falls back to the shop's default, so a
   // stale value cannot leave a page unstyled.
+  res.locals.storeProfile = env.STORE_PROFILE;
   const themeCookie = readCookie(req, 'theme');
-  res.locals.theme = themeCookie === 'light' ? 'light' : 'market';
+  // The cookie is the shopper's own choice; without one the shop opens on the
+  // palette the operator set for it, so a garment demo can open on paper.
+  res.locals.theme = themeCookie === 'light' ? 'light' : themeCookie === 'market' ? 'market' : env.DEFAULT_THEME;
   // What the switch in the bar offers: always the other one.
   res.locals.otherTheme = res.locals.theme === 'light' ? 'market' : 'light';
 

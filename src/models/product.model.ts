@@ -17,6 +17,8 @@ export interface ProductSummary {
   minPrice: number;
   maxPrice: number;
   totalStock: number;
+  /** Up to four colourway names, for the swatch row on a card. */
+  colorNames: string[];
   isActive: boolean;
   isFeatured: boolean;
 }
@@ -30,12 +32,28 @@ export interface Variant {
   pricePiastres: number;
   stockQty: number;
   isActive: boolean;
+  /** Empty strings on the general catalogue, which has no colour or size axis. */
+  colorAr: string;
+  colorEn: string;
+  colorHex: string;
+  sizeAr: string;
+  sizeEn: string;
 }
 
 export interface ProductDetail extends ProductSummary {
   descriptionAr: string;
   descriptionEn: string;
   variants: Variant[];
+  /** The gallery: every picture in the order the merchant arranged them. */
+  images: string[];
+  sizeGuide: SizeGuideRow[];
+}
+
+export interface SizeGuideRow {
+  size: string;
+  chestCm: number | null;
+  waistCm: number | null;
+  lengthCm: number | null;
 }
 
 export type ProductSort = 'newest' | 'price_asc' | 'price_desc' | 'popular';
@@ -55,6 +73,7 @@ interface SummaryRow {
   min_price: string | null;
   max_price: string | null;
   total_stock: string | null;
+  color_names: string[] | null;
   is_active: boolean;
   is_featured: boolean;
 }
@@ -68,6 +87,11 @@ interface VariantRow {
   price_piastres: number;
   stock_qty: number;
   is_active: boolean;
+  color_ar: string | null;
+  color_en: string | null;
+  color_hex: string | null;
+  size_ar: string | null;
+  size_en: string | null;
 }
 
 const mapSummary = (row: SummaryRow): ProductSummary => ({
@@ -85,6 +109,7 @@ const mapSummary = (row: SummaryRow): ProductSummary => ({
   minPrice: Number(row.min_price ?? 0),
   maxPrice: Number(row.max_price ?? 0),
   totalStock: Number(row.total_stock ?? 0),
+  colorNames: row.color_names ?? [],
   isActive: row.is_active,
   isFeatured: row.is_featured,
 });
@@ -98,6 +123,11 @@ export const mapVariant = (row: VariantRow): Variant => ({
   pricePiastres: row.price_piastres,
   stockQty: row.stock_qty,
   isActive: row.is_active,
+  colorAr: row.color_ar ?? '',
+  colorEn: row.color_en ?? '',
+  colorHex: row.color_hex ?? '',
+  sizeAr: row.size_ar ?? '',
+  sizeEn: row.size_en ?? '',
 });
 
 const SUMMARY_COLUMNS = `
@@ -106,7 +136,11 @@ const SUMMARY_COLUMNS = `
   c.slug AS category_slug, c.name_ar AS category_name_ar, c.name_en AS category_name_en,
   MIN(v.price_piastres) FILTER (WHERE v.is_active) AS min_price,
   MAX(v.price_piastres) FILTER (WHERE v.is_active) AS max_price,
-  COALESCE(SUM(v.stock_qty) FILTER (WHERE v.is_active), 0) AS total_stock
+  COALESCE(SUM(v.stock_qty) FILTER (WHERE v.is_active), 0) AS total_stock,
+  COALESCE(
+    (ARRAY_AGG(DISTINCT v.color_en ORDER BY v.color_en) FILTER (WHERE v.is_active AND v.color_en <> ''))[1:4],
+    '{}'
+  ) AS color_names
 `;
 
 export interface ListProductsOptions {
@@ -262,12 +296,18 @@ export async function findProductBySlug(slug: string, runner: Runner = pool): Pr
   const row = rows[0];
   if (!row) return null;
 
-  const variants = await listVariants(row.id, runner);
+  const [variants, images, sizeGuide] = await Promise.all([
+    listVariants(row.id, runner),
+    listProductImages(row.id, runner),
+    sizeGuideForCategory(row.category_id, runner),
+  ]);
   return {
     ...mapSummary(row),
     descriptionAr: row.description_ar,
     descriptionEn: row.description_en,
     variants,
+    images,
+    sizeGuide,
   };
 }
 
@@ -284,17 +324,25 @@ export async function findProductById(id: number, runner: Runner = pool): Promis
   );
   const row = rows[0];
   if (!row) return null;
+  const [variants, images, sizeGuide] = await Promise.all([
+    listVariants(row.id, runner),
+    listProductImages(row.id, runner),
+    sizeGuideForCategory(row.category_id, runner),
+  ]);
   return {
     ...mapSummary(row),
     descriptionAr: row.description_ar,
     descriptionEn: row.description_en,
-    variants: await listVariants(row.id, runner),
+    variants,
+    images,
+    sizeGuide,
   };
 }
 
 export async function listVariants(productId: number, runner: Runner = pool): Promise<Variant[]> {
   const { rows } = await runner.query<VariantRow>(
-    `SELECT id, product_id, sku, label_ar, label_en, price_piastres, stock_qty, is_active
+    `SELECT id, product_id, sku, label_ar, label_en, price_piastres, stock_qty, is_active,
+            color_ar, color_en, color_hex, size_ar, size_en
        FROM product_variants
       WHERE product_id = $1
       ORDER BY sort_order, id`,
@@ -423,7 +471,8 @@ export async function updateVariant(
 
 export async function findVariantById(id: number, runner: Runner = pool): Promise<Variant | null> {
   const { rows } = await runner.query<VariantRow>(
-    `SELECT id, product_id, sku, label_ar, label_en, price_piastres, stock_qty, is_active
+    `SELECT id, product_id, sku, label_ar, label_en, price_piastres, stock_qty, is_active,
+            color_ar, color_en, color_hex, size_ar, size_en
        FROM product_variants WHERE id = $1`,
     [id],
   );
@@ -489,4 +538,33 @@ export async function listProductsByIds(ids: number[], runner: Runner = pool): P
     const product = byId.get(id);
     return product ? [product] : [];
   });
+}
+
+/** The gallery, in the merchant's order. Falls back to the one picture on the product. */
+export async function listProductImages(productId: number, runner: Runner = pool): Promise<string[]> {
+  const { rows } = await runner.query<{ path: string }>(
+    `SELECT path FROM product_images WHERE product_id = $1 ORDER BY sort_order, id`,
+    [productId],
+  );
+  return rows.map((row) => row.path);
+}
+
+/** The measuring table for a department: garment measurements, not body ones. */
+export async function sizeGuideForCategory(categoryId: number, runner: Runner = pool): Promise<SizeGuideRow[]> {
+  const { rows } = await runner.query<{
+    size_label: string;
+    chest_cm: number | null;
+    waist_cm: number | null;
+    length_cm: number | null;
+  }>(
+    `SELECT size_label, chest_cm, waist_cm, length_cm
+       FROM size_guide_rows WHERE category_id = $1 ORDER BY sort_order, id`,
+    [categoryId],
+  );
+  return rows.map((row) => ({
+    size: row.size_label,
+    chestCm: row.chest_cm,
+    waistCm: row.waist_cm,
+    lengthCm: row.length_cm,
+  }));
 }
