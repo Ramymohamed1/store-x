@@ -112,6 +112,20 @@ shopRouter.get('/lang/:lang', (req, res) => {
   res.redirect(back);
 });
 
+/**
+ * The light/dark switch. A plain link, not a script: the choice is a cookie, the
+ * server writes the theme into the page, and a shopper whose browser blocks the
+ * shop's JavaScript still gets a switch that works and remembers.
+ */
+shopRouter.get('/theme/:theme', (req, res) => {
+  const theme = req.params.theme === 'light' ? 'light' : 'market';
+  res.cookie('theme', theme, { maxAge: 365 * 24 * 60 * 60 * 1000, sameSite: 'lax', httpOnly: true });
+  // Only a path on this site: safeRedirectPath refuses //host and absolute URLs,
+  // so the switch cannot be used to bounce a visitor somewhere else.
+  const next = safeRedirectPath(typeof req.query.next === 'string' ? req.query.next : '', '/');
+  res.redirect(next);
+});
+
 shopRouter.get('/healthz', (_req, res) => {
   res.json({ ok: true });
 });

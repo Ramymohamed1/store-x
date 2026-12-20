@@ -65,6 +65,10 @@ const dict: Record<string, Entry> = {
   'nav.wishlist': { ar: 'المفضلة', en: 'Wish list' },
   'nav.account': { ar: 'حسابي', en: 'My account' },
   'nav.menu': { ar: 'القائمة', en: 'Menu' },
+  'theme.light': { ar: 'فاتح', en: 'Light' },
+  'theme.dark': { ar: 'داكن', en: 'Dark' },
+  'theme.toLight': { ar: 'التبديل إلى المظهر الفاتح', en: 'Switch to the light theme' },
+  'theme.toDark': { ar: 'التبديل إلى المظهر الداكن', en: 'Switch to the dark theme' },
 
   'wishlist.title': { ar: 'قائمة المفضلة', en: 'Wish list' },
   'wishlist.intro': { ar: 'ما حفظته لوقت لاحق. لا يتم حجز أي شيء، ويُعاد التحقق من المخزون عند نقله إلى السلة.', en: 'What you saved for later. Nothing is reserved, and stock is checked again when you move it.' },
@@ -192,6 +196,10 @@ const dict: Record<string, Entry> = {
   'checkout.freeShippingNote': { ar: 'الشحن مجاني للطلبات فوق {{amount}}', en: 'Free shipping over {{amount}}' },
 
   'order.confirmed': { ar: 'تم تسجيل الطلب، شكرًا {{name}}', en: 'Order placed, thank you {{name}}' },
+  // The two notes the system writes on the order itself, said in the shopper's
+  // language on the receipt. A note a person typed is shown as typed.
+  'order.noteCod': { ar: 'تم تسجيل الطلب، الدفع عند الاستلام', en: 'Order placed, cash on delivery' },
+  'order.noteInstapay': { ar: 'تم تسجيل الطلب، بانتظار تأكيد التحويل', en: 'Order placed, waiting on transfer check' },
   'order.confirmedBody': {
     ar: 'سنتصل بك على {{phone}} خلال ساعات العمل لتأكيد الطلب، ثم يخرج للشحن.',
     en: 'We will call {{phone}} during working hours to confirm, then it goes out for delivery.',

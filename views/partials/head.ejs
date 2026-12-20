@@ -29,6 +29,7 @@
         <a href="/track"><%= t('nav.track') %></a>
         <a href="/wishlist"><%= t('nav.wishlist') %> <b><%= wishlistCount %></b></a>
         <a href="/lang/<%= otherLang %>" hreflang="<%= otherLang %>"><%= otherLang === 'en' ? 'English' : 'العربية' %></a>
+        <a href="/theme/<%= otherTheme %>?next=<%= encodeURIComponent(currentUrl) %>"><%= t(theme === 'light' ? 'theme.dark' : 'theme.light') %></a>
       </nav>
     </details>
 
@@ -53,6 +54,20 @@
       <a class="nav-count nav-wishlist" href="/wishlist"><%= t('nav.wishlist') %> <b><%= wishlistCount %></b></a>
       <a class="nav-count" href="/cart"><%= t('nav.cart') %> <b><%= cartCount %></b></a>
       <a class="lang nav-lang" href="/lang/<%= otherLang %>" hreflang="<%= otherLang %>" aria-label="<%= t('nav.language') %>"><%= otherLang === 'en' ? 'EN' : 'ع' %></a>
+      <%# The switch names what it will give you, not what you are looking at:
+          in the dark theme it offers the light one. It is a link, so it works
+          with the shop's own strict CSP and with no script at all, and the
+          choice is a cookie the server reads back on the next page. %>
+      <a class="nav-theme" href="/theme/<%= otherTheme %>?next=<%= encodeURIComponent(currentUrl) %>" aria-label="<%= t(theme === 'light' ? 'theme.toDark' : 'theme.toLight') %>" title="<%= t(theme === 'light' ? 'theme.toDark' : 'theme.toLight') %>">
+        <span class="nav-theme__icon" aria-hidden="true">
+          <% if (theme === 'light') { %>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <% } else { %>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+          <% } %>
+        </span>
+        <span class="nav-theme__label"><%= t(theme === 'light' ? 'theme.dark' : 'theme.light') %></span>
+      </a>
     </div>
   </header>
 

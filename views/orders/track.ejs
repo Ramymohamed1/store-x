@@ -11,13 +11,13 @@
 
     <div class="field <%= errors.orderNumber ? 'has-error' : '' %>">
       <label for="orderNumber"><%= t('order.number') %></label>
-      <input id="orderNumber" name="orderNumber" value="<%= values.orderNumber %>" placeholder="SX-261215-K7PM" required>
+      <input class="input" id="orderNumber" name="orderNumber" value="<%= values.orderNumber %>" placeholder="SX-261215-K7PM" required>
       <% if (errors.orderNumber) { %><p class="field-error"><%= t(errors.orderNumber) %></p><% } %>
     </div>
 
     <div class="field <%= errors.phone ? 'has-error' : '' %>">
       <label for="phone"><%= t('common.phone') %></label>
-      <input id="phone" name="phone" value="<%= values.phone %>" inputmode="tel" placeholder="01xxxxxxxxx" required>
+      <input class="input" id="phone" name="phone" value="<%= values.phone %>" inputmode="tel" placeholder="01xxxxxxxxx" required>
       <% if (errors.phone) { %><p class="field-error"><%= t(errors.phone) %></p><% } %>
     </div>
 

@@ -9,6 +9,9 @@
   --muted: #7b7367;
   --sand: #faf7f2;
   --sand-2: #f1eae0;
+  /* the two paper colours every panel and input is cut from */
+  --paper: var(--paper);
+  --paper-2: #ffffff;
   --line: #e3dacd;
   --nile: #0d5c53;
   --nile-dark: #08403a;
@@ -73,7 +76,7 @@ p { margin: 0 0 0.75rem; }
 /* ---------- header ---------- */
 
 .site-header {
-  background: #fffdfa;
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -107,7 +110,7 @@ p { margin: 0 0 0.75rem; }
   padding: 0.6rem 0.85rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--paper-2);
   font: inherit;
   color: var(--ink);
 }
@@ -196,7 +199,7 @@ p { margin: 0 0 0.75rem; }
 .btn-primary { background: var(--nile); color: #fff; }
 .btn-primary:hover { background: var(--nile-dark); color: #fff; }
 .btn-primary:disabled { background: #9db4b1; cursor: not-allowed; }
-.btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); }
+.btn-ghost { background: var(--paper-2); border-color: var(--line); color: var(--ink); }
 .btn-ghost:hover { border-color: var(--nile); color: var(--nile); }
 .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
 .btn-lg { padding: 0.85rem 1.5rem; font-size: 1rem; }
@@ -219,7 +222,7 @@ p { margin: 0 0 0.75rem; }
   grid-template-columns: 1.15fr 1fr;
   gap: 2rem;
   align-items: center;
-  background: linear-gradient(150deg, #fffdfa 0%, var(--sand-2) 100%);
+  background: linear-gradient(150deg, var(--paper) 0%, var(--sand-2) 100%);
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: 2.25rem;
@@ -252,7 +255,7 @@ p { margin: 0 0 0.75rem; }
   padding: 1.1rem;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: #fffdfa;
+  background: var(--paper);
   color: var(--ink);
   transition: border-color 0.15s ease, transform 0.1s ease;
 }
@@ -268,7 +271,7 @@ p { margin: 0 0 0.75rem; }
   gap: 1.1rem;
 }
 .card {
-  background: #fffdfa;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
@@ -328,7 +331,7 @@ p { margin: 0 0 0.75rem; }
   padding: 0.6rem 0.85rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: #fffdfa;
+  background: var(--paper);
   cursor: pointer;
 }
 .variant-option input { accent-color: var(--nile); }
@@ -338,10 +341,10 @@ p { margin: 0 0 0.75rem; }
 .variant-option.is-disabled { opacity: 0.55; cursor: not-allowed; }
 
 .buy-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
-.qty-stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: #fff; }
+.qty-stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--paper-2); }
 .qty-stepper button {
   width: 38px; height: 40px;
-  border: 0; background: #fff; font-size: 1.1rem; cursor: pointer; color: var(--ink);
+  border: 0; background: var(--paper-2); font-size: 1.1rem; cursor: pointer; color: var(--ink);
 }
 .qty-stepper button:hover { background: var(--sand-2); }
 .qty-stepper input {
@@ -362,7 +365,7 @@ p { margin: 0 0 0.75rem; }
   grid-template-columns: 96px 1fr auto auto auto;
   gap: 0.9rem;
   align-items: center;
-  background: #fffdfa;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 0.75rem;
@@ -375,7 +378,7 @@ p { margin: 0 0 0.75rem; }
 .cart-line-total { font-weight: 700; white-space: nowrap; }
 
 .cart-summary {
-  background: #fffdfa;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.1rem;
@@ -399,7 +402,7 @@ p { margin: 0 0 0.75rem; }
 .checkout-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; align-items: start; }
 .checkout-form { display: flex; flex-direction: column; gap: 1rem; }
 .panel {
-  background: #fffdfa;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.15rem;
@@ -414,7 +417,7 @@ p { margin: 0 0 0.75rem; }
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   font: inherit;
-  background: #fff;
+  background: var(--paper-2);
   color: var(--ink);
   width: 100%;
 }
@@ -438,7 +441,7 @@ p { margin: 0 0 0.75rem; }
   border-radius: var(--radius-sm);
   margin-block-end: 0.6rem;
   cursor: pointer;
-  background: #fff;
+  background: var(--paper-2);
 }
 .pay-option:has(input:checked) { border-color: var(--nile); background: #f2f8f6; }
 .pay-option input { margin-block-start: 0.3rem; accent-color: var(--nile); }
@@ -524,7 +527,7 @@ p { margin: 0 0 0.75rem; }
 /* ---------- pagination, empty, errors ---------- */
 
 .pagination { display: flex; align-items: center; gap: 0.75rem; justify-content: center; margin-block-start: 1.5rem; font-size: 0.9rem; }
-.page-link { padding: 0.35rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fffdfa; }
+.page-link { padding: 0.35rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
 .page-status { color: var(--muted); }
 
 .empty-state {
@@ -532,14 +535,14 @@ p { margin: 0 0 0.75rem; }
   padding: 3rem 1rem;
   border: 1px dashed var(--line);
   border-radius: var(--radius);
-  background: #fffdfa;
+  background: var(--paper);
 }
 .empty-state h2 { margin-block-end: 0.35rem; }
 
 .error-code { font-size: 3rem; font-weight: 700; color: var(--line); margin: 0; }
 .error-detail {
   text-align: start;
-  background: #fff;
+  background: var(--paper-2);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 0.75rem;
@@ -550,7 +553,7 @@ p { margin: 0 0 0.75rem; }
 
 /* ---------- footer ---------- */
 
-.site-footer { border-block-start: 1px solid var(--line); background: #fffdfa; padding-block: 1.75rem; }
+.site-footer { border-block-start: 1px solid var(--line); background: var(--paper); padding-block: 1.75rem; }
 .footer-inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; font-size: 0.88rem; color: var(--muted); }
 .footer-col strong { color: var(--ink); display: block; margin-block-end: 0.25rem; }
 .footer-links { display: flex; flex-direction: column; gap: 0.35rem; }
@@ -583,7 +586,7 @@ p { margin: 0 0 0.75rem; }
 .admin-main .page-title { font-size: 1.5rem; }
 
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; margin-block-end: 1.5rem; }
-.stat { background: #fffdfa; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; }
 .stat-label { margin: 0; font-size: 0.82rem; color: var(--muted); }
 .stat-value { margin: 0.2rem 0 0; font-size: 1.6rem; font-weight: 700; }
 .stat-warn { border-color: #f0d9a8; background: #fffbf2; }
@@ -600,13 +603,13 @@ p { margin: 0 0 0.75rem; }
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   font: inherit;
-  background: #fff;
+  background: var(--paper-2);
   color: var(--ink);
 }
 .sort-form { display: flex; gap: 0.5rem; align-items: center; font-size: 0.88rem; }
-.sort-form select { padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; background: #fff; }
+.sort-form select { padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; background: var(--paper-2); }
 
-.variant-row { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.75rem; margin-block-end: 0.75rem; background: #fff; }
+.variant-row { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.75rem; margin-block-end: 0.75rem; background: var(--paper-2); }
 .variant-row-head { display: flex; justify-content: space-between; align-items: center; margin-block-end: 0.5rem; }
 .variant-row-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem; }
 .variant-row-fields .field { margin-block-end: 0.4rem; }
@@ -683,4 +686,183 @@ p { margin: 0 0 0.75rem; }
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--sand-2);
+}
+
+/* ---------- theme switch ---------- */
+
+/* The back office wears the same switch as the shop: a quiet line in the
+   sidebar that offers the other theme and remembers the answer. */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  align-self: flex-start;
+}
+
+.theme-switch:hover {
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- dark: the back office at night --------------------------------
+   The shop's own dark theme, worn by the admin. The light stylesheet above is
+   the light theme exactly as it shipped; what changes here is colour only, so
+   every layout rule above still holds in both. */
+
+[data-theme="market"] {
+  --ink: #f2eeff;
+  --ink-soft: #d3cbee;
+  --muted: #a79ec6;
+  --sand: #08060d;
+  --sand-2: #0f0a18;
+  --line: rgba(167, 139, 250, 0.18);
+  --paper: #0f0a18;
+  --paper-2: #140d21;
+  --nile: #5b21b6;
+  --nile-dark: #4c1d95;
+  --terracotta: #c4b5fd;
+  --gold: #ffc46b;
+  --danger: #ff8f80;
+  --warn: #ffc46b;
+  --ok: #6ee7a8;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 40px -24px rgba(0, 0, 0, 0.85);
+}
+
+[data-theme="market"] body,
+[data-theme="market"] .admin-body {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+[data-theme="market"] a {
+  color: #c4b5fd;
+}
+
+[data-theme="market"] .site-header {
+  background: #0c0714;
+  border-block-end-color: var(--line);
+}
+
+[data-theme="market"] .header-nav a {
+  color: var(--ink-soft);
+}
+
+[data-theme="market"] .header-nav a:hover {
+  color: #c4b5fd;
+}
+
+[data-theme="market"] .search input {
+  color: var(--ink);
+}
+
+[data-theme="market"] .badge {
+  color: #17131f;
+}
+
+[data-theme="market"] .btn-primary:disabled {
+  background: #2a2140;
+  color: var(--muted);
+}
+
+[data-theme="market"] .btn-ghost {
+  color: var(--ink);
+}
+
+[data-theme="market"] .flash-success {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+}
+
+[data-theme="market"] .flash-error {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+[data-theme="market"] .flash-info {
+  background: rgba(167, 139, 250, 0.12);
+  border-color: rgba(167, 139, 250, 0.32);
+  color: #d3cbee;
+}
+
+[data-theme="market"] .variant-option:has(input:checked),
+[data-theme="market"] .pay-option:has(input:checked) {
+  background: rgba(139, 92, 246, 0.16);
+  border-color: #a78bfa;
+}
+
+[data-theme="market"] .cod-banner {
+  background: rgba(255, 196, 107, 0.1);
+  border-color: rgba(255, 196, 107, 0.35);
+}
+
+[data-theme="market"] .table tbody tr:hover {
+  background: rgba(167, 139, 250, 0.07);
+}
+
+[data-theme="market"] .pill-pending {
+  background: rgba(255, 196, 107, 0.16);
+  color: #ffc46b;
+}
+
+[data-theme="market"] .pill-confirmed,
+[data-theme="market"] .pill-shipped {
+  background: rgba(139, 92, 246, 0.16);
+  color: #c4b5fd;
+}
+
+[data-theme="market"] .pill-delivered {
+  background: rgba(110, 231, 168, 0.14);
+  color: #6ee7a8;
+}
+
+[data-theme="market"] .pill-cancelled {
+  background: rgba(255, 143, 128, 0.14);
+  color: #ff8f80;
+}
+
+[data-theme="market"] .pill-returned {
+  background: rgba(167, 139, 250, 0.14);
+  color: #d3cbee;
+}
+
+[data-theme="market"] .admin-sidebar {
+  background: #0c0714;
+  color: #d3cbee;
+}
+
+[data-theme="market"] .admin-nav a,
+[data-theme="market"] .admin-sidebar-foot a {
+  color: #a79ec6;
+}
+
+[data-theme="market"] .admin-nav a:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+[data-theme="market"] .admin-nav a.is-active {
+  background: rgba(139, 92, 246, 0.22);
+  color: #f2eeff;
+}
+
+[data-theme="market"] .stat-warn {
+  border-color: rgba(255, 196, 107, 0.35);
+  background: rgba(255, 196, 107, 0.08);
+}
+
+[data-theme="market"] .danger-zone {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+[data-theme="market"] .btn-danger {
+  color: #1a0b09;
+}
+
+[data-theme="market"] .theme-switch:hover {
+  background: rgba(255, 255, 255, 0.1);
 }

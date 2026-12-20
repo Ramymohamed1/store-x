@@ -106,6 +106,17 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
       : { lead: name.slice(0, lastSpace + 1), tail: name.slice(lastSpace + 1) };
   };
   res.locals.formatDate = (date: Date | string) => dateFormatters[lang].format(new Date(date));
+  /* Two notes are written by the system, in English, the moment an order is
+     placed. The receipt is the shopper's document, so those two are said in
+     their language; a note somebody typed is shown exactly as typed. */
+  res.locals.orderNoteOf = (note: string): string => {
+    const systemNotes: Record<string, string> = {
+      'Order placed, cash on delivery': 'order.noteCod',
+      'Order placed, waiting on transfer check': 'order.noteInstapay',
+    };
+    const key = systemNotes[note];
+    return key ? t(key) : note;
+  };
   res.locals.cutImages = cutSlugs;
   // One place that decides whether a product still shows the picture it shipped
   // with, so the grid, the hero and the product page cannot disagree.
@@ -117,10 +128,13 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   res.locals.currentUrl = req.originalUrl;
 
   // Themes are a cookie so the choice survives a new session and a language
-  // switch. The default is the theme the shop ships with.
+  // switch. Two are offered: the shop's own dark one (market) and the light one
+  // (light). Anything else in the cookie falls back to the shop's default, so a
+  // stale value cannot leave a page unstyled.
   const themeCookie = readCookie(req, 'theme');
-  res.locals.theme =
-    themeCookie === 'paper' || themeCookie === 'studio' || themeCookie === 'ink' ? themeCookie : 'market';
+  res.locals.theme = themeCookie === 'light' ? 'light' : 'market';
+  // What the switch in the bar offers: always the other one.
+  res.locals.otherTheme = res.locals.theme === 'light' ? 'market' : 'light';
 
   try {
     res.locals.wishlistIds = await wishlistProductIds(

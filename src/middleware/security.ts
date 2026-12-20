@@ -19,7 +19,7 @@ export function securityHeaders(req: Request, res: Response, next: NextFunction)
     'Content-Security-Policy',
     // frame-src is Paymob and nothing else: the card form is their iframe, and
     // without this line it cannot load the day cards are switched on.
-    "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; form-action 'self'; frame-src https://accept.paymob.com; frame-ancestors 'none'; base-uri 'self'",
+    "default-src 'self'; img-src 'self' data: https://res.cloudinary.com; style-src 'self'; script-src 'self'; form-action 'self'; frame-src https://accept.paymob.com; frame-ancestors 'none'; base-uri 'self'",
   );
   next();
 }

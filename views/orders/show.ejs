@@ -1,5 +1,8 @@
 <%- include('../partials/head', { title: order.orderNumber }) %>
 
+<%# The receipt sits in the shop's own page measure, like the cart and the
+    checkout do, so it reads as a document rather than a full-width spill. %>
+<div class="page order">
 <div class="order-head">
   <div>
     <p class="eyebrow"><%= t('order.confirmed', { name: order.customerName }) %></p>
@@ -77,11 +80,12 @@
         <li>
           <strong><%= t('status.' + event.toStatus) %></strong>
           <span class="muted small"><%= formatDate(event.createdAt) %></span>
-          <% if (event.note) { %><span class="muted small"><%= event.note %></span><% } %>
+          <% if (event.note) { %><span class="muted small"><%= orderNoteOf(event.note) %></span><% } %>
         </li>
       <% }) %>
     </ol>
   </aside>
+</div>
 </div>
 
 <%- include('../partials/foot') %>
