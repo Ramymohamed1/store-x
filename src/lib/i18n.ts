@@ -147,12 +147,12 @@ const dict: Record<string, Entry> = {
     en: 'Picked pieces in limited quantities per size, delivered to every governorate. Pay cash when it arrives.',
   },
   'home.heroCta': { ar: 'تصفح المنتجات', en: 'Browse the shop' },
-  'home.categories': { ar: 'أقسام Store X', en: 'Shop by category' },
+  'home.categories': { ar: 'أقسام {{store}}', en: 'Shop by category' },
   'home.bestSellers': { ar: 'الأكثر مبيعًا', en: 'Best sellers' },
   'home.newIn': { ar: 'وصل حديثًا', en: 'New in' },
   'home.shopNow': { ar: 'تسوّق الآن', en: 'Shop now' },
   'home.goToSection': { ar: 'اذهب للقسم', en: 'Go to section' },
-  'home.whyTitle': { ar: 'لماذا تشتري من Store X', en: 'Why buy from Store X' },
+  'home.whyTitle': { ar: 'لماذا تشتري من {{store}}', en: 'Why buy from {{store}}' },
   'home.whyCodTitle': { ar: 'الدفع عند الاستلام', en: 'Cash on delivery' },
   'home.whyCodBody': {
     ar: 'تستلم الطلب وتتفقده، ثم تدفع للمندوب. بدون بطاقة أو تحويل مسبق.',
@@ -212,7 +212,10 @@ const dict: Record<string, Entry> = {
   'checkout.cod': { ar: 'الدفع عند الاستلام', en: 'Cash on delivery' },
   'checkout.codHint': { ar: 'تدفع {{amount}} للمندوب عند وصول الطلب.', en: 'You pay {{amount}} to the courier on arrival.' },
   'checkout.instapay': { ar: 'تحويل إنستاباي', en: 'InstaPay transfer' },
-  'checkout.instapayHint': { ar: 'حوّل المبلغ إلى حساب Store X، ثم أدخل رقم عملية التحويل.', en: 'Send the transfer, then paste the reference number here.' },
+  'checkout.instapayHint': {
+    ar: 'حوّل المبلغ إلى حساب {{store}}، ثم أدخل رقم عملية التحويل.',
+    en: 'Send the transfer to the {{store}} account, then paste the reference number here.',
+  },
   'checkout.instapayRef': { ar: 'رقم عملية التحويل', en: 'Transfer reference' },
   'checkout.instapayRefHint': { ar: 'لا يتم تأكيد الطلب إلا بعد التحقق من التحويل.', en: 'The order is only confirmed once the transfer is checked.' },
   'checkout.placeOrder': { ar: 'تأكيد الطلب', en: 'Place order' },
@@ -243,8 +246,8 @@ const dict: Record<string, Entry> = {
   'order.details': { ar: 'تفاصيل التوصيل', en: 'Delivery details' },
   'order.placedAt': { ar: 'وقت الطلب', en: 'Placed at' },
   'order.instapayNote': {
-    ar: 'طلبك بانتظار تأكيد التحويل. إذا لم تكن قد حوّلت بعد، فحوّل إلى حساب Store X واتصل بنا برقم العملية.',
-    en: 'This order waits on the transfer. If you have not sent it yet, send it and call us with the reference.',
+    ar: 'طلبك بانتظار تأكيد التحويل. إذا لم تكن قد حوّلت بعد، فحوّل إلى حساب {{store}} واتصل بنا برقم العملية.',
+    en: 'This order waits on the transfer. If you have not sent it yet, send it to {{store}} and call us with the reference.',
   },
   'order.paymentMethod': { ar: 'طريقة الدفع', en: 'Payment method' },
 
@@ -409,7 +412,7 @@ const dict: Record<string, Entry> = {
   },
   'errors.goHome': { ar: 'الرئيسية', en: 'Go home' },
 
-  'admin.brand': { ar: 'Store X — الإدارة', en: 'Store X admin' },
+  'admin.brand': { ar: '{{store}} — الإدارة', en: '{{store}} admin' },
   'admin.dashboard': { ar: 'نظرة عامة', en: 'Overview' },
   'admin.orders': { ar: 'الطلبات', en: 'Orders' },
   'admin.products': { ar: 'المنتجات', en: 'Products' },
@@ -579,11 +582,15 @@ export function dirOf(lang: Lang): 'rtl' | 'ltr' {
 export type Translator = (key: string, vars?: Record<string, string | number>) => string;
 
 export function createTranslator(lang: Lang): Translator {
+  // The shop's own name is written into the copy that talks about the shop, so a
+  // new store name never leaves an old one behind in a sentence somewhere.
+  const storeName = dict['brand.name'][lang];
   return (key, vars) => {
     const entry = dict[key];
     // A missing key returns the key itself: it is obvious in a screenshot and in
     // the test suite, instead of silently rendering an empty string.
-    const raw = entry ? entry[lang] : key;
+    const found = entry ? entry[lang] : key;
+    const raw = found.includes('{{store}}') ? found.replace(/\{\{store\}\}/g, storeName) : found;
     if (!vars) return raw;
     return raw.replace(/\{\{(\w+)\}\}/g, (_match, name: string) =>
       vars[name] === undefined ? `{{${name}}}` : String(vars[name]),

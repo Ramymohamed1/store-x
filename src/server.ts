@@ -6,7 +6,7 @@ import { logger } from './lib/logger.js';
 const app = createApp();
 
 const server = app.listen(env.PORT, () => {
-  logger.info(`Store X listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  logger.info(`${env.STORE_NAME_EN} listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
 
 let shuttingDown = false;

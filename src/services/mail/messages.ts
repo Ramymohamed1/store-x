@@ -1,3 +1,4 @@
+import { env } from '../../config/env.js';
 import { formatEGP } from '../../lib/money.js';
 import type { OrderDetail } from '../../models/order.model.js';
 import type { MailMessage } from './types.js';
@@ -8,6 +9,10 @@ import type { MailMessage } from './types.js';
  * rule. A plain-text body is deliberate - it cannot be broken by a mail client,
  * and it stays readable in a terminal when no provider is configured.
  */
+/** The shop signs its mail with its own name, not with a name from a template. */
+const storeAr = env.STORE_NAME_AR;
+const storeEn = env.STORE_NAME_EN;
+
 function bilingual(ar: string, en: string): string {
   return `${ar}\n\n--------------------------------\n\n${en}`;
 }
@@ -43,7 +48,7 @@ export function orderConfirmation(order: OrderDetail, shopUrl: string): MailMess
   const arabic = [
     `مرحبًا ${order.customerName}،`,
     '',
-    `تم استلام طلبك رقم ${order.orderNumber} في Store X، وهذا ملخّصه.`,
+    `تم استلام طلبك رقم ${order.orderNumber} في ${storeAr}، وهذا ملخّصه.`,
     '',
     lines(true),
     '',
@@ -60,13 +65,13 @@ export function orderConfirmation(order: OrderDetail, shopUrl: string): MailMess
     `لمتابعة الطلب: ${shopUrl}/orders/${order.orderNumber}`,
     '',
     'شكرًا لثقتك بنا.',
-    'Store X',
+    storeAr,
   ].join('\n');
 
   const english = [
     `Hello ${order.customerName},`,
     '',
-    `We have your order ${order.orderNumber} at Store X. Here is what it contains.`,
+    `We have your order ${order.orderNumber} at ${storeEn}. Here is what it contains.`,
     '',
     lines(false),
     '',
@@ -83,7 +88,7 @@ export function orderConfirmation(order: OrderDetail, shopUrl: string): MailMess
     `Track it here: ${shopUrl}/orders/${order.orderNumber}`,
     '',
     'Thank you for shopping with us.',
-    'Store X',
+    storeEn,
   ].join('\n');
 
   return {
@@ -98,7 +103,7 @@ export function passwordReset(recipient: { name: string; email: string }, link: 
   const arabic = [
     `مرحبًا ${recipient.name}،`,
     '',
-    'وصلنا طلب لإعادة تعيين كلمة المرور على حسابك في Store X.',
+    `وصلنا طلب لإعادة تعيين كلمة المرور على حسابك في ${storeAr}.`,
     'افتح الرابط التالي لاختيار كلمة مرور جديدة:',
     '',
     link,
@@ -106,13 +111,13 @@ export function passwordReset(recipient: { name: string; email: string }, link: 
     'الرابط صالح لمدة ساعة واحدة، ولمرة واحدة فقط.',
     'إذا لم تطلب أنت هذا، فتجاهل هذه الرسالة؛ كلمة مرورك الحالية لم تتغير.',
     '',
-    'Store X',
+    storeAr,
   ].join('\n');
 
   const english = [
     `Hello ${recipient.name},`,
     '',
-    'Someone asked to reset the password on your Store X account.',
+    `Someone asked to reset the password on your ${storeEn} account.`,
     'Open this link to choose a new one:',
     '',
     link,
@@ -120,7 +125,7 @@ export function passwordReset(recipient: { name: string; email: string }, link: 
     'The link works once, for one hour.',
     'If this was not you, ignore this message: your current password still works.',
     '',
-    'Store X',
+    storeEn,
   ].join('\n');
 
   return {
