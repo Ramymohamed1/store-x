@@ -1,40 +1,77 @@
 <%- include('../partials/head', { title: title }) %>
 
+<%
+  /* The filter bar only exists where the catalogue has a garment axis: a
+     category or the whole shop. A search result passes no facets. */
+  const hasFacets = typeof facets !== 'undefined' && facets;
+  const garmentActive = hasFacets && (activeSize || activeColor);
+  const filtersActive = price.active || garmentActive;
+%>
+
 <section class="page section">
   <div class="section__head section__head--row">
     <div>
       <h1 class="display-2"><%= category ? (lang === 'ar' ? category.nameAr : category.nameEn) : title %></h1>
       <p class="hint"><%= t('common.results', { count: pagination.total }) %></p>
     </div>
-
-    <%# One form, because sort and the price window are two answers to the same
-        question and leaving either out of the submit would silently drop it. %>
-    <form class="sort" action="<%= basePath %>" method="get">
-      <% if (searchQuery) { %><input type="hidden" name="q" value="<%= searchQuery %>"><% } %>
-      <label class="label" for="sort"><%= t('common.sortBy') %></label>
-      <select class="select" id="sort" name="sort">
-        <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>><%= t('common.sort.newest') %></option>
-        <option value="popular" <%= sort === 'popular' ? 'selected' : '' %>><%= t('common.sort.popular') %></option>
-        <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>><%= t('common.sort.priceAsc') %></option>
-        <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>><%= t('common.sort.priceDesc') %></option>
-      </select>
-
-      <span class="sort__price">
-        <label class="label" for="min"><%= t('filter.price') %></label>
-        <input class="input sort__amount" id="min" name="min" inputmode="decimal" value="<%= price.minInput %>" placeholder="<%= t('filter.priceFrom') %>" aria-label="<%= t('filter.priceFrom') %>">
-        <input class="input sort__amount" id="max" name="max" inputmode="decimal" value="<%= price.maxInput %>" placeholder="<%= t('filter.priceTo') %>" aria-label="<%= t('filter.priceTo') %>">
-      </span>
-
-      <button class="btn-ghost btn" type="submit"><%= t('common.apply') %></button>
-      <% if (price.active) { %>
-        <a class="btn-ghost btn" href="<%= basePath %><%= searchQuery ? '?q=' + encodeURIComponent(searchQuery) : '' %>"><%= t('filter.clear') %></a>
-      <% } %>
-    </form>
   </div>
+
+  <% if (hasFacets) { %>
+    <%# Size and colour as visible chips, each a plain link. No script is needed,
+        so the choice survives the site's strict CSP and stays in the URL. %>
+    <div class="filters">
+      <% [['filter.size', sizeLinks, false], ['filter.color', colorLinks, true]].forEach(function (pair) { %>
+        <div class="filters__row">
+          <span class="filters__label"><%= t(pair[0]) %></span>
+          <ul class="filters__chips">
+            <% pair[1].forEach(function (link) { %>
+              <li>
+                <a class="fchip<%= link.active ? ' fchip--on' : '' %>" href="<%= link.href %>"<%= link.active ? ' aria-current="true"' : '' %>>
+                  <% if (pair[2] && link.key) { %><span class="swatch swatch--<%= link.key %>" aria-hidden="true"></span><% } %>
+                  <span><%= link.label %></span>
+                </a>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <%# One form, because sort and the price window are two answers to the same
+      question and leaving either out of the submit would silently drop it. The
+      garment chips above travel with it as hidden fields. %>
+  <form class="sort" action="<%= basePath %>" method="get">
+    <% if (searchQuery) { %><input type="hidden" name="q" value="<%= searchQuery %>"><% } %>
+    <% if (hasFacets && activeSize) { %><input type="hidden" name="size" value="<%= activeSize %>"><% } %>
+    <% if (hasFacets && activeColor) { %><input type="hidden" name="color" value="<%= activeColor %>"><% } %>
+    <label class="label" for="sort"><%= t('common.sortBy') %></label>
+    <select class="select" id="sort" name="sort">
+      <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>><%= t('common.sort.newest') %></option>
+      <option value="popular" <%= sort === 'popular' ? 'selected' : '' %>><%= t('common.sort.popular') %></option>
+      <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>><%= t('common.sort.priceAsc') %></option>
+      <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>><%= t('common.sort.priceDesc') %></option>
+    </select>
+
+    <span class="sort__price">
+      <label class="label" for="min"><%= t('filter.price') %></label>
+      <input class="input sort__amount" id="min" name="min" inputmode="decimal" value="<%= price.minInput %>" placeholder="<%= t('filter.priceFrom') %>" aria-label="<%= t('filter.priceFrom') %>">
+      <input class="input sort__amount" id="max" name="max" inputmode="decimal" value="<%= price.maxInput %>" placeholder="<%= t('filter.priceTo') %>" aria-label="<%= t('filter.priceTo') %>">
+    </span>
+
+    <button class="btn-ghost btn" type="submit"><%= t('common.apply') %></button>
+    <% if (filtersActive) { %>
+      <a class="btn-ghost btn" href="<%= basePath %><%= searchQuery ? '?q=' + encodeURIComponent(searchQuery) : '' %>"><%= t('filter.clearAll') %></a>
+    <% } %>
+  </form>
 
   <% if (products.length === 0) { %>
     <div class="empty">
-      <% if (price.active) { %>
+      <% if (garmentActive) { %>
+        <h2><%= t('filter.emptyGarment') %></h2>
+        <p><%= t('filter.emptyBody') %></p>
+        <a class="btn" href="<%= basePath %><%= searchQuery ? '?q=' + encodeURIComponent(searchQuery) : '' %>"><%= t('filter.clearAll') %></a>
+      <% } else if (price.active) { %>
         <h2><%= t('filter.empty') %></h2>
         <p><%= t('filter.emptyBody') %></p>
         <a class="btn" href="<%= basePath %><%= searchQuery ? '?q=' + encodeURIComponent(searchQuery) : '' %>"><%= t('filter.clear') %></a>

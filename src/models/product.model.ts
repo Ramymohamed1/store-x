@@ -157,6 +157,9 @@ export interface ListProductsOptions {
    */
   minPricePiastres?: number;
   maxPricePiastres?: number;
+  /** A garment filter: the product must have this size / colour in stock terms. */
+  size?: string;
+  color?: string;
 }
 
 /**
@@ -192,6 +195,18 @@ export async function listProducts(
   if (options.categorySlug) {
     values.push(options.categorySlug);
     conditions.push(`c.slug = $${values.length}`);
+  }
+  if (options.size) {
+    values.push(options.size);
+    conditions.push(
+      `EXISTS (SELECT 1 FROM product_variants vs WHERE vs.product_id = p.id AND vs.is_active AND vs.size_en = $${values.length})`,
+    );
+  }
+  if (options.color) {
+    values.push(options.color);
+    conditions.push(
+      `EXISTS (SELECT 1 FROM product_variants vc WHERE vc.product_id = p.id AND vc.is_active AND vc.color_en = $${values.length})`,
+    );
   }
   if (options.search) {
     values.push(`%${escapeLike(options.search)}%`);
@@ -567,4 +582,77 @@ export async function sizeGuideForCategory(categoryId: number, runner: Runner = 
     waistCm: row.waist_cm,
     lengthCm: row.length_cm,
   }));
+}
+
+/**
+ * What is left on each variant after an order took its share, so the order screen
+ * can warn the shop that a size is nearly gone instead of waiting for a customer
+ * to find it sold out.
+ */
+export async function variantStock(
+  variantIds: number[],
+  runner: Runner = pool,
+): Promise<Map<number, number>> {
+  const ids = variantIds.filter((id) => Number.isFinite(id));
+  if (ids.length === 0) return new Map();
+  const { rows } = await runner.query<{ id: number; stock_qty: number }>(
+    `SELECT id, stock_qty FROM product_variants WHERE id = ANY($1::int[])`,
+    [ids],
+  );
+  return new Map(rows.map((row) => [row.id, row.stock_qty]));
+}
+
+/** One filter value a category offers, with the label the shopper reads. */
+export interface FacetValue {
+  /** The stored value the query filter matches (size_en / color_en). */
+  key: string;
+  ar: string;
+  en: string;
+}
+
+export interface CategoryFacets {
+  sizes: FacetValue[];
+  colors: FacetValue[];
+}
+
+/**
+ * The sizes and colours a category actually offers, taken from its live
+ * variants so the filter row never lists a value that would return nothing.
+ * A null slug means the whole shop, which is what the all-products page asks.
+ */
+export async function categoryFacets(
+  categorySlug: string | null,
+  runner: Runner = pool,
+): Promise<CategoryFacets> {
+  const scope = categorySlug ? 'AND c.slug = $1' : '';
+  const values = categorySlug ? [categorySlug] : [];
+
+  const sizes = await runner.query<{ size_en: string; size_ar: string | null }>(
+    `SELECT v.size_en, MIN(v.size_ar) AS size_ar
+       FROM product_variants v
+       JOIN products p ON p.id = v.product_id
+       JOIN categories c ON c.id = p.category_id
+      WHERE v.is_active AND v.size_en <> '' AND p.is_active ${scope}
+      GROUP BY v.size_en`,
+    values,
+  );
+  const colors = await runner.query<{ color_en: string; color_ar: string | null }>(
+    `SELECT v.color_en, MIN(v.color_ar) AS color_ar
+       FROM product_variants v
+       JOIN products p ON p.id = v.product_id
+       JOIN categories c ON c.id = p.category_id
+      WHERE v.is_active AND v.color_en <> '' AND p.is_active ${scope}
+      GROUP BY v.color_en`,
+    values,
+  );
+
+  const sizeOrder = ['S', 'M', 'L', 'XL', 'XXL'];
+  return {
+    sizes: sizes.rows
+      .map((row) => ({ key: row.size_en, ar: row.size_ar || row.size_en, en: row.size_en }))
+      .sort((a, b) => sizeOrder.indexOf(a.key) - sizeOrder.indexOf(b.key)),
+    colors: colors.rows
+      .map((row) => ({ key: row.color_en, ar: row.color_ar || row.color_en, en: row.color_en }))
+      .sort((a, b) => a.en.localeCompare(b.en)),
+  };
 }

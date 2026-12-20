@@ -18,6 +18,7 @@
           <th><%= t('admin.items') %></th>
           <th><%= t('common.price') %></th>
           <th><%= t('common.qty') %></th>
+          <th><%= t('admin.stockLeft') %></th>
           <th><%= t('common.total') %></th>
         </tr>
       </thead>
@@ -30,6 +31,23 @@
             </td>
             <td><%= formatMoney(item.unitPricePiastres) %></td>
             <td><%= item.qty %></td>
+            <td>
+              <%
+                /* What is left of this exact size and colour now that the order
+                   has taken its share. A size at zero or nearly gone is the
+                   thing the shop has to restock before the next shopper asks. */
+                const left = item.variantId === null ? null : stock.get(item.variantId);
+              %>
+              <% if (left === null || left === undefined) { %>
+                <span class="muted">—</span>
+              <% } else if (left === 0) { %>
+                <span class="pill pill-cancelled"><%= t('admin.stockOut') %></span>
+              <% } else if (left <= 3) { %>
+                <span class="pill pill-pending"><%= t('admin.stockLow', { count: left }) %></span>
+              <% } else { %>
+                <span class="muted"><%= left %></span>
+              <% } %>
+            </td>
             <td><%= formatMoney(item.lineTotalPiastres) %></td>
           </tr>
         <% }) %>
@@ -70,6 +88,11 @@
         <% } %>
         <li><span><%= t('common.status') %></span><strong><%= t('payment.' + order.paymentStatus) %></strong></li>
       </ul>
+      <%# Opens WhatsApp with the order already written out. Nothing is sent
+          until the owner presses send in WhatsApp itself. %>
+      <a class="btn-ghost btn wa-btn" href="<%= waLink %>" target="_blank" rel="noopener">
+        <span aria-hidden="true">↗</span> <%= t('admin.whatsappOrder') %>
+      </a>
     </section>
 
     <section class="panel">

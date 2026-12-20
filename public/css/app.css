@@ -866,3 +866,12 @@ p { margin: 0 0 0.75rem; }
 [data-theme="market"] .theme-switch:hover {
   background: rgba(255, 255, 255, 0.1);
 }
+
+/* The order screen's WhatsApp link: a quiet outline button under the customer
+   details, so it reads as "tell the customer", not as a status action. */
+.wa-btn {
+  margin-block-start: var(--space-3, 0.75rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -5,6 +5,9 @@ import {
   listBestSellers,
   listProducts,
   listProductsByIds,
+  categoryFacets,
+  type CategoryFacets,
+  type FacetValue,
   type ProductSort,
   type ProductSummary,
 } from '../models/product.model.js';
@@ -65,6 +68,72 @@ function priceQuery(price: PriceFilter): string {
   if (price.minPiastres !== undefined) parts.push(`min=${price.minPiastres / 100}`);
   if (price.maxPiastres !== undefined) parts.push(`max=${price.maxPiastres / 100}`);
   return parts.length ? `&${parts.join('&')}` : '';
+}
+
+/** A size or colour picked from the filter row, only when the section offers it. */
+function parseFacet(value: unknown, allowed: FacetValue[]): string {
+  if (typeof value !== 'string') return '';
+  return allowed.some((facet) => facet.key === value) ? value : '';
+}
+
+/**
+ * The query a link carries so every other choice survives it: sort, the price
+ * window, the garment filter and the search text. Undefined means "leave it out".
+ */
+function filterQuery(parts: {
+  sort?: ProductSort;
+  price?: PriceFilter;
+  size?: string;
+  color?: string;
+  search?: string;
+}): string {
+  const search = new URLSearchParams();
+  if (parts.search) search.set('q', parts.search);
+  if (parts.sort && parts.sort !== 'newest') search.set('sort', parts.sort);
+  if (parts.size) search.set('size', parts.size);
+  if (parts.color) search.set('color', parts.color);
+  if (parts.price?.minPiastres !== undefined) search.set('min', String(parts.price.minPiastres / 100));
+  if (parts.price?.maxPiastres !== undefined) search.set('max', String(parts.price.maxPiastres / 100));
+  const text = search.toString();
+  return text ? `?${text}` : '';
+}
+
+/** What a pagination link appends to keep the garment filter on the next page. */
+function garmentQuery(size: string, color: string): string {
+  const parts: string[] = [];
+  if (size) parts.push(`size=${encodeURIComponent(size)}`);
+  if (color) parts.push(`color=${encodeURIComponent(color)}`);
+  return parts.length ? `&${parts.join('&')}` : '';
+}
+
+export interface FilterLink {
+  label: string;
+  href: string;
+  active: boolean;
+  key: string;
+}
+
+/**
+ * One row of filter chips as plain links. No script is involved, so it works
+ * under the site's strict CSP, and the chosen value is in the URL where a
+ * shopper can see it, bookmark it and share it.
+ */
+function filterRow(opts: {
+  facets: FacetValue[];
+  chosen: string;
+  labelOf: (facet: FacetValue) => string;
+  hrefFor: (value: string) => string;
+  allLabel: string;
+}): FilterLink[] {
+  return [
+    { label: opts.allLabel, href: opts.hrefFor(''), active: opts.chosen === '', key: '' },
+    ...opts.facets.map((facet) => ({
+      label: opts.labelOf(facet),
+      href: opts.hrefFor(facet.key),
+      active: opts.chosen === facet.key,
+      key: facet.key,
+    })),
+  ];
 }
 
 /**
@@ -158,19 +227,78 @@ export async function home(req: Request, res: Response): Promise<void> {
   });
 }
 
+/**
+ * Everything the filter bar in shop/products.ejs renders, built here so the
+ * template never has to assemble a query string. `null` facets mean the page has
+ * no garment axis (a search result), and the bar is simply not drawn.
+ */
+function filterLocals(opts: {
+  res: Response;
+  facets: CategoryFacets | null;
+  size: string;
+  color: string;
+  sort: ProductSort;
+  price: PriceFilter;
+  basePath: string;
+  searchQuery: string;
+}): Record<string, unknown> {
+  const { res, facets, size, color, sort, price, basePath, searchQuery } = opts;
+  if (!facets) return { facets: null, sizeLinks: [], colorLinks: [], activeSize: '', activeColor: '' };
+
+  const t = res.locals.t;
+  const lang = res.locals.lang;
+  const labelOf = (facet: FacetValue) => (lang === 'ar' ? facet.ar : facet.en);
+  const hrefFor = (choice: { size?: string; color?: string }) =>
+    basePath +
+    filterQuery({
+      search: searchQuery,
+      sort,
+      price,
+      size: 'size' in choice ? choice.size : size,
+      color: 'color' in choice ? choice.color : color,
+    });
+
+  return {
+    facets,
+    activeSize: size,
+    activeColor: color,
+    sizeLinks: filterRow({
+      facets: facets.sizes,
+      chosen: size,
+      labelOf,
+      hrefFor: (value) => hrefFor({ size: value }),
+      allLabel: t('filter.allSizes'),
+    }),
+    colorLinks: filterRow({
+      facets: facets.colors,
+      chosen: color,
+      labelOf,
+      hrefFor: (value) => hrefFor({ color: value }),
+      allLabel: t('filter.allColors'),
+    }),
+  };
+}
+
 /** Every product in the shop, with the same sort options as a category page. */
 export async function allProducts(req: Request, res: Response): Promise<void> {
   const sort = parseSort(req.query.sort);
   const page = parsePage(req.query.page);
   const price = parsePriceFilter(req.query);
+  const facets = await cached(await catalogKey('facets:all'), 120, () => categoryFacets(null));
+  const size = parseFacet(req.query.size, facets.sizes);
+  const color = parseFacet(req.query.color, facets.colors);
   const { items, total } = await cached(
-    await catalogKey(`all:${sort}:${page}:${price.minPiastres ?? ''}-${price.maxPiastres ?? ''}`),
+    await catalogKey(
+      `all:${sort}:${page}:${price.minPiastres ?? ''}-${price.maxPiastres ?? ''}:${size}:${color}`,
+    ),
     60,
     () =>
       listProducts({
         sort,
         minPricePiastres: price.minPiastres,
         maxPricePiastres: price.maxPiastres,
+        size: size || undefined,
+        color: color || undefined,
         limit: PRODUCTS_PER_PAGE,
         offset: (page - 1) * PRODUCTS_PER_PAGE,
       }),
@@ -186,7 +314,8 @@ export async function allProducts(req: Request, res: Response): Promise<void> {
     basePath: '/shop',
     searchQuery: '',
     price,
-    priceQuery: priceQuery(price),
+    priceQuery: priceQuery(price) + garmentQuery(size, color),
+    ...filterLocals({ res, facets, size, color, sort, price, basePath: '/shop', searchQuery: '' }),
   });
 }
 
@@ -197,9 +326,14 @@ export async function categoryPage(req: Request, res: Response): Promise<void> {
   const sort = parseSort(req.query.sort);
   const page = parsePage(req.query.page);
   const price = parsePriceFilter(req.query);
+  const facets = await cached(await catalogKey(`facets:${category.slug}`), 120, () =>
+    categoryFacets(category.slug),
+  );
+  const size = parseFacet(req.query.size, facets.sizes);
+  const color = parseFacet(req.query.color, facets.colors);
   const { items, total } = await cached(
     await catalogKey(
-      `category:${category.slug}:${sort}:${page}:${price.minPiastres ?? ''}-${price.maxPiastres ?? ''}`,
+      `category:${category.slug}:${sort}:${page}:${price.minPiastres ?? ''}-${price.maxPiastres ?? ''}:${size}:${color}`,
     ),
     60,
     () =>
@@ -208,6 +342,8 @@ export async function categoryPage(req: Request, res: Response): Promise<void> {
         sort,
         minPricePiastres: price.minPiastres,
         maxPricePiastres: price.maxPiastres,
+        size: size || undefined,
+        color: color || undefined,
         limit: PRODUCTS_PER_PAGE,
         offset: (page - 1) * PRODUCTS_PER_PAGE,
       }),
@@ -222,7 +358,17 @@ export async function categoryPage(req: Request, res: Response): Promise<void> {
     sort,
     basePath: `/c/${category.slug}`,
     price,
-    priceQuery: priceQuery(price),
+    priceQuery: priceQuery(price) + garmentQuery(size, color),
+    ...filterLocals({
+      res,
+      facets,
+      size,
+      color,
+      sort,
+      price,
+      basePath: `/c/${category.slug}`,
+      searchQuery: '',
+    }),
   });
 }
 

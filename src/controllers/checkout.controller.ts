@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { findGovernorateById, listGovernorates } from '../models/governorate.model.js';
 import { loadCart } from '../services/cart.service.js';
 import { CheckoutError, placeOrder } from '../services/order.service.js';
+import { notifyOrder } from '../services/whatsapp.service.js';
 import { checkoutEcho, checkoutSchema } from '../validators/checkout.validator.js';
 import { fieldErrors } from '../validators/errors.js';
 import { setFlash } from '../middleware/flash.js';
@@ -157,8 +158,13 @@ export async function submitCheckout(req: Request, res: Response): Promise<void>
     // The confirmation goes out after the order exists, and only when the shopper
     // left an address to send it to. A mail provider having a bad minute must not
     // turn a placed order into an error page, so the send never raises.
+    // The owner's phone is the notification the shop actually watches, so the
+    // order is handed to WhatsApp right after it exists. Like the mail, a
+    // sender having a bad minute must not turn a placed order into an error.
+    const placed = await findOrderByNumber(orderNumber);
+    if (placed) await notifyOrder(placed);
+
     if (parsed.data.customerEmail) {
-      const placed = await findOrderByNumber(orderNumber);
       if (placed) {
         await sendMail(
           orderConfirmation(placed, `${req.protocol}://${req.get('host') ?? ''}`),

@@ -1355,6 +1355,83 @@ html.still .reveal {
   gap: var(--space-4);
 }
 
+/* ---------------------------------------------------------------- filter chips */
+/* Size and colour are the two questions a garment shopper asks first, so they
+   sit above the grid as visible values rather than inside a closed control. */
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-4);
+  padding: var(--space-3) 0 var(--space-4);
+  border-block-end: 1px solid var(--c-line);
+}
+
+.filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.filters__label {
+  flex: none;
+  min-inline-size: 4rem;
+  color: var(--c-text-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.filters__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filters__chips > li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-1);
+  background: transparent;
+  color: var(--c-text);
+  font-size: 0.9rem;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.fchip:hover {
+  border-color: var(--c-text);
+}
+
+.fchip--on,
+.fchip--on:hover {
+  border-color: var(--c-action);
+  background: var(--c-action);
+  color: var(--c-on-accent, #ffffff);
+}
+
+.fchip .swatch {
+  inline-size: 15px;
+  block-size: 15px;
+}
+
+[data-store="clothing"] .filters {
+  margin-block-start: var(--space-4);
+}
+
 /* ---------------------------------------------------------------- reviews */
 
 .reviews {

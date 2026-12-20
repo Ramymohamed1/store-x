@@ -7,6 +7,8 @@ import { ADMIN_ORDERS_PER_PAGE } from '../../config/constants.js';
 import { setFlash } from '../../middleware/flash.js';
 import { notFound } from '../../lib/http-error.js'
 import { invalidateCatalog } from '../../lib/cache.js';
+import { variantStock } from '../../models/product.model.js';
+import { customerWhatsAppLink } from '../../services/whatsapp.service.js';
 
 function parseStatus(value: unknown): OrderStatus | 'all' {
   return ORDER_STATUSES.includes(value as OrderStatus) ? (value as OrderStatus) : 'all';
@@ -39,10 +41,16 @@ export async function orderDetail(req: Request, res: Response): Promise<void> {
   const order = Number.isFinite(id) ? await findOrderById(id) : null;
   if (!order) throw notFound('Order not found');
 
+  const stock = await variantStock(
+    order.items.map((item) => item.variantId).filter((id): id is number => id !== null),
+  );
+
   res.render('admin/orders/show', {
     title: order.orderNumber,
     order,
     allowed: nextStatuses(order.status),
+    stock,
+    waLink: customerWhatsAppLink(order),
   });
 }
 
