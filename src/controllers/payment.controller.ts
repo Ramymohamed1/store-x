@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { env } from '../config/env.js';
 import { payments } from '../services/payments/index.js';
-import { findOrderByPaymobOrderId, markOrderPaid, setPaymobOrderId } from '../models/order.model.js';
+import { findOrderByPaymobOrderId, markOrderPaid, markOrderRefunded, setPaymobOrderId } from '../models/order.model.js';
 import { visibleOrder } from '../services/order-access.js';
 import { changeOrderStatus } from '../services/order.service.js';
 import { setFlash } from '../middleware/flash.js';
@@ -94,6 +94,35 @@ export async function paymobCallback(req: Request, res: Response): Promise<void>
       expected: order.totalPiastres,
     });
     res.status(409).json({ ok: false, reason: 'amount mismatch' });
+    return;
+  }
+
+  // A transaction in a currency the shop does not price in is not this shop's money.
+  if (callback.currency !== 'EGP') {
+    logger.warn('paymob callback in another currency was refused', {
+      orderNumber: order.orderNumber,
+      currency: callback.currency,
+    });
+    res.status(409).json({ ok: false, reason: 'currency mismatch' });
+    return;
+  }
+
+  // `success` alone is not "the money arrived": a pending transaction has not
+  // settled, and a voided or refunded one had the money taken back. Neither may
+  // mark an order paid, and a refund on an order that was paid has to reach the
+  // shop owner, so it is recorded rather than dropped.
+  if (callback.isVoided || callback.isRefunded) {
+    const refunded = await markOrderRefunded(order.orderNumber, callback.providerReference);
+    logger.warn('paymob callback reports the money was given back', {
+      orderNumber: order.orderNumber,
+      refunded: Boolean(refunded),
+    });
+    res.json({ ok: true, state: refunded ? 'refunded' : 'not paid' });
+    return;
+  }
+
+  if (callback.pending) {
+    res.json({ ok: true, state: 'pending' });
     return;
   }
 

@@ -32,6 +32,13 @@ export interface PaymentCallback {
   providerOrderId: string;
   orderNumber: string;
   success: boolean;
+  /** The transaction has not settled yet; it is not a payment, whatever `success` says. */
+  pending: boolean;
+  /** The money was given back after the fact, by the gateway or by the merchant. */
+  isVoided: boolean;
+  isRefunded: boolean;
+  /** The currency the gateway charged in. A shop that prices in one currency refuses the rest. */
+  currency: string;
   providerReference: string;
   amountPiastres: number;
   raw: Record<string, unknown>;

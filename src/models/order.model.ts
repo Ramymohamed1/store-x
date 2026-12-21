@@ -457,6 +457,33 @@ export async function findOrderByNumber(orderNumber: string, runner: Runner = po
 }
 
 /**
+ * Records that the gateway gave the money back.
+ *
+ * Guarded the same way as markOrderPaid and for the same reason: a retried refund
+ * callback must not write a second line, and an order that was never paid has
+ * nothing to give back, so it is left alone and the caller is told nothing changed.
+ */
+export async function markOrderRefunded(orderNumber: string, providerReference: string): Promise<boolean> {
+  const { rows } = await pool.query<{ id: number }>(
+    `UPDATE orders
+        SET payment_status = 'refunded',
+            updated_at = now()
+      WHERE order_number = $1
+        AND payment_status = 'paid'
+      RETURNING id`,
+    [orderNumber],
+  );
+  if (!rows[0]) return false;
+
+  await pool.query(
+    `INSERT INTO order_events (order_id, from_status, to_status, actor, note)
+     VALUES ($1, NULL, 'refunded', 'paymob', $2)`,
+    [rows[0].id, `Refund or void reported by the gateway for transaction ${providerReference}`],
+  );
+  return true;
+}
+
+/**
  * Marks an order paid after a verified gateway callback.
  *
  * One statement, guarded on the current state, so two copies of the same callback

@@ -47,7 +47,7 @@ const SIGNED_FIELDS = [
   'success',
 ];
 
-function signedCallback(amountPiastres: number): Record<string, string> {
+function signedCallback(amountPiastres: number, overrides: Record<string, string> = {}): Record<string, string> {
   const query: Record<string, string> = {
     amount_cents: String(amountPiastres),
     created_at: '2026-12-21T18:00:00.000000',
@@ -69,6 +69,7 @@ function signedCallback(amountPiastres: number): Record<string, string> {
     'source_data.sub_type': 'MasterCard',
     'source_data.type': 'card',
     success: 'true',
+    ...overrides,
   };
   const concatenated = SIGNED_FIELDS.map((name) => query[name] ?? '').join('');
   query.hmac = createHmac('sha512', SECRET).update(concatenated).digest('hex');
@@ -145,7 +146,6 @@ describe.skipIf(!run)('a callback delivered twice at once', () => {
     await pool.query(`DELETE FROM orders WHERE order_number = $1`, [orderNumber]);
     await pool.query(`DELETE FROM products WHERE id = $1`, [productId]);
     await pool.query(`DELETE FROM categories WHERE id = $1`, [categoryId]);
-    await pool.end();
   });
 
   it('pays the order once and writes one line of history', async () => {
@@ -185,4 +185,120 @@ describe.skipIf(!run)('a callback delivered twice at once', () => {
     expect(response.body).toMatchObject({ ok: false, reason: 'not configured' });
     process.env.PAYMOB_HMAC_SECRET = saved;
   });
+});
+
+describe.skipIf(!run)('a callback that is not a payment', () => {
+  let app: Express;
+  let secondOrderNumber = '';
+  let secondOrderId = 0;
+  let secondPaymobOrderId = '';
+  let amount = 0;
+
+  beforeAll(async () => {
+    const category = await pool.query<{ id: number }>(
+      `INSERT INTO categories (slug, name_ar, name_en) VALUES ($1, 'قسم', 'Category') RETURNING id`,
+      [`paymob-state-category-${stamp}`],
+    );
+    const product = await pool.query<{ id: number }>(
+      `INSERT INTO products (category_id, slug, name_ar, name_en, short_ar, short_en, image_path)
+       VALUES ($1, $2, 'منتج', 'Product', '', '', '/img/products/placeholder.svg') RETURNING id`,
+      [category.rows[0]!.id, `paymob-state-product-${stamp}`],
+    );
+    const variant = await pool.query<{ id: number }>(
+      `INSERT INTO product_variants (product_id, sku, label_ar, label_en, price_piastres, stock_qty)
+       VALUES ($1, $2, 'قطعة', 'Single', 64000, 5) RETURNING id`,
+      [product.rows[0]!.id, `PAYMOB-STATE-SKU-${stamp}`],
+    );
+    const governorate = await pool.query<{ id: number }>(`SELECT id FROM governorates ORDER BY sort_order LIMIT 1`);
+
+    const sessionId = `paymob-state-session-${stamp}`;
+    const cartId = await getOrCreateCart(sessionId);
+    await setItemQty(cartId, variant.rows[0]!.id, 1);
+
+    const placed = await placeOrder({
+      sessionId,
+      governorateId: governorate.rows[0]!.id,
+      customerName: 'عميل الاختبار',
+      customerPhone: '01099990002',
+      customerEmail: null,
+      city: 'القاهرة',
+      addressLine: 'شارع الاختبار ١',
+      notes: '',
+      paymentMethod: 'cod',
+      paymentReference: '',
+    });
+    secondOrderNumber = placed.orderNumber;
+    secondPaymobOrderId = `8${stamp.replace(/\D/g, '').padEnd(7, '0').slice(0, 7)}`;
+    await setPaymobOrderId(secondOrderNumber, secondPaymobOrderId);
+    const row = await pool.query<{ id: number; total_piastres: string }>(
+      `SELECT id, total_piastres FROM orders WHERE order_number = $1`,
+      [secondOrderNumber],
+    );
+    secondOrderId = row.rows[0]!.id;
+    amount = Number(row.rows[0]!.total_piastres);
+
+    process.env.PAYMOB_HMAC_SECRET = SECRET;
+    vi.resetModules();
+    const { createApp } = await import('../src/app.js');
+    app = createApp();
+  });
+
+  afterAll(async () => {
+    await pool.query(`DELETE FROM orders WHERE order_number = $1`, [secondOrderNumber]);
+  });
+
+  const state = async () => {
+    const row = await pool.query<{ payment_status: string }>(
+      `SELECT payment_status FROM orders WHERE id = $1`,
+      [secondOrderId],
+    );
+    return row.rows[0]!.payment_status;
+  };
+
+  it('does not pay an order for a transaction that has not settled', async () => {
+    const response = await request(app)
+      .post('/payments/paymob/callback')
+      .query(signedCallback(amount, { order: secondPaymobOrderId, pending: 'true' }));
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ state: 'pending' });
+    expect(await state()).toBe('unpaid');
+  });
+
+  it('refuses a transaction in another currency', async () => {
+    const response = await request(app)
+      .post('/payments/paymob/callback')
+      .query(signedCallback(amount, { order: secondPaymobOrderId, currency: 'USD' }));
+
+    expect(response.status).toBe(409);
+    expect(response.body).toMatchObject({ reason: 'currency mismatch' });
+    expect(await state()).toBe('unpaid');
+  });
+
+  it('pays, then records the money being given back', async () => {
+    const paid = await request(app)
+      .post('/payments/paymob/callback')
+      .query(signedCallback(amount, { order: secondPaymobOrderId }));
+    expect(paid.status).toBe(200);
+    expect(await state()).toBe('paid');
+
+    const refunded = await request(app)
+      .post('/payments/paymob/callback')
+      .query(signedCallback(amount, { order: secondPaymobOrderId, is_refunded: 'true' }));
+    expect(refunded.status).toBe(200);
+    expect(refunded.body).toMatchObject({ state: 'refunded' });
+    expect(await state()).toBe('refunded');
+
+    const events = await pool.query<{ count: number }>(
+      `SELECT count(*)::int AS count FROM order_events WHERE order_id = $1 AND actor = 'paymob' AND to_status = 'refunded'`,
+      [secondOrderId],
+    );
+    expect(events.rows[0]!.count).toBe(1);
+  });
+});
+
+// One pool for the file: the second block's setup needs it after the first has torn
+// its own rows down.
+afterAll(async () => {
+  await pool.end();
 });
