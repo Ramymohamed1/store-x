@@ -1,5 +1,7 @@
 import multer from 'multer';
 import type { NextFunction, Request, Response } from 'express';
+import { ACCEPTED_IMAGE_TYPES, sniffImageType } from '../lib/image-type.js';
+import { badRequest } from '../lib/http-error.js';
 
 /**
  * Multipart bodies, read before the CSRF check.
@@ -16,10 +18,12 @@ import type { NextFunction, Request, Response } from 'express';
 const parser = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024, files: 1 },
+  // The claimed type is only used to fail fast on something obviously wrong; the
+  // decision is made on the bytes below, because the claim is the client's.
   fileFilter: (_req, file, done) => {
-    const ok = ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype);
-    if (ok) done(null, true);
-    else done(new Error('unsupported image type'));
+    const claim = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'application/octet-stream'];
+    if (claim.includes(file.mimetype)) done(null, true);
+    else done(badRequest('That file is not a picture the shop can use. Use a JPEG, PNG, WebP, GIF or AVIF image.', 'unsupported_image'));
   },
 });
 
@@ -34,12 +38,29 @@ export function multipartBody(req: Request, res: Response, next: NextFunction): 
       next(error);
       return;
     }
+
+    // What the file says it is, versus what it is. A file whose bytes are not one of
+    // the formats the shop re-encodes is refused here, whatever its name and its
+    // Content-Type claim: a renamed page, an archive, or an SVG carrying script
+    // never reaches the image library or the CDN.
+    const files = (req as Request & { files?: UploadedFile[] }).files ?? [];
+    for (const file of files) {
+      const type = sniffImageType(file.buffer);
+      if (!type || !ACCEPTED_IMAGE_TYPES.includes(type)) {
+        // A refusal with a reason a merchant can act on, not a 500.
+        next(badRequest('That file is not a picture the shop can use. Use a JPEG, PNG, WebP, GIF or AVIF image.', 'unsupported_image'));
+        return;
+      }
+      file.type = type;
+    }
     next();
   });
 }
 
 export interface UploadedFile {
   buffer: Buffer;
+  /** What the bytes are, decided by the sniffer rather than by the request. */
+  type?: string;
   mimetype: string;
   size: number;
   originalname: string;
