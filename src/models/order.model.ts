@@ -457,24 +457,33 @@ export async function findOrderByNumber(orderNumber: string, runner: Runner = po
 }
 
 /**
- * Marks an order paid after a verified gateway callback. Guarded on the current
- * payment status so a replayed callback cannot move an order twice.
+ * Marks an order paid after a verified gateway callback.
+ *
+ * One statement, guarded on the current state, so two copies of the same callback
+ * delivered at the same moment cannot both decide the order is unpaid and both
+ * write a status event: the second finds nothing to update and is told the order
+ * was already paid. The transaction id lands in its own column, which is unique,
+ * so a callback can be deduped by transaction and not only by order state.
  */
 export async function markOrderPaid(
   orderNumber: string,
   providerReference: string,
 ): Promise<{ id: number; alreadyPaid: boolean } | null> {
-  const { rows } = await pool.query<{ id: number; payment_status: string }>(
-    `SELECT id, payment_status FROM orders WHERE order_number = $1`,
-    [orderNumber],
+  const { rows } = await pool.query<{ id: number }>(
+    `UPDATE orders
+        SET payment_status = 'paid',
+            payment_reference = $2,
+            paymob_transaction_id = NULLIF($2, ''),
+            updated_at = now()
+      WHERE order_number = $1
+        AND payment_status <> 'paid'
+      RETURNING id`,
+    [orderNumber, providerReference],
   );
-  const order = rows[0];
-  if (!order) return null;
-  if (order.payment_status === 'paid') return { id: order.id, alreadyPaid: true };
+  if (rows[0]) return { id: rows[0].id, alreadyPaid: false };
 
-  await pool.query(
-    `UPDATE orders SET payment_status = 'paid', payment_reference = $2, updated_at = now() WHERE id = $1`,
-    [order.id, providerReference],
-  );
-  return { id: order.id, alreadyPaid: false };
+  // Nothing updated: either the order does not exist, or it was already paid by
+  // the copy of this callback that got there first.
+  const existing = await pool.query<{ id: number }>(`SELECT id FROM orders WHERE order_number = $1`, [orderNumber]);
+  return existing.rows[0] ? { id: existing.rows[0].id, alreadyPaid: true } : null;
 }
