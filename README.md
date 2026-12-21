@@ -236,6 +236,21 @@ A request goes `routes` → `controllers` → `validators` → `services` → `m
 - Rate limiting: the counters live in the same shared cache, so two instances cannot be played against each other. Sign-in is counted per address and per account separately - 5 attempts per address and email per quarter of an hour for the admin, 10 per address and number for a shopper - and a verdict from either counter stands. Discount codes are counted per address, and every order number looked up is counted too. Without `REDIS_URL` the counters are per process, which is weaker across instances but never fails a request.
 - Headers: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and a CSP with no inline script or style (`src/middleware/security.ts`).
 - Order pages: readable by the session that placed the order, or with the order number and phone together.
+- CSRF: a signed double-submit cookie, not a session token, so an anonymous read writes no session row. The token is httpOnly and signed with `SESSION_SECRET`; a form carries the same value and the request is accepted only when the two agree and the signature holds.
+
+### Two values this repository published
+
+Until 18 December the repository carried a development `SESSION_SECRET` in
+`.env.example` and an admin password in the README. Both were placeholders for running
+the shop on a laptop, and both are still in the git history. Neither was ever valid on
+the live admin: `src/config/env.ts` refuses either value at boot in every environment,
+and the live login was tested against the published password and refused it.
+
+The history was not rewritten, because rewriting published commits means a force-push
+and every clone of the repository would disagree with it. The risk that remains is a
+copy checked out at an older commit and run somewhere else: if you are deploying this
+from a commit before 18 December, set your own values first. Nothing in the current
+tree contains either.
 
 ## Deployment
 
