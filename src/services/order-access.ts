@@ -26,7 +26,10 @@ export async function visibleOrder(req: Request, rawNumber: unknown): Promise<Or
     return findOrderByNumber(orderNumber);
   }
 
-  const phone = typeof req.query.phone === 'string' ? req.query.phone.trim() : '';
+  // The phone arrives in a POST body, never in the query string: a URL carrying a
+  // customer's phone number is written to every access log between here and the
+  // browser, and kept in its history.
+  const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
   if (phone !== '') {
     return findOrderForCustomer(orderNumber, phone);
   }

@@ -18,13 +18,39 @@ export async function showOrder(req: Request, res: Response): Promise<void> {
     res.status(404).render('orders/track', {
       title: res.locals.t('order.trackTitle'),
       errors: {},
-      values: { orderNumber, phone: typeof req.query.phone === 'string' ? req.query.phone : '' },
+      values: { orderNumber, phone: '' },
       notice: res.locals.t('order.notFound'),
     });
     return;
   }
 
   res.render('orders/show', { title: order.orderNumber, order });
+}
+
+/**
+ * The phone number arrives in a form post, not in the URL.
+ *
+ * GET /orders/:number?phone=... used to be the documented way to open someone
+ * else's order, which meant the number was written to the access log, the browser
+ * history and any referrer. The lookup is a POST now: it proves the order, puts it
+ * in the session and redirects to the clean URL.
+ */
+export async function claimOrder(req: Request, res: Response): Promise<void> {
+  const orderNumber = String(req.params.orderNumber ?? '').toUpperCase();
+  const order = await visibleOrder(req, orderNumber);
+
+  if (!order) {
+    res.status(404).render('orders/track', {
+      title: res.locals.t('order.trackTitle'),
+      errors: {},
+      values: { orderNumber, phone: '' },
+      notice: res.locals.t('order.notFound'),
+    });
+    return;
+  }
+
+  req.session.orderAccess = [...(req.session.orderAccess ?? []), order.orderNumber];
+  res.redirect(`/orders/${order.orderNumber}`);
 }
 
 export async function trackForm(req: Request, res: Response): Promise<void> {

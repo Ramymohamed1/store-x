@@ -83,6 +83,9 @@ shopRouter.post('/checkout/coupon/remove', couponLimiter, asyncHandler(checkout.
 shopRouter.post('/checkout', checkoutLimiter, asyncHandler(checkout.submitCheckout));
 
 shopRouter.get('/orders/:orderNumber', orderLookupLimiter, asyncHandler(order.showOrder));
+// The phone comes in a body, so it stays out of the URL, the access log and the
+// browser history. The GET above serves an order the session already knows.
+shopRouter.post('/orders/:orderNumber', orderLookupLimiter, asyncHandler(order.claimOrder));
 shopRouter.get('/orders/:orderNumber/pay', orderLookupLimiter, asyncHandler(payment.startPayment));
 shopRouter.get('/orders/:orderNumber/paid', orderLookupLimiter, asyncHandler(payment.paymentReturn));
 shopRouter.post('/payments/paymob/callback', asyncHandler(payment.paymobCallback));
