@@ -5,7 +5,7 @@ import { createTranslator, dirOf, isLang, type Lang } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
 import { asset } from '../lib/assets.js';
 import { cutOutFor, imageSourcesFor } from '../lib/image-sources.js';
-import { env } from '../config/env.js';
+import { env, isProduction } from '../config/env.js';
 import { countItemsForSession } from '../models/cart.model.js';
 import { listCategories, type Category } from '../models/category.model.js';
 import { cache, catalogKey } from '../lib/cache.js';
@@ -35,7 +35,7 @@ const dateFormatters: Record<Lang, Intl.DateTimeFormat> = {
   en: new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }),
 };
 
-function readCookie(req: Request, name: string): string | undefined {
+export function readCookie(req: Request, name: string): string | undefined {
   const header = req.headers.cookie;
   if (!header) return undefined;
   for (const part of header.split(';')) {
@@ -173,10 +173,19 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   }
 
   // Where this browser was, for the language switch: a referrer is not always
-  // sent, and "/" is a poor guess when the reader was three pages in. Only for a
-  // session that already exists, so an anonymous first visit still writes no row.
-  if (req.method === 'GET' && req.session.csrfToken && !req.path.startsWith('/lang/') && !req.path.startsWith('/admin')) {
-    req.session.lastPath = req.originalUrl;
+  // sent, and "/" is a poor guess when the reader was three pages in.
+  //
+  // It goes in a cookie rather than the session. The session is written only when
+  // there is a reason to, and a reader who is browsing has none - putting this in
+  // it made every page view an UPDATE on the session store.
+  if (req.method === 'GET' && !req.path.startsWith('/lang/') && !req.path.startsWith('/admin')) {
+    res.cookie('storex.lastpath', req.originalUrl, {
+      maxAge: 1000 * 60 * 60 * 24,
+      sameSite: 'lax',
+      httpOnly: true,
+      secure: isProduction,
+      path: '/',
+    });
   }
 
   try {

@@ -19,6 +19,7 @@ import {
   writeKey,
 } from '../middleware/rate-limit.js';
 import { requireCustomer, redirectIfCustomerSignedIn } from '../middleware/customer-auth.js';
+import { readCookie } from '../middleware/locals.js';
 
 export const shopRouter = Router();
 
@@ -108,7 +109,9 @@ shopRouter.get('/lang/:lang', (req, res) => {
       return '';
     }
   })();
-  const back = safeRedirectPath(refererPath, '') || safeRedirectPath(req.session.lastPath, '/');
+  // The page they were reading lives in a cookie now, because an anonymous visit
+  // writes no session row to keep it in.
+  const back = safeRedirectPath(refererPath, '') || safeRedirectPath(readCookie(req, 'storex.lastpath'), '/');
   res.redirect(back);
 });
 
