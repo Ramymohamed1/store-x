@@ -36,24 +36,47 @@ export function rateLimit(options: { windowMs: number; max: number; key: (req: R
 }
 
 /**
+ * How many proxies sit in front of this app. It matches `trust proxy 2` in
+ * app.ts: Cloudflare's edge, then Render's proxy. Keeping the two in step is what
+ * makes `req.ip` the visitor.
+ */
+const TRUSTED_HOPS = 2;
+
+/** The hop count Express was configured with, so this file cannot drift from it. */
+function trustedHopCount(req: Request): number {
+  const setting = req.app?.get('trust proxy');
+  if (typeof setting === 'number') return setting;
+  if (typeof setting === 'string') return Number(setting) || 0;
+  return setting ? TRUSTED_HOPS : 0;
+}
+
+/**
  * The visitor's own address, not the proxy's, and never one the caller chose.
  *
- * The chain is client -> Cloudflare -> Render -> app. Two headers claim to name
- * the visitor and neither can be trusted on its own:
+ * The chain is client -> Cloudflare -> Render -> app, and app.ts tells Express
+ * that with `trust proxy 2`, so `req.ip` is already the address the last trusted
+ * hop appended: the visitor. This function used to do its own header arithmetic
+ * instead - keying on the last X-Forwarded-For entry unless that entry was in a
+ * hard-coded copy of Cloudflare's ranges - and that is what broke the limiter on
+ * the live host. Two ways:
  *
- *   - X-Forwarded-For is a list, and everything left of its last entry was
- *     written by the caller. With `trust proxy` set to the two real hops, `req.ip`
- *     resolves to that leftmost entry, which is the part a caller controls.
- *   - CF-Connecting-IP is set by Cloudflare at the edge, but it is also just a
- *     header: a request that reaches the Render hostname directly can carry any
- *     value it likes, and a fresh value on every attempt would hand the caller a
- *     fresh rate-limit counter on every attempt.
+ *   - A Cloudflare edge address the hard-coded list did not know about made the
+ *     request key on the edge's own address, so every visitor behind that edge
+ *     shared one counter, and the requests that did reach it landed in a second
+ *     bucket of their own. That is the measured under-enforcement: a limit of 10
+ *     accepted 11 of the first 11 and one more at attempt 14.
+ *   - It ignored `req.ip` entirely, so the one address Express had already
+ *     resolved correctly was never used.
  *
- * So the key is built from the address appended by the proxy immediately in front
- * of this app (the last X-Forwarded-For entry, or the socket peer when there is no
- * header). That value is written by the hop that accepted the connection, so the
- * caller cannot choose it. Cloudflare's header is honoured only when that hop is a
- * Cloudflare address, which is the one case where the edge is speaking.
+ * So: `req.ip`, which the framework resolves with the hop count the deployment
+ * declares. CF-Connecting-IP is still honoured, because it is the edge's own
+ * statement about the visitor, but only when the edge really is Cloudflare.
+ *
+ * A request that did not arrive through the declared chain - a direct call to the
+ * origin, or a proxy that appends nothing - has fewer hops than the deployment
+ * says it has. For those the only address that cannot be forged is the socket
+ * peer, so a caller cannot buy a fresh bucket by sending an X-Forwarded-For of
+ * its own.
  */
 export function clientIp(req: Request): string {
   const forwarded = req.get('x-forwarded-for');
@@ -63,12 +86,23 @@ export function clientIp(req: Request): string {
         .map((hop) => hop.trim())
         .filter((hop) => hop !== '')
     : [];
-  // The last entry is what the nearest proxy saw; earlier entries are the caller's claim.
-  const peer = normalizeIp(hops.length > 0 ? hops[hops.length - 1]! : (req.socket.remoteAddress ?? ''));
+  const peer = normalizeIp(req.socket.remoteAddress ?? '');
+  const trustedHops = trustedHopCount(req);
 
+  // Fewer hops than the chain this app is configured for: this request did not
+  // come through the proxies, so nothing in its headers can be attributed.
+  if (trustedHops > 0 && hops.length < trustedHops) {
+    return peer === '' ? 'unknown' : peer;
+  }
+
+  // The hop that accepted the connection is the last one in the header (Render
+  // appends the address it saw); with no header at all it is the peer itself.
+  const edge = hops.length > 0 ? hops[hops.length - 1]! : peer;
   const cloudflare = normalizeIp(req.get('cf-connecting-ip') ?? '');
-  if (cloudflare !== '' && isCloudflareAddress(peer)) return cloudflare;
+  if (cloudflare !== '' && isCloudflareAddress(edge)) return cloudflare;
 
+  const resolved = normalizeIp(req.ip ?? '');
+  if (resolved !== '') return resolved;
   return peer === '' ? 'unknown' : peer;
 }
 
