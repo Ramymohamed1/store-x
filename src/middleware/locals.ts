@@ -4,7 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { createTranslator, dirOf, isLang, type Lang } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
 import { asset } from '../lib/assets.js';
-import { cutOutFor, imageSourcesFor } from '../lib/image-sources.js';
+import { cutOutFor, cutOutSetFor, imageSourcesFor } from '../lib/image-sources.js';
 import { env, isProduction } from '../config/env.js';
 import { countItemsForSession } from '../models/cart.model.js';
 import { listCategories, type Category } from '../models/category.model.js';
@@ -18,14 +18,32 @@ import { FREE_SHIPPING_THRESHOLD_PIASTRES } from '../config/constants.js';
  * removed, which is what the design floats on the wall. Read once at boot; a
  * product without one keeps its photograph.
  */
-const cutSlugs = (() => {
+const cutFiles = (() => {
   try {
     const dir = fileURLToPath(new URL('../../public/img/cut/', import.meta.url));
-    return new Set(readdirSync(dir).filter((file) => file.endsWith('.png')).map((file) => file.slice(0, -4)));
+    return new Set(readdirSync(dir));
   } catch (error) {
     logger.warn('cut-out images not found', error);
     return new Set<string>();
   }
+})();
+
+/**
+ * The slugs that have a cut-out, from whichever file of the set is present.
+ *
+ * The set is a PNG plus two widths in WebP and AVIF, and the slug is read from any
+ * of them rather than only the PNG. That matters at deploy time: a release that
+ * shipped the twins and dropped the PNG would otherwise leave this set empty and
+ * every card would quietly fall back to the photograph, which is a visual change
+ * nobody would connect to an asset step.
+ */
+const cutSlugs = (() => {
+  const slugs = new Set<string>();
+  for (const file of cutFiles) {
+    const match = /^(.+?)(?:-(?:1200|640))?\.(?:png|webp|avif)$/.exec(file);
+    if (match) slugs.add(match[1]!);
+  }
+  return slugs;
 })();
 
 const dateFormatters: Record<Lang, Intl.DateTimeFormat> = {
@@ -122,6 +140,9 @@ export async function attachLocals(req: Request, res: Response, next: NextFuncti
   // One place that decides whether a product still shows the picture it shipped
   // with, so the grid, the hero and the product page cannot disagree.
   res.locals.cutOut = (product: { slug: string; imagePath: string }) => cutOutFor(product.slug, product.imagePath, cutSlugs);
+  // The same picture as a <picture>: two widths, WebP and AVIF, PNG as the fallback.
+  res.locals.cutOutSet = (product: { slug: string; imagePath: string }) =>
+    cutOutSetFor(product.slug, product.imagePath, cutSlugs, cutFiles);
   res.locals.freeShippingThreshold = formatEGPCompact(FREE_SHIPPING_THRESHOLD_PIASTRES, lang);
   res.locals.adminUser = req.session.admin ?? null;
   res.locals.customer = req.session.customer ?? null;

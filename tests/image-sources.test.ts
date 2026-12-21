@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cutOutFor, imageSourcesFor } from '../src/lib/image-sources.js';
+import { cutOutFor, cutOutSetFor, imageSourcesFor } from '../src/lib/image-sources.js';
 
 describe('product picture urls', () => {
   it('names the four files of a picture kept in the repository', () => {
@@ -35,5 +35,42 @@ describe('the cut-out rule', () => {
 
   it('has nothing to show for a product with no cut-out, seeded or not', () => {
     expect(cutOutFor('chino-trousers', '/img/products/chino-trousers.jpg', cut)).toBeNull();
+  });
+});
+
+describe('a cut-out as a picture', () => {
+  const cut = new Set(['portable-speaker']);
+  const files = new Set([
+    'portable-speaker.png',
+    'portable-speaker-1200.webp',
+    'portable-speaker-1200.avif',
+    'portable-speaker-640.webp',
+    'portable-speaker-640.avif',
+  ]);
+
+  it('offers two widths in two formats, with the PNG as the fallback', () => {
+    expect(cutOutSetFor('portable-speaker', '/img/products/portable-speaker.jpg', cut, files)).toEqual({
+      png: '/img/cut/portable-speaker.png',
+      wide: { webp: '/img/cut/portable-speaker-1200.webp', avif: '/img/cut/portable-speaker-1200.avif' },
+      narrow: { webp: '/img/cut/portable-speaker-640.webp', avif: '/img/cut/portable-speaker-640.avif' },
+    });
+  });
+
+  it('offers only the twins that exist', () => {
+    const pngOnly = new Set(['portable-speaker.png']);
+    // A cut-out whose twins were never generated is still the picture it was: the
+    // template falls back rather than referencing a file that would 404.
+    expect(cutOutSetFor('portable-speaker', '/img/products/portable-speaker.jpg', cut, pngOnly)).toBeNull();
+
+    const webpOnly = new Set(['portable-speaker.png', 'portable-speaker-1200.webp']);
+    const sources = cutOutSetFor('portable-speaker', '/img/products/portable-speaker.jpg', cut, webpOnly);
+    expect(sources?.wide.avif).toBe('/img/cut/portable-speaker-1200.webp');
+    expect(sources?.narrow.webp).toBe('/img/cut/portable-speaker-1200.webp');
+  });
+
+  it('is not offered for a product whose picture was replaced', () => {
+    expect(
+      cutOutSetFor('portable-speaker', '/img/products/other.jpg', cut, files),
+    ).toBeNull();
   });
 });

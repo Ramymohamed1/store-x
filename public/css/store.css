@@ -2984,6 +2984,11 @@ html.still .reveal {
   margin-block-start: clamp(6px, 1.6vh, 18px);
 }
 
+/* A <picture> is a wrapper, not a box: it must not become the containing block for
+   the image inside it. Without this the hero's max-block-size: 100% resolves
+   against an inline wrapper with no height, and every cut-out collapses to nothing. */
+picture { display: contents; }
+
 .hero__item {
   position: absolute;
   /* No product is taller than the stage it stands in, whatever its photograph's

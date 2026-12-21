@@ -2,7 +2,7 @@
   var img = imageSources(product.imagePath);
   // A cut-out is the same photograph with its studio background removed, so the
   // product floats on the wall the way the design shows it.
-  var cut = cutOut(product);
+  var cut = cutOutSet(product);
   var name = lang === 'ar' ? product.nameAr : product.nameEn;
   var short = lang === 'ar' ? product.shortAr : product.shortEn;
   var categoryName = lang === 'ar' ? product.categoryNameAr : product.categoryNameEn;
@@ -17,7 +17,13 @@
   <div class="card__media">
     <a href="/p/<%= product.slug %>" tabindex="-1" aria-hidden="true">
       <% if (cut) { %>
-        <img class="card__img card__img--cut" src="<%= cut %>" alt="" width="1200" height="1500" loading="lazy" decoding="async">
+        <picture>
+          <source media="(max-width: 760px)" type="image/avif" srcset="<%= cut.narrow.avif %>">
+          <source media="(max-width: 760px)" type="image/webp" srcset="<%= cut.narrow.webp %>">
+          <source type="image/avif" srcset="<%= cut.wide.avif %>">
+          <source type="image/webp" srcset="<%= cut.wide.webp %>">
+          <img class="card__img card__img--cut" src="<%= cut.png %>" alt="" width="1200" height="1500" loading="lazy" decoding="async">
+        </picture>
       <% } else { %>
         <picture>
           <source srcset="<%= img.card.webp %>" type="image/webp">

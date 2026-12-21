@@ -49,3 +49,53 @@ export function cutOutFor(slug: string, imagePath: string, available: ReadonlySe
   if (imagePath !== seeded) return null;
   return available.has(slug) ? `/img/cut/${slug}.png` : null;
 }
+
+/** The widths a cut-out is encoded at. */
+export const CUT_OUT_WIDTHS = [1200, 640] as const;
+
+export interface CutOutSources {
+  /** The original PNG: the fallback for a browser with neither format. */
+  png: string;
+  wide: { webp: string; avif: string };
+  narrow: { webp: string; avif: string };
+}
+
+/**
+ * The files a cut-out is served as: two widths in two formats, plus the PNG.
+ *
+ * The originals are 260-930 KB each and five of them were the whole of the home
+ * page's weight. WebP at the same width is a fifth of that and AVIF a tenth, and a
+ * phone does not need the 1200-wide file at all.
+ *
+ * `files` is the set of file names that exist in `public/img/cut`, read once at
+ * boot, so a twin that was never generated is simply not offered rather than
+ * being referenced and 404ing.
+ */
+export function cutOutSetFor(
+  slug: string,
+  imagePath: string,
+  available: ReadonlySet<string>,
+  files: ReadonlySet<string>,
+): CutOutSources | null {
+  const png = cutOutFor(slug, imagePath, available);
+  if (!png) return null;
+
+  const [wide, narrow] = CUT_OUT_WIDTHS;
+  const twin = (width: number, format: 'webp' | 'avif') =>
+    files.has(`${slug}-${width}.${format}`) ? `/img/cut/${slug}-${width}.${format}` : null;
+
+  const wideWebp = twin(wide, 'webp');
+  const wideAvif = twin(wide, 'avif');
+  const narrowWebp = twin(narrow, 'webp');
+  const narrowAvif = twin(narrow, 'avif');
+
+  // No twins at all: the PNG is still the picture, and the card shows it exactly as
+  // it did before the encode step existed.
+  if (!wideWebp && !wideAvif && !narrowWebp && !narrowAvif) return null;
+
+  return {
+    png,
+    wide: { webp: wideWebp ?? png, avif: wideAvif ?? wideWebp ?? png },
+    narrow: { webp: narrowWebp ?? wideWebp ?? png, avif: narrowAvif ?? narrowWebp ?? wideAvif ?? png },
+  };
+}
