@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { HttpError } from '../lib/http-error.js';
 import { logger } from '../lib/logger.js';
-import { isProduction } from '../config/env.js';
+import { env, isProduction } from '../config/env.js';
 import { createTranslator, dirOf } from '../lib/i18n.js';
 import { formatEGP, formatEGPCompact } from '../lib/money.js';
 import { FREE_SHIPPING_THRESHOLD_PIASTRES } from '../config/constants.js';
@@ -36,6 +36,13 @@ function ensureViewLocals(req: Request, res: Response): void {
   // of Express's bare text.
   res.locals.asset = asset;
   res.locals.theme = 'market';
+  res.locals.otherTheme = 'light';
+  // head.ejs writes the catalogue's profile into <html data-store="...">, so an
+  // error page rendered before attachLocals threw "storeProfile is not defined"
+  // and answered a refused form with a stack trace instead of the shop's own
+  // page. Every local head.ejs reads has to be here, not only the ones the
+  // templates happened to need last time.
+  res.locals.storeProfile = env.STORE_PROFILE;
   res.locals.wishlistCount = 0;
   res.locals.wishlistIds = [];
   res.locals.customer = null;
