@@ -41,10 +41,10 @@
         <source media="(max-width: 760px)" type="image/webp" srcset="<%= cutSet.narrow.webp %>">
         <source type="image/avif" srcset="<%= cutSet.wide.avif %>">
         <source type="image/webp" srcset="<%= cutSet.wide.webp %>">
-        <img class="hero__item hero__item--<%= entry.place %>" src="<%= cutSet.png %>" alt="<%= nameOf(entry.product) %>" width="600" height="600" <%= index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
+        <img class="hero__item hero__item--<%= entry.place %>" src="<%= cutSet.png %>" alt="<%= nameOf(entry.product) %>" width="1200" height="900" <%= index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
       </picture>
       <% } else { %>
-      <img class="hero__item hero__item--<%= entry.place %>" src="<%= src %>" alt="<%= nameOf(entry.product) %>" width="600" height="600" <%= index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
+      <img class="hero__item hero__item--<%= entry.place %>" src="<%= src %>" alt="<%= nameOf(entry.product) %>" width="800" height="600" <%= index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
       <% } %>
     <% }) %>
   </div>
