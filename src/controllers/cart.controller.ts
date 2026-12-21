@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { addToCart, loadCart, removeCartItem, updateQuantity } from '../services/cart.service.js';
+import { MAX_QTY_PER_LINE } from '../config/constants.js';
 import { addToCartSchema, updateQtySchema } from '../validators/cart.validator.js';
 import { setFlash } from '../middleware/flash.js';
 import { safeRedirectPath } from '../lib/async-handler.js';
@@ -15,7 +16,12 @@ export async function showCart(req: Request, res: Response): Promise<void> {
 export async function addItem(req: Request, res: Response): Promise<void> {
   const parsed = addToCartSchema.safeParse(req.body);
   if (!parsed.success) {
-    setFlash(req, { type: 'error', text: res.locals.t(parsed.error.issues[0]?.message ?? 'validation.required') });
+    setFlash(req, {
+      type: 'error',
+      // `validation.qty` is the one message that carries a placeholder: without
+      // the value the shopper was shown "يجب أن تكون الكمية بين 1 و{{max}}".
+      text: res.locals.t(parsed.error.issues[0]?.message ?? 'validation.required', { max: MAX_QTY_PER_LINE }),
+    });
     res.redirect(safeRedirectPath(req.body.redirect, '/cart'));
     return;
   }
@@ -37,7 +43,7 @@ export async function updateItem(req: Request, res: Response): Promise<void> {
   const parsed = updateQtySchema.safeParse(req.body);
   if (!Number.isFinite(itemId) || !parsed.success) {
     const key = parsed.success ? 'validation.required' : parsed.error.issues[0]!.message;
-    setFlash(req, { type: 'error', text: res.locals.t(key) });
+    setFlash(req, { type: 'error', text: res.locals.t(key, { max: MAX_QTY_PER_LINE }) });
     res.redirect('/cart');
     return;
   }
