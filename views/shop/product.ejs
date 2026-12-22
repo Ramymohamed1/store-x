@@ -26,10 +26,10 @@
   <%# Without the script this link opens the photograph itself; with it, the
       script takes the click and opens the close-up. %>
   <div class="pdp__gallery">
-    <a class="pdp__media" href="<%= img.full.jpg %>" data-focus-open data-focus-src="<%= cutPath || img.full.jpg %>" data-focus-cut="<%= cutPath ? 'true' : 'false' %>" aria-haspopup="dialog" aria-controls="focus-panel" aria-label="<%= t('product.closeUp') %>">
+    <a class="pdp__media" href="<%= asset(img.full.jpg) %>" data-focus-open data-focus-src="<%= cutPath || img.full.jpg %>" data-focus-cut="<%= cutPath ? 'true' : 'false' %>" aria-haspopup="dialog" aria-controls="focus-panel" aria-label="<%= t('product.closeUp') %>">
       <picture>
-        <source srcset="<%= img.full.webp %>" type="image/webp">
-        <img src="<%= img.full.jpg %>" alt="<%= name %> — <%= categoryName %>" width="1200" height="900" fetchpriority="high" decoding="async">
+        <source srcset="<%= asset(img.full.webp) %>" type="image/webp">
+        <img src="<%= asset(img.full.jpg) %>" alt="<%= name %> — <%= categoryName %>" width="1200" height="900" fetchpriority="high" decoding="async">
       </picture>
     </a>
 
@@ -42,8 +42,8 @@
           <li>
             <a class="gallery__thumb" href="<%= g.full.jpg %>" data-focus-open data-focus-src="<%= g.full.jpg %>" data-focus-cut="false" aria-haspopup="dialog" aria-controls="focus-panel">
               <picture>
-                <source srcset="<%= g.card.webp %>" type="image/webp">
-                <img src="<%= g.card.jpg %>" alt="<%= name %> — <%= t('product.morePhotos') %>" width="800" height="600" loading="lazy" decoding="async">
+                <source srcset="<%= asset(g.card.webp) %>" type="image/webp">
+                <img src="<%= asset(g.card.jpg) %>" alt="<%= name %> — <%= t('product.morePhotos') %>" width="800" height="600" loading="lazy" decoding="async">
               </picture>
             </a>
           </li>

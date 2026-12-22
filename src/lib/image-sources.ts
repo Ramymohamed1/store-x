@@ -84,6 +84,13 @@ export function cutOutSetFor(
   const twin = (width: number, format: 'webp' | 'avif') =>
     files.has(`${slug}-${width}.${format}`) ? `/img/cut/${slug}-${width}.${format}` : null;
 
+  // The fallback is the 640-wide PNG when it exists: the same picture with its
+  // transparency, a third of the weight, and only a browser with neither webp nor
+  // avif ever asks for it. A JPEG was the obvious candidate and the wrong one -
+  // these cut-outs are transparent and the shop has light and dark themes, so a
+  // JPEG would paint a white box behind the product.
+  const pngFallback = files.has(`${slug}-${narrow}.png`) ? `/img/cut/${slug}-${narrow}.png` : png;
+
   const wideWebp = twin(wide, 'webp');
   const wideAvif = twin(wide, 'avif');
   const narrowWebp = twin(narrow, 'webp');
@@ -94,8 +101,8 @@ export function cutOutSetFor(
   if (!wideWebp && !wideAvif && !narrowWebp && !narrowAvif) return null;
 
   return {
-    png,
+    png: pngFallback,
     wide: { webp: wideWebp ?? png, avif: wideAvif ?? wideWebp ?? png },
-    narrow: { webp: narrowWebp ?? wideWebp ?? png, avif: narrowAvif ?? narrowWebp ?? wideAvif ?? png },
+    narrow: { webp: narrowWebp ?? wideWebp ?? pngFallback, avif: narrowAvif ?? narrowWebp ?? wideAvif ?? pngFallback },
   };
 }

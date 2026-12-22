@@ -37,11 +37,11 @@
           260-930 KB PNGs and five of them were the whole of this page's weight. %>
       <% if (cutSet) { %>
       <picture>
-        <source media="(max-width: 760px)" type="image/avif" srcset="<%= cutSet.narrow.avif %>">
-        <source media="(max-width: 760px)" type="image/webp" srcset="<%= cutSet.narrow.webp %>">
-        <source type="image/avif" srcset="<%= cutSet.wide.avif %>">
-        <source type="image/webp" srcset="<%= cutSet.wide.webp %>">
-        <img class="hero__item hero__item--<%= entry.place %>" src="<%= cutSet.png %>" alt="<%= nameOf(entry.product) %>" width="1200" height="900" <%= index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
+        <source media="(max-width: 760px)" type="image/avif" srcset="<%= asset(cutSet.narrow.avif) %>">
+        <source media="(max-width: 760px)" type="image/webp" srcset="<%= asset(cutSet.narrow.webp) %>">
+        <source type="image/avif" srcset="<%= asset(cutSet.wide.avif) %>">
+        <source type="image/webp" srcset="<%= asset(cutSet.wide.webp) %>">
+        <img class="hero__item hero__item--<%= entry.place %>" src="<%= asset(cutSet.png) %>" alt="<%= nameOf(entry.product) %>" width="1200" height="900" <%= index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
       </picture>
       <% } else { %>
       <img class="hero__item hero__item--<%= entry.place %>" src="<%= src %>" alt="<%= nameOf(entry.product) %>" width="800" height="600" <%= index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
@@ -75,11 +75,11 @@
   <a class="drop__media" href="/p/<%= drop.slug %>">
     <% if (dropCut) { %>
       <picture>
-        <source media="(max-width: 760px)" type="image/avif" srcset="<%= dropCut.narrow.avif %>">
-        <source media="(max-width: 760px)" type="image/webp" srcset="<%= dropCut.narrow.webp %>">
-        <source type="image/avif" srcset="<%= dropCut.wide.avif %>">
-        <source type="image/webp" srcset="<%= dropCut.wide.webp %>">
-        <img class="drop__img drop__img--cut" src="<%= dropCut.png %>" alt="<%= lang === 'ar' ? drop.nameAr : drop.nameEn %>" width="1200" height="1500" fetchpriority="high" decoding="async">
+        <source media="(max-width: 760px)" type="image/avif" srcset="<%= asset(dropCut.narrow.avif) %>">
+        <source media="(max-width: 760px)" type="image/webp" srcset="<%= asset(dropCut.narrow.webp) %>">
+        <source type="image/avif" srcset="<%= asset(dropCut.wide.avif) %>">
+        <source type="image/webp" srcset="<%= asset(dropCut.wide.webp) %>">
+        <img class="drop__img drop__img--cut" src="<%= asset(dropCut.png) %>" alt="<%= lang === 'ar' ? drop.nameAr : drop.nameEn %>" width="1200" height="1500" fetchpriority="high" decoding="async">
       </picture>
     <% } else { %>
       <picture>

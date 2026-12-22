@@ -35,8 +35,24 @@ describe('the hero cut-outs', () => {
   });
 
   it('are all drawn on the same 4:3 canvas the template declares', () => {
+    // The original is 1200x900 and is what the 1200-wide twins are encoded from.
+    // A -640 variant is the browser fallback for a client with neither webp nor
+    // avif, and it has to be the same picture at exactly half the size: same
+    // canvas, same transparency, no crop.
     for (const file of files) {
-      expect({ file, ...pngSize(path.join(cutDir, file)) }).toEqual({ file, width: 1200, height: 900 });
+      const half = /-640\.png$/.test(file);
+      expect({ file, ...pngSize(path.join(cutDir, file)) }).toEqual(
+        half ? { file, width: 640, height: 480 } : { file, width: 1200, height: 900 },
+      );
+    }
+  });
+
+  it('keeps a transparency channel in every fallback, so a dark theme shows no box', () => {
+    for (const file of files.filter((name) => /-640\.png$/.test(name))) {
+      const bytes = readFileSync(path.join(cutDir, file));
+      // IHDR colour type 6 is RGBA; 2 would be opaque RGB, which is what a JPEG
+      // conversion would have produced behind every cut-out.
+      expect({ file, colourType: bytes.readUInt8(25) }).toEqual({ file, colourType: 6 });
     }
   });
 

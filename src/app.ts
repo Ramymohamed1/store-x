@@ -52,12 +52,12 @@ export function createApp(): Express {
   app.use(
     express.static(path.join(projectRoot, 'public'), {
       setHeaders(res, filePath) {
-        if (/[\\/](css|js)[\\/]/.test(filePath)) {
+        if (/[\\/](css|js|img)[\\/]/.test(filePath)) {
           res.setHeader('Cache-Control', res.locals.versioned ? 'public, max-age=31536000, immutable' : 'no-cache');
           return;
         }
-        // Photographs, cut-outs and fonts: named for their content and replaced
-        // by a new name, so they can be kept for a month.
+        // Fonts, uploads and anything else with no version in its URL: a month,
+        // because an uploaded picture forgets its hash rather than moving its path.
         res.setHeader('Cache-Control', 'public, max-age=2592000');
       },
     }),

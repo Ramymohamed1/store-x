@@ -18,16 +18,16 @@
     <a href="/p/<%= product.slug %>" tabindex="-1" aria-hidden="true">
       <% if (cut) { %>
         <picture>
-          <source media="(max-width: 760px)" type="image/avif" srcset="<%= cut.narrow.avif %>">
-          <source media="(max-width: 760px)" type="image/webp" srcset="<%= cut.narrow.webp %>">
-          <source type="image/avif" srcset="<%= cut.wide.avif %>">
-          <source type="image/webp" srcset="<%= cut.wide.webp %>">
-          <img class="card__img card__img--cut" src="<%= cut.png %>" alt="" width="1200" height="1500" loading="lazy" decoding="async">
+          <source media="(max-width: 760px)" type="image/avif" srcset="<%= asset(cut.narrow.avif) %>">
+          <source media="(max-width: 760px)" type="image/webp" srcset="<%= asset(cut.narrow.webp) %>">
+          <source type="image/avif" srcset="<%= asset(cut.wide.avif) %>">
+          <source type="image/webp" srcset="<%= asset(cut.wide.webp) %>">
+          <img class="card__img card__img--cut" src="<%= asset(cut.png) %>" alt="" width="1200" height="1500" loading="lazy" decoding="async">
         </picture>
       <% } else { %>
         <picture>
-          <source srcset="<%= img.card.webp %>" type="image/webp">
-          <img class="card__img" src="<%= img.card.jpg %>" alt="" width="800" height="600" loading="lazy" decoding="async">
+          <source srcset="<%= asset(img.card.webp) %>" type="image/webp">
+          <img class="card__img" src="<%= asset(img.card.jpg) %>" alt="" width="800" height="600" loading="lazy" decoding="async">
         </picture>
       <% } %>
     </a>

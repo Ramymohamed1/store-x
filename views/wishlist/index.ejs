@@ -18,8 +18,8 @@
         <li class="wish__row">
           <a class="wish__media" href="/p/<%= entry.slug %>">
             <picture>
-              <source srcset="<%= img.card.webp %>" type="image/webp">
-              <img src="<%= img.card.jpg %>" alt="<%= nameOf(entry) %>" width="200" height="150" loading="lazy" decoding="async">
+              <source srcset="<%= asset(img.card.webp) %>" type="image/webp">
+              <img src="<%= asset(img.card.jpg) %>" alt="<%= nameOf(entry) %>" width="200" height="150" loading="lazy" decoding="async">
             </picture>
           </a>
 
