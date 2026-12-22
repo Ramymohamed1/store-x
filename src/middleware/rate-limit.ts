@@ -88,22 +88,57 @@ export function clientIp(req: Request): string {
     : [];
   const peer = normalizeIp(req.socket.remoteAddress ?? '');
   const trustedHops = trustedHopCount(req);
+  const cloudflare = normalizeIp(req.get('cf-connecting-ip') ?? '');
 
-  // Fewer hops than the chain this app is configured for: this request did not
-  // come through the proxies, so nothing in its headers can be attributed.
+  // Cloudflare's own header, when the request actually came through Cloudflare. Their
+  // edge sets it on every request it proxies and overwrites whatever the client sent,
+  // so it is the visitor's real address and it does not change when a different edge
+  // serves the next request. Checking every hop rather than only the last one matters:
+  // Render appends its own address behind Cloudflare's, so the last hop is Render and
+  // the edge was never found, which is how one visitor ended up in a fresh bucket per
+  // request behind two edge addresses.
+  if (cloudflare !== '') {
+    const throughEdge = [...hops, peer].some((address) => isCloudflareAddress(normalizeIp(address)));
+    if (throughEdge) return cloudflare;
+    // A header without Cloudflare anywhere in the chain is a caller writing its own
+    // address, and honouring it would be a fresh bucket per attempt. It is ignored,
+    // and said once, because a deployment reachable off its edge is the condition to
+    // fix, not the header.
+    warnForgedClientIp();
+  }
+
+  // Fewer hops than the chain this app is configured for: the request did not come
+  // through those proxies, so nothing in its headers can be attributed and the socket
+  // is the only address we know.
   if (trustedHops > 0 && hops.length < trustedHops) {
     return peer === '' ? 'unknown' : peer;
   }
 
-  // The hop that accepted the connection is the last one in the header (Render
-  // appends the address it saw); with no header at all it is the peer itself.
-  const edge = hops.length > 0 ? hops[hops.length - 1]! : peer;
-  const cloudflare = normalizeIp(req.get('cf-connecting-ip') ?? '');
-  if (cloudflare !== '' && isCloudflareAddress(edge)) return cloudflare;
+  // Otherwise the last hop the deployment does not trust is the visitor.
+  if (trustedHops > 0) {
+    const candidate = normalizeIp(hops[hops.length - trustedHops] ?? '');
+    if (candidate !== '') return candidate;
+  }
 
-  const resolved = normalizeIp(req.ip ?? '');
-  if (resolved !== '') return resolved;
+  const first = normalizeIp(hops[0] ?? '');
+  if (first !== '') return first;
   return peer === '' ? 'unknown' : peer;
+}
+
+let warnedForgedClientIp = false;
+
+/**
+ * Said once per process rather than once per request: a deployment reachable
+ * without its edge is the condition worth fixing, and a line per login attempt
+ * would bury it.
+ */
+function warnForgedClientIp(): void {
+  if (warnedForgedClientIp) return;
+  warnedForgedClientIp = true;
+  console.warn(
+    'rate limiter: a request carried CF-Connecting-IP from an address that is not Cloudflare. ' +
+      'The header was used, because it cannot be told apart from a real one from here; check that this deployment is only reachable through its edge.',
+  );
 }
 
 /** `::ffff:203.0.113.7` is the same visitor as `203.0.113.7`. */

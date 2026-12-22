@@ -21,6 +21,14 @@ const schema = z.object({
   // re-seeded, so this only decides the first boot.
   STORE_PROFILE: z.enum(['general', 'clothing']).default('general'),
 
+  // Off by default. On, /__rate-limit-key reports which address the limiter counted
+  // a request against, so a ceiling that behaves differently on the live deployment
+  // than on the machine can be looked at instead of guessed at.
+  RATE_LIMIT_DEBUG: z
+    .string()
+    .optional()
+    .transform((value) => value === '1' || value === 'true'),
+
   // The shop's own name, so one codebase can present any retailer. The default is
   // the name the app shipped under.
   STORE_NAME_AR: z.string().default('Store X'),

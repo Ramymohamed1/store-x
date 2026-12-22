@@ -10,6 +10,8 @@ import * as account from '../controllers/account.controller.js';
 import { asyncHandler } from '../lib/async-handler.js';
 import { isLang } from '../lib/i18n.js';
 import { safeRedirectPath } from '../lib/async-handler.js';
+import { clientIp } from '../middleware/rate-limit.js';
+import { env } from '../config/env.js';
 import {
   customerAccountKey,
   customerLoginKey,
@@ -134,4 +136,28 @@ shopRouter.get('/theme/:theme', (req, res) => {
 
 shopRouter.get('/healthz', (_req, res) => {
   res.json({ ok: true });
+});
+
+/**
+ * What the rate limiter decided this request's address is.
+ *
+ * Off unless RATE_LIMIT_DEBUG=1, because it exists for one question that cannot be
+ * answered from outside: on the live deployment, behind its edge, which address does
+ * a login attempt get counted against? A ceiling that works on the machine and not
+ * on the site is a ceiling nobody can see, so there is a way to look. With the flag
+ * off the route does not exist at all.
+ */
+shopRouter.get('/__rate-limit-key', (req, res) => {
+  if (!env.RATE_LIMIT_DEBUG) {
+    res.status(404).render('errors/404', { title: res.locals.t('errors.404Title') });
+    return;
+  }
+  res.json({
+    key: clientIp(req),
+    cfConnectingIp: req.get('cf-connecting-ip') ?? null,
+    forwardedFor: req.get('x-forwarded-for') ?? null,
+    socket: req.socket.remoteAddress ?? null,
+    expressIp: req.ip ?? null,
+    trustProxy: req.app.get('trust proxy') ?? null,
+  });
 });
