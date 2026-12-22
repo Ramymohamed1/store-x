@@ -75,7 +75,10 @@ export function readCookie(req: Request, name: string): string | undefined {
  * outlives a logout or a new session. Session first, then cookie, then Arabic.
  */
 export function resolveLang(req: Request): Lang {
-  if (isLang(req.session.lang)) return req.session.lang;
+  // A request refused before the session layer exists - an oversized body, a CSRF
+  // rejection - has no session yet, and reading through it used to throw inside the
+  // error handler that was meant to render the refusal.
+  if (isLang(req.session?.lang)) return req.session.lang;
   const fromCookie = readCookie(req, 'lang');
   return isLang(fromCookie) ? fromCookie : 'ar';
 }
