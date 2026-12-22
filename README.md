@@ -225,7 +225,13 @@ A request goes `routes` → `controllers` → `validators` → `services` → `m
 | `tests/uploaded-image.integration.test.ts` | an uploaded picture reaching the card, the product page and the home page |
 | `tests/http.test.ts` | page rendering, RTL/LTR switch, admin gate, CSRF rejection, add to cart |
 
-25 files, 135 tests. `npm test` runs the ones that need no database; `npm run test:db` adds the integration suites, which write to the database they are pointed at, so point `DATABASE_URL` at a development database.
+`npm test` runs the ones that need no database; `npm run test:db` adds the integration
+suites, which write to the database they are pointed at, so point `DATABASE_URL` at a
+development database. At the last full run, `npm run test:db` was 193 tests across 36
+files.
+
+The count above is from the last run. The commands are the source: whatever they print
+is the truth about this commit, and this line only saves you the run.
 
 ## Security
 
