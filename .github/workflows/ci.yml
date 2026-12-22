@@ -1,0 +1,56 @@
+name: CI
+
+# The suite has to run somewhere other than the machine it was written on. This is
+# that machine: Node 20 and a real PostgreSQL, the same pair the shop runs on.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: storex
+          POSTGRES_PASSWORD: storex
+          POSTGRES_DB: storex_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U storex -d storex_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://storex:storex@localhost:5432/storex_test
+      SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else
+      ADMIN_PASSWORD: ci-only-admin-password
+      ADMIN_EMAIL: admin@store-x.test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Create the schema and seed the catalogue
+        run: npm run db:setup
+
+      - name: Test
+        run: npm run test:db
