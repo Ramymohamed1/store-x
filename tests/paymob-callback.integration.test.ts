@@ -193,17 +193,24 @@ describe.skipIf(!run)('a callback that is not a payment', () => {
   let secondOrderId = 0;
   let secondPaymobOrderId = '';
   let amount = 0;
+  // Kept so the fixture rows go when the file does: a product left in the catalogue
+  // changes what every later listing test sees, which is how a price-window test
+  // started failing for a reason that had nothing to do with prices.
+  let secondCategoryId = 0;
+  let secondProductId = 0;
 
   beforeAll(async () => {
     const category = await pool.query<{ id: number }>(
       `INSERT INTO categories (slug, name_ar, name_en) VALUES ($1, 'قسم', 'Category') RETURNING id`,
       [`paymob-state-category-${stamp}`],
     );
+    secondCategoryId = category.rows[0]!.id;
     const product = await pool.query<{ id: number }>(
       `INSERT INTO products (category_id, slug, name_ar, name_en, short_ar, short_en, image_path)
        VALUES ($1, $2, 'منتج', 'Product', '', '', '/img/products/placeholder.svg') RETURNING id`,
       [category.rows[0]!.id, `paymob-state-product-${stamp}`],
     );
+    secondProductId = product.rows[0]!.id;
     const variant = await pool.query<{ id: number }>(
       `INSERT INTO product_variants (product_id, sku, label_ar, label_en, price_piastres, stock_qty)
        VALUES ($1, $2, 'قطعة', 'Single', 64000, 5) RETURNING id`,
@@ -245,6 +252,8 @@ describe.skipIf(!run)('a callback that is not a payment', () => {
 
   afterAll(async () => {
     await pool.query(`DELETE FROM orders WHERE order_number = $1`, [secondOrderNumber]);
+    await pool.query(`DELETE FROM products WHERE id = $1`, [secondProductId]);
+    await pool.query(`DELETE FROM categories WHERE id = $1`, [secondCategoryId]);
   });
 
   const state = async () => {
