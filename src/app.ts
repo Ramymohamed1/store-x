@@ -86,7 +86,7 @@ export function createApp(): Express {
         logger.error('health check: database unreachable', error);
       }
       res.status(database === 'up' ? 200 : 503).json({
-        status: database === 'up' ? 'ok' : 'degraded',
+        status: database === 'up' ? 'ok' : 'degraded', commit: process.env.RENDER_GIT_COMMIT || null,
         database,
         uptimeSeconds: Math.round(process.uptime()),
         tookMs: Date.now() - startedAt,

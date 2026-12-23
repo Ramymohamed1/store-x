@@ -1,5 +1,7 @@
 # Store X
 
+Live demo: https://store-x-yegz.onrender.com/ (free tier; first request may take up to a minute to wake).
+
 An online store and admin panel for a small Egyptian shop that sells clothing, footwear and electronics. Express 5 and TypeScript on the server, EJS templates rendered on the server, PostgreSQL for data. No client-side framework and no build step for the browser.
 
 Features: category browsing with a price window, search, product pages with variants, a database-backed cart, discount codes, checkout with cash on delivery or an InstaPay transfer reference, order lookup by order number and phone, customer accounts with a saved wish list, buyer-only ratings and a password reset by email, and an admin area for orders, stock, products, categories, customers and coupons.
