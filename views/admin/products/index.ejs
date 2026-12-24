@@ -4,7 +4,7 @@
   <h1 class="page-title"><%= t('admin.products') %></h1>
   <div class="head-actions">
     <form class="filter-form" action="/admin/products" method="get">
-      <input type="search" name="q" value="<%= search %>" placeholder="<%= t('nav.searchPlaceholder') %>">
+      <input type="search" name="q" value="<%= search %>" placeholder="<%= t('nav.searchPlaceholder') %>" aria-label="<%= t('nav.searchPlaceholder') %>">
       <button class="btn btn-ghost" type="submit"><%= t('common.search') %></button>
     </form>
     <a class="btn btn-primary" href="/admin/products/new"><%= t('admin.newProduct') %></a>

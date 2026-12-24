@@ -10,7 +10,7 @@
   --sand: #faf7f2;
   --sand-2: #f1eae0;
   /* the two paper colours every panel and input is cut from */
-  --paper: var(--paper);
+  --paper: #fffdf8;
   --paper-2: #ffffff;
   --line: #e3dacd;
   --nile: #0d5c53;
@@ -874,4 +874,13 @@ p { margin: 0 0 0.75rem; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Arabic joins break under Latin tracking; keep tracking for Latin only. */
+[dir="rtl"] .eyebrow,
+[dir="rtl"] .table th,
+[dir="rtl"] .mono { letter-spacing: 0; text-transform: none; }
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--nile);
+  outline-offset: 2px;
 }

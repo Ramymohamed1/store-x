@@ -10,7 +10,7 @@
         <option value="<%= value %>" <%= status === value ? 'selected' : '' %>><%= t('status.' + value) %></option>
       <% }) %>
     </select>
-    <input type="search" name="q" value="<%= search %>" placeholder="<%= t('admin.searchPlaceholder') %>">
+    <input type="search" name="q" value="<%= search %>" placeholder="<%= t('admin.searchPlaceholder') %>" aria-label="<%= t('admin.searchPlaceholder') %>">
     <button class="btn btn-ghost" type="submit"><%= t('common.apply') %></button>
   </form>
 </div>
