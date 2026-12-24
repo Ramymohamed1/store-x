@@ -46,7 +46,7 @@ describe.skipIf(!run)('product reviews', () => {
     const id = await createReview({ productId, authorName: 'سامي', rating: 4, body: 'المنتج كويس جداً ووصل بسرعة.' });
 
     expect(await listApprovedReviews(productId)).toHaveLength(0);
-    expect(await ratingSummary(productId)).toEqual({ average: 0, count: 0 });
+    expect(await ratingSummary(productId)).toEqual({ average: 0, count: 0, sampleCount: 0 });
 
     const moderated = await moderateReview(id, 'approved', 'test@store-x.test');
     expect(moderated).toBe(true);
@@ -55,7 +55,7 @@ describe.skipIf(!run)('product reviews', () => {
     expect(approved).toHaveLength(1);
     expect(approved[0]!.authorName).toBe('سامي');
 
-    expect(await ratingSummary(productId)).toEqual({ average: 4, count: 1 });
+    expect(await ratingSummary(productId)).toEqual({ average: 4, count: 1, sampleCount: 0 });
   });
 
   it('averages only approved reviews', async () => {
@@ -68,7 +68,7 @@ describe.skipIf(!run)('product reviews', () => {
 
   it('summarises a whole grid in one query', async () => {
     const summaries = await ratingSummaries([productId, 999999]);
-    expect(summaries.get(productId)).toEqual({ average: 4, count: 1 });
+    expect(summaries.get(productId)).toEqual({ average: 4, count: 1, sampleCount: 0 });
     expect(summaries.get(999999)).toBeUndefined();
   });
 
