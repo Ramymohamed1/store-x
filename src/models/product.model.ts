@@ -259,6 +259,7 @@ export async function listProducts(
              JOIN orders o ON o.id = oi.order_id
              JOIN products p2 ON p2.slug = oi.product_slug
             WHERE o.status IN ('confirmed', 'shipped', 'delivered')
+              AND o.order_number NOT LIKE 'SX-DEMO-%'
             GROUP BY p2.id
          ) sold ON sold.product_id = p.id`
       : '';
@@ -509,7 +510,7 @@ export async function skuExists(sku: string, runner: Runner = pool): Promise<boo
 
 
 /**
- * Best sellers, from what was actually sold.
+ * Best sellers, from what was actually sold. Seeded SX-DEMO orders never count.
  *
  * Only orders that were confirmed, shipped or delivered count: a pending order is
  * an intention and a cancelled one never happened. The ranking is therefore a
@@ -523,6 +524,7 @@ export async function listBestSellers(limit = 5): Promise<number[]> {
        JOIN orders o ON o.id = oi.order_id
        JOIN products p ON p.slug = oi.product_slug AND p.is_active
       WHERE o.status IN ('confirmed', 'shipped', 'delivered')
+        AND o.order_number NOT LIKE 'SX-DEMO-%'
       GROUP BY p.id
       ORDER BY SUM(oi.qty) DESC, p.id ASC
       LIMIT $1`,

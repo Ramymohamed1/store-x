@@ -537,7 +537,7 @@ async function insertSampleOrders(tx: Tx): Promise<void> {
 
 /**
  * Reviews for the demo catalogue. They are approved on seed so the product pages
- * and the catalogue ratings have something real to show; anything posted through
+ * and the catalogue ratings have labelled sample copy to show; anything posted through
  * the site starts as pending and waits for moderation.
  */
 const SAMPLE_REVIEWS: Array<{ slug: string; author: string; rating: number; body: string; daysAgo: number }> = [
@@ -572,7 +572,8 @@ async function insertSampleReviews(tx: Tx): Promise<void> {
 }
 
 /**
- * Demo trading history, so "best sellers" is a fact about orders rather than a
+ * Demo trading history for the admin demo. Public best-seller queries exclude
+ * SX-DEMO orders, so this history never presents itself as real sales rather than a
  * curated list. The distribution is deliberately uneven: four products lead
  * clearly and the rest trail, which is what a real shop looks like and what
  * makes the row readable. Every order here is marked as demo data by the seed

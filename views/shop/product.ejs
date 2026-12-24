@@ -203,7 +203,7 @@
         <p class="reviews__score">
           <span class="stars" aria-hidden="true"><%= '★'.repeat(Math.round(rating.average)) %><%= '☆'.repeat(5 - Math.round(rating.average)) %></span>
           <b><%= rating.average.toFixed(1) %></b>
-          <span class="hint"><%= t('review.count', { count: rating.count }) %></span>
+          <span class="hint"><%= t('review.count', { count: rating.count }) %><% if (rating.sampleCount > 0) { %> · <%= t('review.sampleNote') %><% } %></span>
         </p>
       <% } %>
     </div>
@@ -217,7 +217,7 @@
             <p class="review__meta">
               <span class="stars" aria-hidden="true"><%= '★'.repeat(review.rating) %><%= '☆'.repeat(5 - review.rating) %></span>
               <b><%= review.authorName %></b>
-              <% if (review.verifiedPurchase) { %><span class="badge badge--ok"><%= t('review.verified') %></span><% } %>
+              <% if (review.isSample) { %><span class="badge"><%= t('review.sample') %></span><% } else if (review.verifiedPurchase) { %><span class="badge badge--ok"><%= t('review.verified') %></span><% } %>
               <span class="hint"><%= formatDate(review.createdAt) %></span>
             </p>
             <p><%= review.body %></p>

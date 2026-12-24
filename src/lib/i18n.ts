@@ -58,6 +58,8 @@ const dict: Record<string, Entry> = {
   'review.canRate': { ar: 'يمكنك تقييم هذا المنتج لأنك اشتريته.', en: 'You can rate this because you bought it.' },
   'review.starsLabel': { ar: 'اختر عدد النجوم', en: 'Choose a star rating' },
   'review.verified': { ar: 'شراء موثّق', en: 'Verified purchase' },
+  'review.sample': { ar: 'تقييم عينة للعرض', en: 'Sample review for display' },
+  'review.sampleNote': { ar: 'يشمل تقييمات عينة للعرض', en: 'Includes sample reviews for display' },
 
   'admin.reviews': { ar: 'التقييمات', en: 'Reviews' },
   'admin.reviewModerated': { ar: 'تم حفظ قرار التقييم', en: 'Review decision saved' },

@@ -16,12 +16,15 @@ export interface Review {
   status: ReviewStatus;
   /** True when the writer had an order containing this product. */
   verifiedPurchase: boolean;
+  /** Seeded demo copy, labelled as sample wherever it is shown. */
+  isSample: boolean;
   createdAt: Date;
 }
 
 export interface RatingSummary {
   average: number;
   count: number;
+  sampleCount: number;
 }
 
 interface ReviewRow {
@@ -36,6 +39,7 @@ interface ReviewRow {
   body: string;
   status: ReviewStatus;
   verified_purchase: boolean;
+  moderated_by: string | null;
   created_at: Date;
 }
 
@@ -51,13 +55,14 @@ const mapReview = (row: ReviewRow): Review => ({
   body: row.body,
   status: row.status,
   verifiedPurchase: row.verified_purchase,
+  isSample: row.moderated_by === 'seed',
   createdAt: row.created_at,
 });
 
 const SELECT_REVIEW = `
   SELECT r.id, r.product_id, p.slug AS product_slug, p.name_ar AS product_name_ar,
          p.name_en AS product_name_en, r.customer_id, r.author_name, r.rating, r.body,
-         r.status, r.verified_purchase, r.created_at
+         r.status, r.verified_purchase, r.moderated_by, r.created_at
     FROM product_reviews r
     JOIN products p ON p.id = r.product_id`;
 
@@ -71,26 +76,28 @@ export async function listApprovedReviews(productId: number): Promise<Review[]> 
 }
 
 export async function ratingSummary(productId: number): Promise<RatingSummary> {
-  const { rows } = await pool.query<{ average: string | null; count: string }>(
-    `SELECT AVG(rating)::numeric(3,1)::text AS average, COUNT(*)::text AS count
+  const { rows } = await pool.query<{ average: string | null; count: string; sample_count: string }>(
+    `SELECT AVG(rating)::numeric(3,1)::text AS average, COUNT(*)::text AS count,
+            COUNT(*) FILTER (WHERE moderated_by = 'seed')::text AS sample_count
        FROM product_reviews WHERE product_id = $1 AND status = 'approved'`,
     [productId],
   );
   const count = Number(rows[0]?.count ?? 0);
-  return { average: count ? Number(rows[0]!.average) : 0, count };
+  return { average: count ? Number(rows[0]!.average) : 0, count, sampleCount: Number(rows[0]?.sample_count ?? 0) };
 }
 
 /** One query for a whole grid, so the catalogue does not run a query per card. */
 export async function ratingSummaries(productIds: number[]): Promise<Map<number, RatingSummary>> {
   if (productIds.length === 0) return new Map();
-  const { rows } = await pool.query<{ product_id: number; average: string; count: string }>(
-    `SELECT product_id, AVG(rating)::numeric(3,1)::text AS average, COUNT(*)::text AS count
+  const { rows } = await pool.query<{ product_id: number; average: string; count: string; sample_count: string }>(
+    `SELECT product_id, AVG(rating)::numeric(3,1)::text AS average, COUNT(*)::text AS count,
+            COUNT(*) FILTER (WHERE moderated_by = 'seed')::text AS sample_count
        FROM product_reviews
       WHERE product_id = ANY($1::int[]) AND status = 'approved'
       GROUP BY product_id`,
     [productIds],
   );
-  return new Map(rows.map((row) => [row.product_id, { average: Number(row.average), count: Number(row.count) }]));
+  return new Map(rows.map((row) => [row.product_id, { average: Number(row.average), count: Number(row.count), sampleCount: Number(row.sample_count) }]));
 }
 
 /**
